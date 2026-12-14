@@ -26,7 +26,7 @@ public class Etiqueta {
     @Column(nullable = false, length = 40, unique = true)
     private String nombre;
 
-    @Column(length = 7)
+    @Column(length = 20)
     @Pattern(
             regexp = "^rgb\\(\\s*(?:1?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\\s*,\\s*(?:1?[0-9]{1,2}|2[0-4][0-9]|25[0-5])" +
                     "\\s*,\\s*(?:1?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\\s*\\)$",
