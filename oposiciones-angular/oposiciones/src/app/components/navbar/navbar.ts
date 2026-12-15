@@ -17,7 +17,7 @@ export class Navbar {
   readonly tuEspacioItems: NavItem[] = [
     { label: 'Usuarios', route: '/usuarios' },
     { label: 'Etiquetas', route: '/etiquetas' },
-
+    { label: 'Test', route:'/test'}
   ];
 
 }
