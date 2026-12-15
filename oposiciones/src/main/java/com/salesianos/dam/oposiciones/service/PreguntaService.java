@@ -1,0 +1,61 @@
+package com.salesianos.dam.oposiciones.service;
+
+import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
+import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
+import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.UsuarioNoEncontradoException;
+import com.salesianos.dam.oposiciones.model.Pregunta;
+import com.salesianos.dam.oposiciones.model.Respuesta;
+import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
+import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class PreguntaService {
+
+    private final PreguntaRepository preguntaRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    @Transactional
+    public PreguntaResponse crear(CrearPreguntaRequest request, String emailCreador) {
+        validarRespuestas(request.respuestas());
+
+        Usuario creador = usuarioRepository.findByEmail(emailCreador)
+                .orElseThrow(() -> new UsuarioNoEncontradoException(emailCreador));
+
+        Pregunta pregunta = Pregunta.builder()
+                .enunciado(request.enunciado().trim())
+                .explicacion(limpiar(request.explicacion()))
+                .creador(creador)
+                .build();
+
+        request.respuestas().forEach(r -> pregunta.addRespuesta(
+                Respuesta.builder()
+                        .texto(r.texto().trim())
+                        .correcta(r.correcta())
+                        .build()
+        ));
+
+        return PreguntaResponse.of(preguntaRepository.save(pregunta));
+    }
+
+    private void validarRespuestas(List<CrearRespuestaRequest> respuestas) {
+        if (respuestas == null || respuestas.size() < 2) {
+            throw RespuestasNoValidasException.minimoDos();
+        }
+        if (respuestas.stream().noneMatch(CrearRespuestaRequest::correcta)) {
+            throw RespuestasNoValidasException.sinCorrecta();
+        }
+    }
+
+    private String limpiar(String texto) {
+        return (texto == null || texto.isBlank()) ? null : texto.trim();
+    }
+}
