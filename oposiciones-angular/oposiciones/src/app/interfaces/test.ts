@@ -50,3 +50,8 @@ export interface Pagina<T> {
   number: number;
   size: number;
 }
+export interface CreateTestRequest {
+  nombre: string;
+  descripcion?: string | null;
+  etiquetaIds: number[];
+}
