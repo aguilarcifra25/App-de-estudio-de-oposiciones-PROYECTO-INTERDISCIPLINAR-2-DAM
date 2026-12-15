@@ -21,11 +21,14 @@ public class DataSeed implements CommandLineRunner {
     private final EtiquetaRepository etiquetaRepository;
     private final PasswordEncoder passwordEncoder;
     private final PreguntaRepository preguntaRepository;
+    private final RespuestaRepository respuestaRepository;
 
     @Override
     public void run(String... args) {
         cargarUsuarios();
         cargarEtiquetas();
+        cargarPreguntas();
+        cargarRespuestas();
     }
 
     private void cargarUsuarios() {
@@ -91,7 +94,7 @@ public class DataSeed implements CommandLineRunner {
     }
 
     private void cargarRespuestas() {
-        if (RespuestaRepository.count() == 0) {
+        if (respuestaRepository.count() == 0) {
 
             Pregunta p1 = preguntaRepository.findByEnunciado("¿Qué anotación de JPA se usa para marcar la clave primaria de una entidad?")
                     .orElseThrow(() -> new IllegalStateException("No existe la pregunta 1"));
@@ -125,7 +128,6 @@ public class DataSeed implements CommandLineRunner {
                             .pregunta(p1)
                             .build(),
 
-                    // Respuestas pregunta 2
                     Respuesta.builder()
                             .texto("Elimina los hijos que se quitan de la colección del padre")
                             .correcta(true)
@@ -142,7 +144,6 @@ public class DataSeed implements CommandLineRunner {
                             .pregunta(p2)
                             .build(),
 
-                    // Respuestas pregunta 3
                     Respuesta.builder()
                             .texto("LAZY carga la relación al acceder a ella; EAGER, junto con la entidad")
                             .correcta(true)
@@ -160,7 +161,7 @@ public class DataSeed implements CommandLineRunner {
                             .build()
             );
 
-            RespuestaRepository.saveAll(respuestas);
+            respuestaRepository.saveAll(respuestas);
         }
     }
 
