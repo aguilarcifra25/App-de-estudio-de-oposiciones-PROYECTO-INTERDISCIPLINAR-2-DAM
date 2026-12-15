@@ -9,7 +9,9 @@ public record EtiquetaCreateRequest(
         @Size(max = 40, message = "El nombre no puede superar 40 caracteres")
         String nombre,
 
-        @Pattern(regexp = "^#[0-9A-Fa-f]{6}$",
-                message = "El color debe tener el formato #RRGGBB")
+        @Pattern(
+                regexp = "^rgb\\(\\s*(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*\\)$",
+                message = "El formato debe ser rgb(R, G, B) con valores entre 0 y 255"
+        )
         String color   // opcional: @Pattern acepta null
 ) {}

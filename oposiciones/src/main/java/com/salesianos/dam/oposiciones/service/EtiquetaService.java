@@ -1,8 +1,8 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
-import com.salesianos.dam.oposiciones.dto.EtiquetaMapper;
 import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
+import com.salesianos.dam.oposiciones.controller.EtiquetaMapper;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
 import jakarta.transaction.Transactional;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-@RequiredArgsConstructor   // Lombok; si no lo usáis, haced el constructor a mano
+@RequiredArgsConstructor
 public class EtiquetaService {
 
     private final EtiquetaRepository etiquetaRepository;

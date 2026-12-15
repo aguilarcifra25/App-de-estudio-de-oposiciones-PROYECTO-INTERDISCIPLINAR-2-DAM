@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Etiqueta } from '../../../interfaces/etiqueta';
+import { RouterLink } from '@angular/router';
 
 export type GamaColor = 'ROJO' | 'AZUL' | 'VERDE' | 'AMARILLO' | 'MORADO';
 
@@ -15,7 +16,7 @@ export interface EtiquetaVista extends Etiqueta {
 @Component({
   selector: 'app-etiqueta-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './etiquetas-page.html',
   styleUrl: './etiquetas-page.css',
 })

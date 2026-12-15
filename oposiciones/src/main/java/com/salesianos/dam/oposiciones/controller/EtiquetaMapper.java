@@ -1,7 +1,9 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import org.springframework.stereotype.Component;
+import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
+import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
 
 @Component
 public class EtiquetaMapper {
