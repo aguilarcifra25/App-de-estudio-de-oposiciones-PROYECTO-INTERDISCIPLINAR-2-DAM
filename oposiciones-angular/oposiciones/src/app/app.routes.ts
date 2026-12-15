@@ -8,9 +8,12 @@ export const routes: Routes = [
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
     { path: 'usuarios', component: UsuarioPage },
     { path: 'etiquetas', component: EtiquetaPage },
-    { path: 'test', component: TestsPage},
+    { path: 'test', component: TestsPage },
     { path: 'realizaciones', component: PanelEstadisticasPage },
+    {
+        path: 'preguntas',
+        loadComponent: () =>
+            import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
+    },
     { path: '**', redirectTo: 'usuarios' },
 ];
-
-
