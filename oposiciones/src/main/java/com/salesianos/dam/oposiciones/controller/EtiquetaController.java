@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/etiquetas")
@@ -18,6 +19,17 @@ import java.net.URI;
 public class EtiquetaController {
 
     private final EtiquetaService etiquetaService;
+
+    @GetMapping
+    public ResponseEntity<List<EtiquetaResponse>> listar(
+            @RequestParam(required = false) String nombre) {
+        return ResponseEntity.ok(etiquetaService.listar(nombre));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EtiquetaResponse> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(etiquetaService.buscarPorId(id));
+    }
 
     @PostMapping
     // @PreAuthorize("hasRole('ADMIN')")  // activar con la HU-07 (+ @EnableMethodSecurity)
