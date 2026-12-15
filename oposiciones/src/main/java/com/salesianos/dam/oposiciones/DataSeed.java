@@ -1,22 +1,28 @@
 package com.salesianos.dam.oposiciones;
 
 import com.salesianos.dam.oposiciones.model.*;
-import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
-import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
-import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.*;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DataSeed implements CommandLineRunner {
-
+    private final PreguntaTestRepository preguntaTestRepository;
+    private final TestRepository testRepository;
+    private final Environment environment;
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final PasswordEncoder passwordEncoder;
@@ -29,6 +35,7 @@ public class DataSeed implements CommandLineRunner {
         cargarEtiquetas();
         cargarPreguntas();
         cargarRespuestas();
+        cargarTests();
     }
 
     private void cargarUsuarios() {
@@ -188,5 +195,80 @@ public class DataSeed implements CommandLineRunner {
 
             etiquetaRepository.saveAll(etiquetas);
         }
+    }
+
+
+    private void cargarTests() {
+        if (!environment.acceptsProfiles(Profiles.of("dev"))) {
+            return;
+        }
+        if (testRepository.count() > 0) {
+            return;
+        }
+
+        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        List<Pregunta> preguntas = preguntaRepository.findAll();
+
+        if (creador == null || preguntas.size() < 3) {
+            log.warn("DataSeed: faltan usuarios o preguntas (se necesitan 3). No se cargan tests.");
+            return;
+        }
+
+        List<Etiqueta> etiquetas = etiquetaRepository.findAll();
+
+        Test constitucion = nuevoTest(
+                "Test Constitución - básico",
+                "Preguntas de repaso sobre la Constitución.",
+                creador,
+                etiquetasPorNombre(etiquetas, "Constitución"));
+        constitucion.addPregunta(lineaTest(preguntas.get(0), "1.00", 1));
+        constitucion.addPregunta(lineaTest(preguntas.get(1), "1.00", 2));
+        constitucion.addPregunta(lineaTest(preguntas.get(2), "2.00", 3));
+
+        Test administrativo = nuevoTest(
+                "Test Derecho Administrativo",
+                "Repaso rápido de derecho administrativo.",
+                creador,
+                etiquetasPorNombre(etiquetas, "Derecho Administrativo", "Constitución"));
+        administrativo.addPregunta(lineaTest(preguntas.get(1), "1.50", 1));
+        administrativo.addPregunta(lineaTest(preguntas.get(2), "1.50", 2));
+
+        Test informatica = nuevoTest(
+                "Test Informática Básica",
+                null,
+                creador,
+                etiquetasPorNombre(etiquetas, "Informática Básica"));
+        informatica.addPregunta(lineaTest(preguntas.get(0), "1.00", 1));
+        informatica.addPregunta(lineaTest(preguntas.get(2), "1.00", 2));
+
+        testRepository.saveAll(List.of(constitucion, administrativo, informatica));
+    }
+
+    private Test nuevoTest(String nombre, String descripcion, Usuario creador, Set<Etiqueta> etiquetas) {
+        return Test.builder()
+                .nombre(nombre)
+                .descripcion(descripcion)
+                .creador(creador)
+                .etiquetas(etiquetas)
+                .build();
+    }
+
+    private PreguntaTest lineaTest(Pregunta pregunta, String puntuacion, int orden) {
+        return PreguntaTest.builder()
+                .pregunta(pregunta)
+                .puntuacion(new BigDecimal(puntuacion))
+                .orden(orden)
+                .build();
+    }
+
+    private Set<Etiqueta> etiquetasPorNombre(List<Etiqueta> todas, String... nombres) {
+        Set<String> buscados = Set.of(nombres);
+        Set<Etiqueta> resultado = new HashSet<>();
+        for (Etiqueta e : todas) {
+            if (buscados.contains(e.getNombre())) {
+                resultado.add(e);
+            }
+        }
+        return resultado;
     }
 }
