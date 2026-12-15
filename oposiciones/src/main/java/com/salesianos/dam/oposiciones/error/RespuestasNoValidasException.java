@@ -1,0 +1,16 @@
+package com.salesianos.dam.oposiciones.error;
+
+public class RespuestasNoValidasException extends ReglaNegocioException {
+
+    public RespuestasNoValidasException(String mensaje) {
+        super(mensaje);
+    }
+
+    public static RespuestasNoValidasException minimoDos() {
+        return new RespuestasNoValidasException("Una pregunta debe tener al menos 2 respuestas");
+    }
+
+    public static RespuestasNoValidasException sinCorrecta() {
+        return new RespuestasNoValidasException("Una pregunta debe tener al menos 1 respuesta correcta");
+    }
+}

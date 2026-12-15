@@ -1,0 +1,43 @@
+<aside class="sidebar bg-white border-end d-flex flex-column justify-content-between sticky-top vh-100 p-3">
+    <!-- Bloque superior: Marca + Navegación -->
+    <div>
+        <!-- Cabecera OpoBase -->
+        <a routerLink="/usuarios" class="d-flex align-items-center gap-3 text-decoration-none px-2 py-2 mb-4">
+            <div
+                class="brand-logo rounded-4 bg-primary text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0">
+                O
+            </div>
+            <div>
+                <div class="fw-bold text-dark lh-sm fs-6">OpoBase</div>
+                <div class="text-secondary x-small">Estudio y preparación</div>
+            </div>
+        </a>
+
+        <!-- Sección: TU ESPACIO -->
+        <div class="mb-4">
+            <nav class="nav flex-column gap-1" aria-label="Tu espacio">
+                @for (item of tuEspacioItems; track item.route) {
+                <a [routerLink]="item.route" routerLinkActive="active-nav"
+                    class="nav-link nav-item-link rounded-3 fw-medium py-2 px-4">
+                    {{ item.label }}
+                </a>
+                }
+            </nav>
+
+        </div>
+    </div>
+
+    <!-- Bloque inferior: Perfil de sesión -->
+    <div class="pt-3">
+
+        <div class="border rounded-3 p-2 d-flex align-items-center gap-3 bg-white">
+            <div
+                class="avatar-sm rounded-circle bg-primary-subtle text-primary fw-semibold d-flex align-items-center justify-content-center flex-shrink-0">
+                U
+            </div>
+            <div class="min-w-0">
+                <div class="fw-semibold text-dark small text-truncate">Usuario</div>
+            </div>
+        </div>
+    </div>
+</aside>
