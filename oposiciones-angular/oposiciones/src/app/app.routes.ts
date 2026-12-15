@@ -11,7 +11,6 @@ export const routes: Routes = [
     { path: 'test', component: TestsPage},
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: '**', redirectTo: 'usuarios' },
-    { path: '**', redirectTo: 'usuarios' },
 ];
 
 
