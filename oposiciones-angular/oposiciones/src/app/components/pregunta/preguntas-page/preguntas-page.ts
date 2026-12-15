@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Pregunta } from '../../../interfaces/pregunta';
+import { PreguntaService } from '../../../services/pregunta';
 
 @Component({
   selector: 'app-preguntas-page',
@@ -10,6 +11,8 @@ import { Pregunta } from '../../../interfaces/pregunta';
   styleUrl: './preguntas-page.css',
 })
 export class PreguntasPage {
+  private readonly preguntaService = inject(PreguntaService);
+
   readonly preguntas = signal<Pregunta[]>([]);
   readonly busqueda = signal<string>('');
 
@@ -22,6 +25,13 @@ export class PreguntasPage {
     if (!texto) return this.preguntas();
     return this.preguntas().filter((p) => p.enunciado.toLowerCase().includes(texto));
   });
+
+  constructor() {
+    this.preguntaService.getAll().subscribe({
+      next: (preguntas) => this.preguntas.set(preguntas),
+      error: () => this.preguntas.set([]),
+    });
+  }
 
   actualizarBusqueda(valor: string): void {
     this.busqueda.set(valor);
