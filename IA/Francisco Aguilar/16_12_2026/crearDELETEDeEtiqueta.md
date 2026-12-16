@@ -2016,3 +2016,87 @@ HTML
 </div>
 }
 
+ Me ha aparecido un error. 2026-12-16T20:24:08.026+01:00 WARN 31576 --- [oposiciones] [nio-8080-exec-3] org.hibernate.orm.jdbc.error : HHH000247: ErrorCode: 23503, SQLState: 23503
+
+2026-12-16T20:24:08.026+01:00 WARN 31576 --- [oposiciones] [nio-8080-exec-3] org.hibernate.orm.jdbc.error : Violación de una restricción de Integridad Referencial: "FKQNNRLO9YTY31FUJBQBHBVDW7G: PUBLIC.TEST_ETIQUETA FOREIGN KEY(ETIQUETA_ID) REFERENCES PUBLIC.ETIQUETA(ID) (CAST(1 AS BIGINT))"
+
+Referential integrity constraint violation: "FKQNNRLO9YTY31FUJBQBHBVDW7G: PUBLIC.TEST_ETIQUETA FOREIGN KEY(ETIQUETA_ID) REFERENCES PUBLIC.ETIQUETA(ID) (CAST(1 AS BIGINT))"; SQL statement:
+
+delete from etiqueta where id=? [23503-252]
+
+Ese error ocurre porque en tu base de datos existe una tabla intermedia TEST_ETIQUETA (creada por la relación @ManyToMany entre Test y Etiqueta) donde Test es la entidad propietaria de la relación (@JoinTable(name = "test_etiqueta", ...)).
+
+Al ejecutar etiquetaRepository.delete(etiqueta) sobre la etiqueta con id = 1, H2 lanza una violación de integridad referencial (SQLState: 23503) porque todavía hay uno o más registros en TEST_ETIQUETA apuntando a esa etiqueta.
+
+Como viste en el texto de tu propio modal de Angular ("Se desvinculará de todas las preguntas asociadas..."), tienes dos formas de solucionarlo en EtiquetaService según el comportamiento que quieras darle al negocio:
+Opción A: Desvincular la etiqueta de los tests antes de borrarla (Recomendada)
+
+Si quieres permitir que se borre la etiqueta eliminando antes sus filas en TEST_ETIQUETA sin borrar los tests, necesitas desasociarla desde el lado propietario (TestRepository) dentro de EtiquetaService.eliminar(Long id):
+
+    En TestRepository.java, añade un método derivado para buscar los tests que tienen esa etiqueta:
+
+Java
+
+List<Test> findByEtiquetasId(Long etiquetaId);
+
+    En EtiquetaService.java, inyecta TestRepository y limpia la colección antes del delete:
+
+Java
+
+@Service
+@RequiredArgsConstructor
+public class EtiquetaService {
+
+    private final EtiquetaRepository etiquetaRepository;
+    private final TestRepository testRepository;
+    private final EtiquetaMapper mapper;
+
+    // ... resto de métodos ...
+
+    @Transactional
+    public void eliminar(Long id) {
+        Etiqueta etiqueta = etiquetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ninguna etiqueta con el id " + id));
+
+        // 1. Desvincular la etiqueta de todos los tests asociados (limpia TEST_ETIQUETA)
+        List<Test> testsAsociados = testRepository.findByEtiquetasId(id);
+        for (Test test : testsAsociados) {
+            test.getEtiquetas().remove(etiqueta);
+        }
+
+        // 2. Ahora ya se puede eliminar sin violar la clave foránea
+        etiquetaRepository.delete(etiqueta);
+    }
+}
+
+(Nota: Cuando más adelante conectes también Pregunta con Etiqueta mediante PREGUNTA_ETIQUETA, harás exactamente lo mismo con preguntaRepository.findByEtiquetasId(id)).
+Opción B: Impedir el borrado si está en uso devolviendo 409 Conflict
+
+Si prefieres no permitir borrar una etiqueta mientras esté asignada a algún test (en lugar de devolver un 500 Internal Server Error genérico):
+
+    En TestRepository.java:
+
+Java
+
+boolean existsByEtiquetasId(Long etiquetaId);
+
+    En EtiquetaService.java:
+
+Java
+
+@Transactional
+public void eliminar(Long id) {
+    Etiqueta etiqueta = etiquetaRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No se ha encontrado ninguna etiqueta con el id " + id));
+
+    if (testRepository.existsByEtiquetasId(id)) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "No se puede eliminar la etiqueta porque está asignada a uno o más tests");
+    }
+
+    etiquetaRepository.delete(etiqueta);
+}
+
+Con esta opción, el obtenerMensajeError que ya tienes en tu modal de Angular capturará automáticamente el código 409 y mostrará el mensaje claro en rojo dentro del modal.

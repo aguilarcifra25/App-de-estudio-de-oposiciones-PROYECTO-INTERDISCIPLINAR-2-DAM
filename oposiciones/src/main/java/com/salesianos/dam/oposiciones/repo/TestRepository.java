@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface TestRepository extends JpaRepository<Test, Long> {
+
+    List<Test> findByEtiquetasId(Long etiquetaId);
+
     //Lista solo los test activos
     List<Test> findByActivoTrue();
 
