@@ -1,13 +1,16 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Pregunta,
   PreguntaCreateRequest,
+  PreguntaFiltro,
+  PreguntaResumen,
   PreguntaUpdateRequest,
   Respuesta,
   RespuestaRequest,
 } from '../interfaces/pregunta';
+import { PageResponse } from '../interfaces/page-response';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -17,12 +20,23 @@ export class PreguntaService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/preguntas`;
 
-  getAll(): Observable<Pregunta[]> {
-    return this.http.get<Pregunta[]>(this.apiUrl);
+  getAll(filtro: PreguntaFiltro = {}, context?: HttpContext): Observable<PageResponse<PreguntaResumen>> {
+    let params = new HttpParams()
+      .set('page', filtro.page ?? 0)
+      .set('size', filtro.size ?? 10);
+
+    if (filtro.texto?.trim()) {
+      params = params.set('texto', filtro.texto.trim());
+    }
+    if (filtro.activa !== undefined && filtro.activa !== null) {
+      params = params.set('activa', filtro.activa);
+    }
+
+    return this.http.get<PageResponse<PreguntaResumen>>(this.apiUrl, { params, context });
   }
 
-  getById(id: number): Observable<Pregunta> {
-    return this.http.get<Pregunta>(`${this.apiUrl}/${id}`);
+  getById(id: number, context?: HttpContext): Observable<Pregunta> {
+    return this.http.get<Pregunta>(`${this.apiUrl}/${id}`, { context });
   }
 
   create(payload: PreguntaCreateRequest, context?: HttpContext): Observable<Pregunta> {

@@ -15,6 +15,22 @@ export interface Pregunta {
   respuestas?: Respuesta[];
 }
 
+export interface PreguntaResumen {
+  id: number;
+  enunciado: string;
+  activa: boolean;
+  fechaCreacion: string;
+  creadorNombre: string;
+  numRespuestas: number;
+}
+
+export interface PreguntaFiltro {
+  texto?: string;
+  activa?: boolean | null;
+  page?: number;
+  size?: number;
+}
+
 export interface RespuestaCreateRequest {
   texto: string;
   correcta: boolean;
