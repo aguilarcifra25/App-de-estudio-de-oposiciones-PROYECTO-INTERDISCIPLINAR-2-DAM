@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Etiqueta } from '../../../interfaces/etiqueta';
 import { TestCreateRequest } from '../../../interfaces/test';
+import { EtiquetaService } from '../../../services/etiquetas';
 import { TestService } from '../../../services/tests';
 
 @Component({
@@ -14,6 +15,7 @@ import { TestService } from '../../../services/tests';
 export class TestForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly testService = inject(TestService);
+  private readonly etiquetaService = inject(EtiquetaService);
   private readonly router = inject(Router);
 
   etiquetas: Etiqueta[] = [];
@@ -25,16 +27,10 @@ export class TestForm implements OnInit {
     etiquetaIds: [[] as number[]],
   });
 
-  // Lista temporal mientras el servicio de etiquetas no esté listo
-  private readonly etiquetasFallback: Etiqueta[] = [
-    { id: 1, nombre: 'Constitución', color: 'rgb(220, 53, 69)' },
-    { id: 2, nombre: 'Derecho Administrativo', color: 'rgb(13, 110, 253)' },
-    { id: 3, nombre: 'Informática Básica', color: 'rgb(25, 135, 84)' },
-    { id: 4, nombre: 'Psicotécnicos', color: 'rgb(255, 193, 7)' },
-  ];
-
   ngOnInit(): void {
-    this.etiquetas = this.etiquetasFallback;
+    this.etiquetaService.getAll().subscribe((lista) => {
+      this.etiquetas = lista;
+    });
   }
 
   onSubmit(): void {
