@@ -20,5 +20,6 @@ export class Navbar {
     { label: 'Test', route:'/test'},
     { label: 'Realizacion', route:'/realizaciones'},
     { label: 'Preguntas', route: '/preguntas' },
+    { label: 'Examen', route: '/examen/1' },
   ];
 }

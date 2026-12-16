@@ -3,6 +3,8 @@ import { UsuarioPage } from './components/usuario/usuario-page/usuario-page';
 import { EtiquetaPage } from './components/etiqueta/etiquetas-page/etiquetas-page';
 import { TestsPage } from './components/test/tests-page/tests-page';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
+import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
+import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
 import { TestForm } from './components/test/test-form/test-form';
 
 export const routes: Routes = [
@@ -12,6 +14,7 @@ export const routes: Routes = [
     { path: 'test', component: TestsPage },
     { path: 'test/nuevo', component: TestForm},
     { path: 'realizaciones', component: PanelEstadisticasPage },
+    { path: 'examen/:testId', component: ExamenPage },
     {
         path: 'preguntas/nueva',
         loadComponent: () =>
