@@ -1,0 +1,50 @@
+### 1. Catálogo sin filtro (solo deben salir 2 tests activos; el 3º inactivo no sale)
+GET http://localhost:8080/tests
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 2. Catálogo filtrado por etiqueta (etiquetaId=2 -> Derecho Administrativo -> 1 test)
+GET http://localhost:8080/tests?etiquetaId=2
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 3. Catálogo filtrado por la etiqueta del test inactivo (etiquetaId=3 -> Informática Básica -> 0 tests)
+GET http://localhost:8080/tests?etiquetaId=3
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 4. Segunda página (con size=1 y page=1 devuelve el segundo test activo)
+GET http://localhost:8080/tests?page=1&size=1
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 5. Detalle de un test activo (preguntas ordenadas por campo orden)
+GET http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 6. Detalle de un test inactivo (id=3 -> debe devolver 404 ProblemDetail)
+GET http://localhost:8080/tests/3
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### 7. Detalle de un id que no existe (id=999 -> debe devolver 404 ProblemDetail)
+GET http://localhost:8080/tests/999
+Authorization: Basic admin@salesianos.edu Admin1234!
+
+### Crear un nuevo test
+POST http://localhost:8080/tests
+Content-Type: application/json
+
+{
+  "nombre": "Test Simulacro JPA",
+  "descripcion": "Simulacro creado desde la API",
+  "creadorId": 1,
+  "etiquetaIds": [1, 3],
+  "preguntas": [
+    {
+      "preguntaId": 1,
+      "puntuacion": 1.50,
+      "orden": 1
+    },
+    {
+      "preguntaId": 2,
+      "puntuacion": 1.50,
+      "orden": 2
+    }
+  ]
+}

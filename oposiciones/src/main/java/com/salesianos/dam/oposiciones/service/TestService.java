@@ -1,26 +1,27 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.CreateTestRequest;
-import com.salesianos.dam.oposiciones.dto.TestResponse;
-import com.salesianos.dam.oposiciones.model.Etiqueta;
-import com.salesianos.dam.oposiciones.model.Pregunta;
-import com.salesianos.dam.oposiciones.model.PreguntaTest;
-import com.salesianos.dam.oposiciones.model.Test;
-import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.error.EntidadNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
+import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.TestRepository;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class TestService {
 
     private final TestRepository testRepository;
@@ -28,47 +29,92 @@ public class TestService {
     private final EtiquetaRepository etiquetaRepository;
     private final PreguntaRepository preguntaRepository;
 
-    @Transactional
-    public TestResponse crearTest(CreateTestRequest req) {
-        // Usuario creador por defecto (cargado en DataSeed)
-        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu")
-                .orElseGet(() -> usuarioRepository.findById(1L)
-                        .orElseThrow(() -> new EntityNotFoundException("Usuario creador no encontrado")));
+    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Pageable pageable) {
+        Page<TestResumenResponse> page = testRepository
+                .findCatalogoActivos(etiquetaId, pageable)
+                .map(this::toResumenResponse);
 
-        // Recuperar etiquetas si se han enviado IDs
+        return PageResponse.of(page);
+    }
+
+    public TestDetalleResponse obtenerDetalle(Long id) {
+        Test test = testRepository.findDetalleActivoById(id)
+                .orElseThrow(() -> new TestNoEncontradoException(id));
+
+        return toDetalleResponse(test);
+    }
+
+    @Transactional
+    public TestDetalleResponse crearTest(CrearTestRequest request) {
+        Usuario creador = usuarioRepository.findById(request.creadorId())
+                .orElseThrow(() -> new EntidadNoEncontradaException("No existe el usuario con id: " + request.creadorId()) {});
+
         Set<Etiqueta> etiquetas = new HashSet<>();
-        if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
-            etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
-            if (etiquetas.size() != req.etiquetaIds().size()) {
-                throw new EntityNotFoundException("Alguna de las etiquetas indicadas no existe");
-            }
+        if (request.etiquetaIds() != null && !request.etiquetaIds().isEmpty()) {
+            etiquetas.addAll(etiquetaRepository.findAllById(request.etiquetaIds()));
         }
 
         Test test = Test.builder()
-                .nombre(req.nombre().trim())
-                .descripcion(req.descripcion())
+                .nombre(request.nombre())
+                .descripcion(request.descripcion())
                 .creador(creador)
                 .etiquetas(etiquetas)
+                .activo(true)
                 .build();
 
-        // Asociar preguntas mediante el helper addPregunta de Test
-        if (req.preguntas() != null) {
-            for (CreateTestRequest.LineaPreguntaRequest item : req.preguntas()) {
-                Pregunta pregunta = preguntaRepository.findById(item.preguntaId())
-                        .orElseThrow(() -> new EntityNotFoundException(
-                                "Pregunta no encontrada con id: " + item.preguntaId()));
+        for (PreguntaTestRequest item : request.preguntas()) {
+            Pregunta pregunta = preguntaRepository.findById(item.preguntaId())
+                    .orElseThrow(() -> new EntidadNoEncontradaException("No existe la pregunta con id: " + item.preguntaId()) {});
 
-                PreguntaTest linea = PreguntaTest.builder()
-                        .pregunta(pregunta)
-                        .puntuacion(item.puntuacion())
-                        .orden(item.orden())
-                        .build();
+            PreguntaTest linea = PreguntaTest.builder()
+                    .pregunta(pregunta)
+                    .puntuacion(item.puntuacion())
+                    .orden(item.orden())
+                    .build();
 
-                test.addPregunta(linea);
-            }
+            test.addPregunta(linea);
         }
 
         Test guardado = testRepository.save(test);
-        return TestResponse.of(guardado);
+        return toDetalleResponse(guardado);
+    }
+
+    private TestResumenResponse toResumenResponse(Test test) {
+        List<String> etiquetas = test.getEtiquetas().stream()
+                .map(Etiqueta::getNombre)
+                .sorted()
+                .toList();
+
+        return new TestResumenResponse(
+                test.getId(),
+                test.getNombre(),
+                test.getDescripcion(),
+                etiquetas
+        );
+    }
+
+    private TestDetalleResponse toDetalleResponse(Test test) {
+        List<String> etiquetas = test.getEtiquetas().stream()
+                .map(Etiqueta::getNombre)
+                .sorted()
+                .toList();
+
+        List<PreguntaTestResponse> preguntas = test.getPreguntas().stream()
+                .sorted(Comparator.comparing(PreguntaTest::getOrden, Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(pt -> new PreguntaTestResponse(
+                        pt.getPregunta().getId(),
+                        pt.getPregunta().getEnunciado(),
+                        pt.getPuntuacion(),
+                        pt.getOrden()
+                ))
+                .toList();
+
+        return new TestDetalleResponse(
+                test.getId(),
+                test.getNombre(),
+                test.getDescripcion(),
+                etiquetas,
+                preguntas
+        );
     }
 }

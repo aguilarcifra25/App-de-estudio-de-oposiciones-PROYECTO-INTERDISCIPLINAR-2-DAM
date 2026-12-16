@@ -1,16 +1,17 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.CreateTestRequest;
-import com.salesianos.dam.oposiciones.dto.TestResponse;
+import com.salesianos.dam.oposiciones.dto.CrearTestRequest;
+import com.salesianos.dam.oposiciones.dto.PageResponse;
+import com.salesianos.dam.oposiciones.dto.TestDetalleResponse;
+import com.salesianos.dam.oposiciones.dto.TestResumenResponse;
 import com.salesianos.dam.oposiciones.service.TestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
@@ -21,16 +22,25 @@ public class TestController {
 
     private final TestService testService;
 
+    @GetMapping
+    public PageResponse<TestResumenResponse> listarCatalogo(
+            @RequestParam(required = false) Long etiquetaId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        return testService.listarCatalogo(etiquetaId, pageable);
+    }
+
+    @GetMapping("/{id}")
+    public TestDetalleResponse obtenerDetalle(@PathVariable Long id) {
+        return testService.obtenerDetalle(id);
+    }
+
     @PostMapping
-    public ResponseEntity<TestResponse> crearTest(@Valid @RequestBody CreateTestRequest request) {
-        TestResponse creado = testService.crearTest(request);
-
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(creado.id())
-                .toUri();
-
+    public ResponseEntity<TestDetalleResponse> crearTest(@Valid @RequestBody CrearTestRequest request) {
+        TestDetalleResponse creado = testService.crearTest(request);
+        URI location = URI.create("/tests/" + creado.id());
         return ResponseEntity.created(location).body(creado);
     }
 }
