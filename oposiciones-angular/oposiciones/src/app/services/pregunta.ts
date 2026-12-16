@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Pregunta,
@@ -25,8 +25,8 @@ export class PreguntaService {
     return this.http.get<Pregunta>(`${this.apiUrl}/${id}`);
   }
 
-  create(payload: PreguntaCreateRequest): Observable<Pregunta> {
-    return this.http.post<Pregunta>(this.apiUrl, payload);
+  create(payload: PreguntaCreateRequest, context?: HttpContext): Observable<Pregunta> {
+    return this.http.post<Pregunta>(this.apiUrl, payload, { context });
   }
 
   update(id: number, payload: PreguntaUpdateRequest): Observable<Pregunta> {
