@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Etiqueta } from '../../../interfaces/etiqueta';
 import { EtiquetaService } from '../../../services/etiquetas';
 
@@ -37,9 +38,11 @@ export class EtiquetaPage implements OnInit {
   readonly paginaActual = signal<number>(1);
   readonly itemsPorPagina = 4;
 
-  // Estado del modal (crear / editar)
+  // Estado del modal de edición
   readonly mostrarModal = signal<boolean>(false);
   readonly etiquetaEditandoId = signal<number | null>(null);
+  readonly guardando = signal<boolean>(false);
+  readonly errorModal = signal<string | null>(null);
   formNombre = '';
   formColorHex = '#0d6efd';
 
@@ -50,9 +53,6 @@ export class EtiquetaPage implements OnInit {
     this.cargarEtiquetas();
   }
 
-  /**
-   * Obtiene las etiquetas reales desde GET /etiquetas
-   */
   cargarEtiquetas(nombre?: string): void {
     this.cargando.set(true);
     this.errorApi.set(null);
@@ -143,66 +143,56 @@ export class EtiquetaPage implements OnInit {
     }
   }
 
-  abrirModalNueva(): void {
-    this.etiquetaEditandoId.set(null);
-    this.formNombre = '';
-    this.formColorHex = '#0d6efd';
-    this.mostrarModal.set(true);
-  }
-
   abrirModalEditar(etiqueta: EtiquetaVista): void {
     this.etiquetaEditandoId.set(etiqueta.id);
     this.formNombre = etiqueta.nombre;
     this.formColorHex = this.rgbToHex(etiqueta.color ?? 'rgb(13, 110, 253)');
+    this.errorModal.set(null);
     this.mostrarModal.set(true);
   }
 
   cerrarModal(): void {
+    if (this.guardando()) return;
     this.mostrarModal.set(false);
     this.etiquetaEditandoId.set(null);
+    this.errorModal.set(null);
     this.formNombre = '';
   }
 
-  guardarEtiqueta(): void {
+  guardarEdicionEtiqueta(): void {
+    const idEdicion = this.etiquetaEditandoId();
+    if (idEdicion === null) return;
+
     const nombreLimpio = this.formNombre.trim();
-    if (!nombreLimpio) return;
+    if (!nombreLimpio) {
+      this.errorModal.set('El nombre de la etiqueta es obligatorio.');
+      return;
+    }
 
     const colorRgb = this.hexToRgb(this.formColorHex);
-    const idEdicion = this.etiquetaEditandoId();
+    this.guardando.set(true);
+    this.errorModal.set(null);
 
-    if (idEdicion !== null) {
-      // Actualización contra PUT /etiquetas/{id} (cuando lo implementes en Spring)
-      this.etiquetaService.update(idEdicion, { nombre: nombreLimpio, color: colorRgb }).subscribe({
-        next: (actualizada) => {
-          const vistaActualizada = this.mapearAEstadoVista(actualizada, 'Editada ahora');
-          this.etiquetas.update((lista) =>
-            lista.map((item) => (item.id === idEdicion ? vistaActualizada : item))
-          );
-          this.cerrarModal();
-        },
-        error: (err) => {
-          alert(err?.error?.message ?? 'Error al actualizar la etiqueta');
-        },
-      });
-    } else {
-      // Creación real contra POST /etiquetas
-      this.etiquetaService.create({ nombre: nombreLimpio, color: colorRgb }).subscribe({
-        next: (creada) => {
-          const nuevaVista = this.mapearAEstadoVista(creada, 'Creada ahora');
-          this.etiquetas.update((lista) => [nuevaVista, ...lista]);
-          this.paginaActual.set(1);
-          this.cerrarModal();
-        },
-        error: (err) => {
-          // Captura el 409 CONFLICT si ya existe una etiqueta con ese nombre
-          alert(err?.error?.message ?? 'Ya existe una etiqueta con ese nombre o los datos no son válidos.');
-        },
-      });
-    }
+    this.etiquetaService.update(idEdicion, { nombre: nombreLimpio, color: colorRgb }).subscribe({
+      next: (actualizada) => {
+        this.etiquetas.update((lista) =>
+          lista.map((item) =>
+            item.id === idEdicion
+              ? this.mapearAEstadoVista(actualizada, 'Editada ahora', item.preguntasAsociadas)
+              : item
+          )
+        );
+        this.guardando.set(false);
+        this.cerrarModal();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardando.set(false);
+        this.errorModal.set(this.obtenerMensajeError(err, 'No se pudo actualizar la etiqueta.'));
+      },
+    });
   }
 
   eliminarEtiqueta(id: number): void {
-    // Borrado contra DELETE /etiquetas/{id} (cuando lo implementes en Spring)
     this.etiquetaService.delete(id).subscribe({
       next: () => {
         this.etiquetas.update((lista) => lista.filter((e) => e.id !== id));
@@ -217,13 +207,20 @@ export class EtiquetaPage implements OnInit {
     });
   }
 
-  /**
-   * Adapta el DTO Etiqueta { id, nombre, color } recibido de Spring Boot
-   * al modelo enriquecido que necesita la tabla.
-   */
+  private obtenerMensajeError(err: HttpErrorResponse, fallback: string): string {
+    if (err.status === 409) {
+      return err.error?.detail || err.error?.message || 'Ya existe otra etiqueta con ese nombre.';
+    }
+    if (err.status === 404) {
+      return 'La etiqueta ya no existe en el servidor.';
+    }
+    return err.error?.detail || err.error?.message || fallback;
+  }
+
   private mapearAEstadoVista(
     etiqueta: Etiqueta,
-    ultimaActualizacion = 'Sincronizada'
+    ultimaActualizacion = 'Sincronizada',
+    preguntasAsociadas = 0
   ): EtiquetaVista {
     const colorSeguro = etiqueta.color ?? 'rgb(13, 110, 253)';
     const hex = this.rgbToHex(colorSeguro);
@@ -234,7 +231,7 @@ export class EtiquetaPage implements OnInit {
       color: colorSeguro,
       gama,
       gamaEtiqueta,
-      preguntasAsociadas: 0, // Se actualizará cuando el DTO incluya el conteo real
+      preguntasAsociadas,
       ultimaActualizacion,
     };
   }
