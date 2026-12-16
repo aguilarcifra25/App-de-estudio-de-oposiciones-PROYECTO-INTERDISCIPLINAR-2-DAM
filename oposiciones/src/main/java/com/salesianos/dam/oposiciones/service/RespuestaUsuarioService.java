@@ -2,6 +2,7 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioCreateRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioDto;
+import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
 import lombok.RequiredArgsConstructor;
@@ -68,4 +69,36 @@ public class RespuestaUsuarioService {
         }
         return new HashSet<>(encontradas);
     }
+
+    @Transactional
+    public RespuestaUsuarioDto actualizar(
+            Long realizacionId,
+            Long usuarioId,
+            Long preguntaId,
+            RespuestaUsuarioUpdateRequest request
+    ) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"
+                ));
+
+        if (realizacion.getEstado() != Estado.EN_CURSO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "La realización ya está enviada"
+            );
+        }
+
+        RespuestaUsuario respuestaUsuario = respuestaUsuarioRepository
+                .findByRealizacionIdAndPreguntaId(realizacionId, preguntaId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Respuesta no encontrada"
+                ));
+
+        Set<Respuesta> opciones = buscarOpciones(preguntaId, request.opcionesIds());
+        respuestaUsuario.setOpciones(opciones);
+
+        return RespuestaUsuarioDto.from(respuestaUsuario);
+    }
+
 }
