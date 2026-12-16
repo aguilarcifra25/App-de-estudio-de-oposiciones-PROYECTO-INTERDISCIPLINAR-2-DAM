@@ -1,0 +1,70 @@
+<section class="card border rounded-4 shadow-none" aria-labelledby="titulo-opciones">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+                <h2 id="titulo-opciones" class="h6 fw-bold text-dark mb-0">Opciones de respuesta</h2>
+                @if (estado() === 'listo' || estado() === 'sin-permiso') {
+                <div class="x-small text-secondary mt-1">
+                    {{ respuestas().length }} {{ respuestas().length === 1 ? 'opción' : 'opciones' }}
+                    · {{ numCorrectas() }} {{ numCorrectas() === 1 ? 'correcta' : 'correctas' }}
+                    @if (numInactivas() > 0) {
+                    · {{ numInactivas() }} {{ numInactivas() === 1 ? 'inactiva' : 'inactivas' }}
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        @switch (estado()) {
+        @case ('cargando') {
+        <div class="d-flex flex-column gap-2" aria-busy="true">
+            @for (i of [1, 2, 3]; track i) {
+            <div class="placeholder-glow">
+                <span class="placeholder col-12 rounded-3 opcion-placeholder"></span>
+            </div>
+            }
+        </div>
+        }
+
+        @case ('error') {
+        <div class="alert alert-danger rounded-3 small d-flex align-items-center justify-content-between gap-3 mb-0" role="alert">
+            <span>{{ mensajeError() }}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="recargar()">Reintentar</button>
+        </div>
+        }
+
+        @default {
+        @if (estado() === 'sin-permiso') {
+        <div class="alert alert-warning rounded-3 small py-2 mb-3" role="status">
+            La gestión de opciones es solo para administradores. Se muestran las opciones incluidas en la pregunta.
+        </div>
+        }
+
+        @if (respuestas().length === 0) {
+        <p class="small text-muted fst-italic mb-0">Esta pregunta no tiene opciones.</p>
+        } @else {
+        <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
+            @for (r of respuestas(); track r.id; let i = $index) {
+            <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
+                [class.opcion-correcta]="r.correcta" [class.opcion-inactiva]="!r.activa">
+                <span class="letra rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    aria-hidden="true">
+                    {{ letra(i) }}
+                </span>
+                <span class="flex-grow-1 small text-dark pt-1 texto">{{ r.texto }}</span>
+                <span class="d-flex gap-1 flex-shrink-0">
+                    @if (r.correcta) {
+                    <span class="badge text-bg-success rounded-pill">Correcta</span>
+                    }
+                    @if (!r.activa) {
+                    <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
+                    }
+                </span>
+            </li>
+            }
+        </ol>
+        }
+        }
+        }
+    </div>
+</section>

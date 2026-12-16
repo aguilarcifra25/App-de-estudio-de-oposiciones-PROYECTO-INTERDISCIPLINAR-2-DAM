@@ -1,24 +1,30 @@
 import { Routes } from '@angular/router';
 import { UsuarioPage } from './components/usuario/usuario-page/usuario-page';
 import { EtiquetaPage } from './components/etiqueta/etiquetas-page/etiquetas-page';
+import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
 import { TestsPage } from './components/test/tests-page/tests-page';
+import { TestForm } from './components/test/test-form/test-form';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
 import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
-import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
-import { TestForm } from './components/test/test-form/test-form';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
     { path: 'usuarios', component: UsuarioPage },
     { path: 'etiquetas', component: EtiquetaPage },
+    { path: 'etiquetas/nueva', component: NuevaEtiquetaComponent },
     { path: 'test', component: TestsPage },
-    { path: 'test/nuevo', component: TestForm},
+    { path: 'test/nuevo', component: TestForm },
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
     {
         path: 'preguntas/nueva',
         loadComponent: () =>
             import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
+    },
+    {
+        path: 'preguntas/:id/editar',
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
     },
     {
         path: 'preguntas/:id',
