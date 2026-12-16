@@ -2,7 +2,10 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
+import com.salesianos.dam.oposiciones.dto.PreguntaResumenResponse;
+import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.error.UsuarioNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
@@ -11,6 +14,7 @@ import com.salesianos.dam.oposiciones.model.Usuario;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,21 @@ public class PreguntaService {
 
     private final PreguntaRepository preguntaRepository;
     private final UsuarioRepository usuarioRepository;
+
+    @Transactional(readOnly = true)
+    public PageResponse<PreguntaResumenResponse> listar(String texto, Boolean activa, Pageable pageable) {
+        String filtro = texto == null ? "" : texto.trim();
+        return PageResponse.of(
+                preguntaRepository.buscar(filtro, activa, pageable).map(PreguntaResumenResponse::of)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public PreguntaResponse buscarPorId(Long id) {
+        return preguntaRepository.findConDetalleById(id)
+                .map(PreguntaResponse::of)
+                .orElseThrow(() -> new PreguntaNoEncontradaException(id));
+    }
 
     @Transactional
     public PreguntaResponse crear(CrearPreguntaRequest request, String emailCreador) {

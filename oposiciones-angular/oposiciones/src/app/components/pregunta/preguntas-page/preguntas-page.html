@@ -57,46 +57,78 @@
 
         <div class="card border rounded-4 shadow-none">
             <div class="card-body p-4">
-                <div class="mb-4 search-filter-box">
-                    <input type="text" class="form-control rounded-3 py-2" placeholder="Buscar por enunciado"
-                        [ngModel]="busqueda()" (ngModelChange)="actualizarBusqueda($event)"
-                        [disabled]="totalPreguntas() === 0" />
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <input type="search" class="form-control rounded-3 py-2 search-filter-box"
+                        placeholder="Buscar por enunciado" aria-label="Buscar por enunciado"
+                        [ngModel]="busqueda()" (ngModelChange)="actualizarBusqueda($event)" />
+
+                    <select class="form-select rounded-3 py-2 estado-filter" aria-label="Filtrar por estado"
+                        [ngModel]="estado()" (ngModelChange)="cambiarEstado($event)">
+                        <option value="todas">Todas</option>
+                        <option value="activas">Activas</option>
+                        <option value="inactivas">Inactivas</option>
+                    </select>
+
+                    @if (hayFiltros()) {
+                    <button type="button" class="btn btn-link btn-sm text-secondary" (click)="limpiarFiltros()">
+                        Limpiar filtros
+                    </button>
+                    }
+
+                    <span class="ms-auto small text-secondary">
+                        {{ totalResultados() }} {{ totalResultados() === 1 ? 'resultado' : 'resultados' }}
+                    </span>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                <div class="table-responsive" [class.opacity-50]="cargando()">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr class="text-uppercase text-secondary x-small">
                                 <th scope="col" class="border-0 py-2 ps-3 fw-semibold">Enunciado</th>
                                 <th scope="col" class="border-0 py-2 fw-semibold">Respuestas</th>
+                                <th scope="col" class="border-0 py-2 fw-semibold">Creada</th>
                                 <th scope="col" class="border-0 py-2 fw-semibold">Estado</th>
                                 <th scope="col" class="border-0 py-2 pe-3 text-end fw-semibold">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @for (pregunta of preguntasFiltradas(); track pregunta.id) {
-                            <tr>
-                                <td class="py-3 ps-3 small text-dark">{{ pregunta.enunciado }}</td>
-                                <td class="py-3 small text-secondary">{{ pregunta.respuestas?.length ?? 0 }}</td>
+                            @for (pregunta of preguntas(); track pregunta.id) {
+                            <tr class="fila-pregunta" (click)="verDetalle(pregunta.id)">
+                                <td class="py-3 ps-3 small text-dark enunciado-celda">{{ pregunta.enunciado }}</td>
+                                <td class="py-3 small text-secondary">{{ pregunta.numRespuestas }}</td>
+                                <td class="py-3 small text-secondary text-nowrap">
+                                    {{ pregunta.fechaCreacion | date: 'dd/MM/yyyy' }}
+                                    <div class="x-small text-muted">{{ pregunta.creadorNombre }}</div>
+                                </td>
                                 <td class="py-3">
                                     <span class="badge rounded-pill"
                                         [class]="pregunta.activa ? 'text-bg-success' : 'text-bg-secondary'">
                                         {{ pregunta.activa ? 'Activa' : 'Inactiva' }}
                                     </span>
                                 </td>
-                                <td class="py-3 pe-3 text-end"></td>
+                                <td class="py-3 pe-3 text-end">
+                                    <a [routerLink]="['/preguntas', pregunta.id]" class="btn btn-sm btn-light border rounded-3"
+                                        (click)="$event.stopPropagation()">
+                                        Ver detalle
+                                    </a>
+                                </td>
                             </tr>
                             } @empty {
                             <tr>
-                                <td colspan="4" class="border-0">
+                                <td colspan="5" class="border-0">
                                     <div class="text-center py-5">
                                         <div class="empty-icon rounded-circle bg-primary-subtle text-primary fw-bold d-inline-flex align-items-center justify-content-center mb-3">
                                             ?
                                         </div>
+                                        @if (hayFiltros()) {
+                                        <div class="fw-semibold text-dark mb-1">Ninguna pregunta coincide con el filtro</div>
+                                        <div class="small text-secondary">Prueba con otro texto o cambia el estado.</div>
+                                        } @else {
                                         <div class="fw-semibold text-dark mb-1">Todavía no hay preguntas</div>
                                         <div class="small text-secondary">
                                             Cuando crees preguntas aparecerán aquí con sus respuestas y su estado.
                                         </div>
+                                        }
                                     </div>
                                 </td>
                             </tr>
@@ -104,6 +136,13 @@
                         </tbody>
                     </table>
                 </div>
+
+                @if (totalPaginas() > 1) {
+                <div class="d-flex justify-content-end mt-4">
+                    <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()"
+                        (paginaCambiada)="cambiarPagina($event)" />
+                </div>
+                }
             </div>
         </div>
     </main>

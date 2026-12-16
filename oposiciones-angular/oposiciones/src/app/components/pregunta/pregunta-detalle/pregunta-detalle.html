@@ -1,0 +1,99 @@
+<div class="min-vh-100 bg-page-light">
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item"><a routerLink="/preguntas" class="text-secondary">Preguntas</a></li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">Detalle</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <div class="detalle-max">
+            @if (cargando()) {
+            <div class="text-center text-secondary py-5">
+                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                Cargando pregunta…
+            </div>
+            } @else if (error()) {
+            <div class="card border rounded-4 shadow-none">
+                <div class="card-body p-5 text-center">
+                    <div class="empty-icon rounded-circle bg-danger-subtle text-danger fw-bold d-inline-flex align-items-center justify-content-center mb-3">
+                        !
+                    </div>
+                    <div class="fw-semibold text-dark mb-1">No se ha podido cargar la pregunta</div>
+                    <div class="small text-secondary mb-4">{{ error() }}</div>
+                    <a routerLink="/preguntas" class="btn btn-primary rounded-3">Volver al listado</a>
+                </div>
+            </div>
+            } @else if (pregunta(); as p) {
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-secondary small">Pregunta #{{ p.id }}</span>
+                    <span class="badge rounded-pill" [class]="p.activa ? 'text-bg-success' : 'text-bg-secondary'">
+                        {{ p.activa ? 'Activa' : 'Inactiva' }}
+                    </span>
+                </div>
+                <a routerLink="/preguntas" class="btn btn-light border rounded-3">Volver al listado</a>
+            </div>
+
+            <div class="card border rounded-4 shadow-none mb-3">
+                <div class="card-body p-4">
+                    <h1 class="h4 fw-bold text-dark mb-3 enunciado">{{ p.enunciado }}</h1>
+                    <div class="d-flex flex-wrap gap-4 small text-secondary">
+                        <div>
+                            <div class="x-small text-uppercase fw-semibold text-muted">Creada</div>
+                            {{ p.fechaCreacion | date: "dd/MM/yyyy 'a las' HH:mm" }}
+                        </div>
+                        <div>
+                            <div class="x-small text-uppercase fw-semibold text-muted">Autor</div>
+                            {{ p.creadorNombre }}
+                        </div>
+                        <div>
+                            <div class="x-small text-uppercase fw-semibold text-muted">Opciones</div>
+                            {{ respuestas().length }} ({{ numCorrectas() }} {{ numCorrectas() === 1 ? 'correcta' : 'correctas' }})
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-none mb-3">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold text-dark mb-3">Respuestas</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        @for (r of respuestas(); track r.id; let i = $index) {
+                        <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
+                            [class.opcion-correcta]="r.correcta" [class.opacity-50]="!r.activa">
+                            <span class="letra rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0">
+                                {{ letra(i) }}
+                            </span>
+                            <span class="flex-grow-1 small text-dark pt-1">{{ r.texto }}</span>
+                            @if (r.correcta) {
+                            <span class="badge text-bg-success rounded-pill">Correcta</span>
+                            }
+                            @if (!r.activa) {
+                            <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
+                            }
+                        </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-none">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold text-dark mb-2">Explicación</h2>
+                    @if (p.explicacion) {
+                    <p class="small text-secondary mb-0 explicacion">{{ p.explicacion }}</p>
+                    } @else {
+                    <p class="small text-muted fst-italic mb-0">Esta pregunta no tiene explicación.</p>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </main>
+</div>
