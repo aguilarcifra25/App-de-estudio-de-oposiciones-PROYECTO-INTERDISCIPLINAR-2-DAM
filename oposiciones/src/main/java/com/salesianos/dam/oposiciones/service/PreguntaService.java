@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.ActualizarPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
@@ -63,6 +64,17 @@ public class PreguntaService {
         ));
 
         return PreguntaResponse.of(preguntaRepository.save(pregunta));
+    }
+
+    @Transactional
+    public PreguntaResponse actualizar(Long id, ActualizarPreguntaRequest request) {
+        Pregunta pregunta = preguntaRepository.findConDetalleById(id)
+                .orElseThrow(() -> new PreguntaNoEncontradaException(id));
+
+        pregunta.setEnunciado(request.enunciado().trim());
+        pregunta.setExplicacion(limpiar(request.explicacion()));
+
+        return PreguntaResponse.of(pregunta);
     }
 
     private void validarRespuestas(List<CrearRespuestaRequest> respuestas) {
