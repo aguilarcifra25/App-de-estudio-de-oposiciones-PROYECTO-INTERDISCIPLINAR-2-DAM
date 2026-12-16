@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/etiquetas/**").permitAll()
                         .requestMatchers("/tests/**").permitAll()
+                        .requestMatchers("/preguntas/**").permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .build();

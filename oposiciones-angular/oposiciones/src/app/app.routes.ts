@@ -13,6 +13,11 @@ export const routes: Routes = [
     { path: 'test/nuevo', component: TestForm},
     { path: 'realizaciones', component: PanelEstadisticasPage },
     {
+        path: 'preguntas/nueva',
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
+    },
+    {
         path: 'preguntas',
         loadComponent: () =>
             import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
