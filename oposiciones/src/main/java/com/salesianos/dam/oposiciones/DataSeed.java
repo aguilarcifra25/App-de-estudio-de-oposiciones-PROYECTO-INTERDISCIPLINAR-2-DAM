@@ -10,6 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import java.time.Instant;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -28,6 +29,7 @@ public class DataSeed implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final PreguntaRepository preguntaRepository;
     private final RespuestaRepository respuestaRepository;
+    private final RealizacionRepository realizacionRepository;
 
     @Override
     public void run(String... args) {
@@ -37,6 +39,7 @@ public class DataSeed implements CommandLineRunner {
         cargarPreguntas();
         cargarRespuestas();
         cargarTests();
+        cargarRealizaciones();
     }
 
     private void cargarUsuarios() {
@@ -243,6 +246,99 @@ public class DataSeed implements CommandLineRunner {
         informatica.addPregunta(lineaTest(preguntas.get(2), "1.00", 2));
 
         testRepository.saveAll(List.of(constitucion, administrativo, informatica));
+    }
+
+    private void cargarRealizaciones() {
+        if (!environment.acceptsProfiles(Profiles.of("dev"))) {
+            return;
+        }
+        if (realizacionRepository.count() > 0) {
+            return;
+        }
+
+        Usuario admin = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com").orElse(null);
+        List<Test> tests = testRepository.findAll();
+        List<Pregunta> preguntas = preguntaRepository.findAll();
+        List<Respuesta> respuestas = respuestaRepository.findAll();
+
+        if (admin == null || carlos == null || tests.size() < 3 || preguntas.size() < 3) {
+            log.warn("DataSeed: faltan datos para cargar realizaciones. No se cargan.");
+            return;
+        }
+
+        Test constitucion = testPorNombre(tests, "Test Constitución - básico");
+        Test administrativo = testPorNombre(tests, "Test Derecho Administrativo");
+        Test informatica = testPorNombre(tests, "Test Informática Básica");
+
+        Pregunta p1 = preguntas.get(0);
+        Pregunta p2 = preguntas.get(1);
+
+        Respuesta idCorrecta = opcionPorTexto(respuestas, "@Id");
+        Respuesta orphanCorrecta = opcionPorTexto(respuestas, "Elimina los hijos que se quitan de la colección del padre");
+        Respuesta orphanIncorrecta = opcionPorTexto(respuestas, "Carga los hijos de forma perezosa");
+
+        // Las puntuaciones máximas suman solo las preguntas activas (la tercera de cada test está inactiva)
+
+        // 1) Admin: test enviado con un acierto y un fallo
+        Realizacion r1 = nuevaRealizacion(admin, constitucion, Estado.ENVIADA, "1.00", "2.00");
+        responder(r1, p1, idCorrecta, true, "1.00");
+        responder(r1, p2, orphanIncorrecta, false, "0.00");
+
+        // 2) Admin: test enviado con todo acertado
+        Realizacion r2 = nuevaRealizacion(admin, administrativo, Estado.ENVIADA, "1.50", "1.50");
+        responder(r2, p2, orphanCorrecta, true, "1.50");
+
+        // 3) Admin: test en curso, con una respuesta aún sin corregir
+        Realizacion r3 = nuevaRealizacion(admin, informatica, Estado.EN_CURSO, null, "1.00");
+        responder(r3, p1, idCorrecta, null, null);
+
+        // 4) Carlos: sirve para comprobar que cada usuario solo ve sus realizaciones
+        Realizacion r4 = nuevaRealizacion(carlos, constitucion, Estado.ENVIADA, "2.00", "2.00");
+        responder(r4, p1, idCorrecta, true, "1.00");
+        responder(r4, p2, orphanCorrecta, true, "1.00");
+
+        realizacionRepository.saveAll(List.of(r1, r2, r3, r4));
+    }
+
+    private Realizacion nuevaRealizacion(Usuario usuario, Test test, Estado estado,
+                                         String obtenida, String maxima) {
+        Realizacion realizacion = Realizacion.builder()
+                .usuario(usuario)
+                .test(test)
+                .estado(estado)
+                .puntuacionMaxima(new BigDecimal(maxima))
+                .build();
+        if (estado == Estado.ENVIADA) {
+            realizacion.setFechaEnvio(Instant.now());
+            realizacion.setPuntuacionObtenida(new BigDecimal(obtenida));
+        }
+        return realizacion;
+    }
+
+    private void responder(Realizacion realizacion, Pregunta pregunta, Respuesta opcion,
+                           Boolean acertada, String puntos) {
+        RespuestaUsuario respuestaUsuario = RespuestaUsuario.builder()
+                .pregunta(pregunta)
+                .acertada(acertada)
+                .puntos(puntos == null ? null : new BigDecimal(puntos))
+                .build();
+        respuestaUsuario.getOpciones().add(opcion);
+        realizacion.addRespuestaUsuario(respuestaUsuario);
+    }
+
+    private Test testPorNombre(List<Test> tests, String nombre) {
+        return tests.stream()
+                .filter(t -> t.getNombre().equals(nombre))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No existe el test " + nombre));
+    }
+
+    private Respuesta opcionPorTexto(List<Respuesta> respuestas, String texto) {
+        return respuestas.stream()
+                .filter(r -> r.getTexto().equals(texto))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No existe la respuesta " + texto));
     }
 
     private Test nuevoTest(String nombre, String descripcion, Usuario creador, Set<Etiqueta> etiquetas) {
