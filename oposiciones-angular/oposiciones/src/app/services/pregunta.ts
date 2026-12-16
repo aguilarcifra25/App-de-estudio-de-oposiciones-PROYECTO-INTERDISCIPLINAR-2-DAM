@@ -51,8 +51,8 @@ export class PreguntaService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  getRespuestas(preguntaId: number): Observable<Respuesta[]> {
-    return this.http.get<Respuesta[]>(`${this.apiUrl}/${preguntaId}/respuestas`);
+  getRespuestas(preguntaId: number, context?: HttpContext): Observable<Respuesta[]> {
+    return this.http.get<Respuesta[]>(`${this.apiUrl}/${preguntaId}/respuestas`, { context });
   }
 
   createRespuesta(preguntaId: number, payload: RespuestaRequest): Observable<Respuesta> {
