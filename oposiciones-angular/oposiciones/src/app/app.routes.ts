@@ -6,6 +6,7 @@ import { PanelEstadisticasPage } from './components/realizaciones/panel-estadist
 import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
 import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
 import { TestForm } from './components/test/test-form/test-form';
+import { TestDetailPage } from './components/test/test-detail-page/test-detail-page';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
@@ -13,6 +14,7 @@ export const routes: Routes = [
     { path: 'etiquetas', component: EtiquetaPage },
     { path: 'test', component: TestsPage },
     { path: 'test/nuevo', component: TestForm},
+    {path: 'test/:id', component: TestDetailPage},
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
     {

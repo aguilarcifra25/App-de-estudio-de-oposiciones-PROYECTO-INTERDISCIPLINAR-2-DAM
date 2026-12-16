@@ -2,10 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { PageResponse } from '../interfaces/page-response'; // Ajusta la ruta si es necesario
 import {
-  Pagina,
   Test,
   TestCreateRequest,
+  TestDetalle,
   TestFiltro,
   TestUpdateRequest,
 } from '../interfaces/test';
@@ -17,7 +18,7 @@ export class TestService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/tests`;
 
-  getAll(filtro: TestFiltro = {}): Observable<Pagina<Test>> {
+  getAll(filtro: TestFiltro = {}): Observable<PageResponse<Test>> {
     let params = new HttpParams();
     if (filtro.etiquetaId !== undefined) {
       params = params.set('etiquetaId', filtro.etiquetaId);
@@ -28,11 +29,11 @@ export class TestService {
     if (filtro.size !== undefined) {
       params = params.set('size', filtro.size);
     }
-    return this.http.get<Pagina<Test>>(this.apiUrl, { params });
+    return this.http.get<PageResponse<Test>>(this.apiUrl, { params });
   }
 
-  getById(id: number): Observable<Test> {
-    return this.http.get<Test>(`${this.apiUrl}/${id}`);
+  getById(id: number): Observable<TestDetalle> {
+    return this.http.get<TestDetalle>(`${this.apiUrl}/${id}`);
   }
 
   create(payload: TestCreateRequest): Observable<Test> {
