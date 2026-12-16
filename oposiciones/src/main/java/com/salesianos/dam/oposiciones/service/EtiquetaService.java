@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.service;
 import com.salesianos.dam.oposiciones.controller.EtiquetaMapper;
 import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
 import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
+import com.salesianos.dam.oposiciones.dto.EtiquetaUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
 import lombok.RequiredArgsConstructor;
@@ -50,5 +51,24 @@ public class EtiquetaService {
 
         Etiqueta guardada = etiquetaRepository.save(mapper.toEntity(request));
         return mapper.toResponse(guardada);
+    }
+
+    @Transactional
+    public EtiquetaResponse editar(Long id, EtiquetaUpdateRequest request) {
+        Etiqueta etiqueta = etiquetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ninguna etiqueta con el id " + id));
+
+        String nombre = request.nombre().trim();
+
+        if (etiquetaRepository.existsByNombreIgnoreCaseAndIdNot(nombre, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ya existe otra etiqueta con el nombre '" + nombre + "'");
+        }
+
+        etiqueta.setNombre(nombre);
+        etiqueta.setColor(request.color() != null ? request.color().trim() : null);
+
+        return mapper.toResponse(etiqueta);
     }
 }

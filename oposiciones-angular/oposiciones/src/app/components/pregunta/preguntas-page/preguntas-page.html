@@ -111,6 +111,10 @@
                                         (click)="$event.stopPropagation()">
                                         Ver detalle
                                     </a>
+                                    <a [routerLink]="['/preguntas', pregunta.id, 'editar']" class="btn btn-sm btn-light border rounded-3 ms-1"
+                                        (click)="$event.stopPropagation()">
+                                        Editar
+                                    </a>
                                 </td>
                             </tr>
                             } @empty {
