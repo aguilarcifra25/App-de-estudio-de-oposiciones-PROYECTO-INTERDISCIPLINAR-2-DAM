@@ -18,16 +18,16 @@ export class ExamenPage implements OnInit {
   readonly realizacion = signal<RealizacionDetalle | null>(null);
   readonly error = signal<string | null>(null);
   readonly guardando = signal(false);
-
-  // Guarda las opciones marcadas por cada pregunta.
   readonly selecciones = signal<Record<number, number[]>>({});
+  readonly respuestasGuardadas = signal<number[]>([]);
+  readonly mensajesExito = signal<Record<number, string>>({});
 
   ngOnInit(): void {
     const testId = Number(this.route.snapshot.paramMap.get('testId'));
 
     this.realizacionService.crear(testId).subscribe({
-      next: (r) => this.realizacion.set(r),
-      error: (e: ApiError) => this.error.set(e.mensaje),
+      next: (realizacion) => this.realizacion.set(realizacion),
+      error: (error: ApiError) => this.error.set(error.mensaje),
     });
   }
 
@@ -35,16 +35,26 @@ export class ExamenPage implements OnInit {
     return this.selecciones()[preguntaId]?.includes(opcionId) ?? false;
   }
 
-  cambiarSeleccion(preguntaId: number, opcionId: number, marcada: boolean): void {
-    const actual = this.selecciones()[preguntaId] ?? [];
+  cambiarSeleccion(
+    preguntaId: number,
+    opcionId: number,
+    marcada: boolean,
+  ): void {
+    const opcionesActuales = this.selecciones()[preguntaId] ?? [];
 
     const nuevasOpciones = marcada
-      ? [...actual, opcionId]
-      : actual.filter((id) => id !== opcionId);
+      ? [...opcionesActuales, opcionId]
+      : opcionesActuales.filter((id) => id !== opcionId);
 
     this.selecciones.update((selecciones) => ({
       ...selecciones,
       [preguntaId]: nuevasOpciones,
+    }));
+
+    this.error.set(null);
+    this.mensajesExito.update((mensajes) => ({
+      ...mensajes,
+      [preguntaId]: '',
     }));
   }
 
@@ -57,18 +67,45 @@ export class ExamenPage implements OnInit {
     }
 
     const realizacion = this.realizacion();
-    if (!realizacion) return;
+
+    if (!realizacion) {
+      this.error.set('No se ha podido cargar el examen.');
+      return;
+    }
 
     this.error.set(null);
     this.guardando.set(true);
 
-    this.respuestaUsuarioService.create(realizacion.id, {
-      preguntaId,
-      opcionesIds,
-    }).subscribe({
-      next: () => this.guardando.set(false),
-      error: (e: ApiError) => {
-        this.error.set(e.mensaje);
+    const yaGuardada = this.respuestasGuardadas().includes(preguntaId);
+
+    const peticion = yaGuardada
+      ? this.respuestaUsuarioService.update(realizacion.id, preguntaId, {
+          opcionesIds,
+        })
+      : this.respuestaUsuarioService.create(realizacion.id, {
+          preguntaId,
+          opcionesIds,
+        });
+
+    peticion.subscribe({
+      next: () => {
+        this.respuestasGuardadas.update((preguntas) =>
+          preguntas.includes(preguntaId)
+            ? preguntas
+            : [...preguntas, preguntaId],
+        );
+
+        this.mensajesExito.update((mensajes) => ({
+          ...mensajes,
+          [preguntaId]: yaGuardada
+            ? 'Respuesta actualizada.'
+            : 'Respuesta guardada.',
+        }));
+
+        this.guardando.set(false);
+      },
+      error: (error: ApiError) => {
+        this.error.set(error.mensaje);
         this.guardando.set(false);
       },
     });
