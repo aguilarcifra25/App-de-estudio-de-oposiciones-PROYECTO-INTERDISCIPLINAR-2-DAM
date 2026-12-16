@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Pregunta } from '../../../interfaces/pregunta';
 import { PreguntaService } from '../../../services/pregunta';
 
 @Component({
   selector: 'app-preguntas-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './preguntas-page.html',
   styleUrl: './preguntas-page.css',
 })
