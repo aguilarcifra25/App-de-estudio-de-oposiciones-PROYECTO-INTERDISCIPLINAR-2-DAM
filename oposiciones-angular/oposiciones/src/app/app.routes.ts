@@ -3,14 +3,14 @@ import { UsuarioPage } from './components/usuario/usuario-page/usuario-page';
 import { EtiquetaPage } from './components/etiqueta/etiquetas-page/etiquetas-page';
 import { TestsPage } from './components/test/tests-page/tests-page';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
-import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
+import { TestForm } from './components/test/test-form/test-form';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
     { path: 'usuarios', component: UsuarioPage },
     { path: 'etiquetas', component: EtiquetaPage },
-    { path: 'etiquetas/nueva', component: NuevaEtiquetaComponent },
     { path: 'test', component: TestsPage },
+    { path: 'test/nuevo', component: TestForm},
     { path: 'realizaciones', component: PanelEstadisticasPage },
     {
         path: 'preguntas/nueva',
