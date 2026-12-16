@@ -11,6 +11,8 @@ describe('Paginador', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(Paginador);
+    fixture.componentRef.setInput('pagina', 0);
+    fixture.componentRef.setInput('totalPaginas', 3); 
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -18,7 +18,7 @@ export class Navbar {
     { label: 'Usuarios', route: '/usuarios' },
     { label: 'Etiquetas', route: '/etiquetas' },
     { label: 'Test', route:'/test'},
-    { label: 'Realizacion', route:'/realizaciones'},
+    { label: 'Estadisticas', route:'/realizaciones'},
     { label: 'Preguntas', route: '/preguntas' },
     { label: 'Examen', route: '/examen/1' },
   ];
