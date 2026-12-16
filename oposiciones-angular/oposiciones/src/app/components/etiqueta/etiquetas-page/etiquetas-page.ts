@@ -46,6 +46,18 @@ export class EtiquetaPage implements OnInit {
   formNombre = '';
   formColorHex = '#0d6efd';
 
+  // Estado del modal de eliminación
+  readonly etiquetaAEliminar = signal<EtiquetaVista | null>(null);
+  readonly confirmacionEliminacion = signal<string>('');
+  readonly eliminando = signal<boolean>(false);
+  readonly errorEliminar = signal<string | null>(null);
+
+  readonly puedeConfirmarEliminacion = computed(() => {
+    const objetivo = this.etiquetaAEliminar();
+    if (!objetivo || this.eliminando()) return false;
+    return this.confirmacionEliminacion().trim() === objetivo.nombre;
+  });
+
   // Listado cargado desde Spring Boot
   readonly etiquetas = signal<EtiquetaVista[]>([]);
 
@@ -192,24 +204,49 @@ export class EtiquetaPage implements OnInit {
     });
   }
 
-  eliminarEtiqueta(id: number): void {
-    this.etiquetaService.delete(id).subscribe({
+  // --- Lógica del Modal de Eliminación ---
+
+  abrirModalEliminar(etiqueta: EtiquetaVista): void {
+    this.etiquetaAEliminar.set(etiqueta);
+    this.confirmacionEliminacion.set('');
+    this.errorEliminar.set(null);
+  }
+
+  cerrarModalEliminar(): void {
+    if (this.eliminando()) return;
+    this.etiquetaAEliminar.set(null);
+    this.confirmacionEliminacion.set('');
+    this.errorEliminar.set(null);
+  }
+
+  confirmarEliminacionEtiqueta(): void {
+    const objetivo = this.etiquetaAEliminar();
+    if (!objetivo || !this.puedeConfirmarEliminacion()) return;
+
+    this.eliminando.set(true);
+    this.errorEliminar.set(null);
+
+    this.etiquetaService.delete(objetivo.id).subscribe({
       next: () => {
-        this.etiquetas.update((lista) => lista.filter((e) => e.id !== id));
+        this.etiquetas.update((lista) => lista.filter((e) => e.id !== objetivo.id));
         if (this.paginaActual() > this.totalPaginas()) {
           this.paginaActual.set(this.totalPaginas());
         }
+        this.eliminando.set(false);
+        this.cerrarModalEliminar();
       },
-      error: (err) => {
-        console.error('Error al eliminar etiqueta:', err);
-        alert('No se pudo eliminar la etiqueta.');
+      error: (err: HttpErrorResponse) => {
+        this.eliminando.set(false);
+        this.errorEliminar.set(
+          this.obtenerMensajeError(err, 'No se pudo eliminar la etiqueta en el servidor.')
+        );
       },
     });
   }
 
   private obtenerMensajeError(err: HttpErrorResponse, fallback: string): string {
     if (err.status === 409) {
-      return err.error?.detail || err.error?.message || 'Ya existe otra etiqueta con ese nombre.';
+      return err.error?.detail || err.error?.message || 'No se puede completar la operación por un conflicto.';
     }
     if (err.status === 404) {
       return 'La etiqueta ya no existe en el servidor.';
