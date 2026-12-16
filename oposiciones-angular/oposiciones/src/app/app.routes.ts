@@ -23,6 +23,11 @@ export const routes: Routes = [
             import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
     {
+        path: 'preguntas/:id/editar',
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
+    },
+    {
         path: 'preguntas/:id',
         loadComponent: () =>
             import('./components/pregunta/pregunta-detalle/pregunta-detalle').then((m) => m.PreguntaDetalle),

@@ -43,8 +43,8 @@ export class PreguntaService {
     return this.http.post<Pregunta>(this.apiUrl, payload, { context });
   }
 
-  update(id: number, payload: PreguntaUpdateRequest): Observable<Pregunta> {
-    return this.http.put<Pregunta>(`${this.apiUrl}/${id}`, payload);
+  update(id: number, payload: PreguntaUpdateRequest, context?: HttpContext): Observable<Pregunta> {
+    return this.http.put<Pregunta>(`${this.apiUrl}/${id}`, payload, { context });
   }
 
   delete(id: number): Observable<void> {
