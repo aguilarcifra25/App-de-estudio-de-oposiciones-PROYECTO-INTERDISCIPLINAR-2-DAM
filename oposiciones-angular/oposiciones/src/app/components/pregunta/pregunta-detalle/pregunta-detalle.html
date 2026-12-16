@@ -37,7 +37,10 @@
                         {{ p.activa ? 'Activa' : 'Inactiva' }}
                     </span>
                 </div>
-                <a routerLink="/preguntas" class="btn btn-light border rounded-3">Volver al listado</a>
+                <div class="d-flex gap-2">
+                    <a routerLink="/preguntas" class="btn btn-light border rounded-3">Volver al listado</a>
+                    <a [routerLink]="['/preguntas', p.id, 'editar']" class="btn btn-primary rounded-3">Editar</a>
+                </div>
             </div>
 
             <div class="card border rounded-4 shadow-none mb-3">
