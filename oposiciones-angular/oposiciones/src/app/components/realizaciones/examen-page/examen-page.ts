@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { RealizacionService } from '../../../services/realizacion';
 import { RealizacionDetalle } from '../../../interfaces/realizacion';
+import { ApiError } from '../../../interfaces/problem-detail';
 
 @Component({
   selector: 'app-examen-page',
@@ -20,7 +21,7 @@ export class ExamenPage implements OnInit {
 
     this.realizacionService.crear(testId).subscribe({
       next: (r) => this.realizacion.set(r),
-      error: () => this.error.set('No se ha podido empezar el test.'),
+      error: (e: ApiError) => this.error.set(e.mensaje),
     });
   }
 }
