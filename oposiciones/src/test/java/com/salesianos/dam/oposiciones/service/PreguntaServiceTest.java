@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.ActualizarPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -167,5 +169,44 @@ class PreguntaServiceTest {
         assertThat(resultado.id()).isEqualTo(1L);
         assertThat(resultado.respuestas()).hasSize(2);
         assertThat(resultado.respuestas()).filteredOn(r -> r.correcta()).hasSize(1);
+    }
+
+    @Test
+    void actualizarCambiaEnunciadoYExplicacion() {
+        Pregunta pregunta = pregunta(1L, "Enunciado antiguo");
+        pregunta.setExplicacion("Explicación antigua");
+        pregunta.addRespuesta(Respuesta.builder().id(10L).texto("@Id").correcta(true).build());
+        pregunta.addRespuesta(Respuesta.builder().id(11L).texto("@Key").correcta(false).build());
+        when(preguntaRepository.findConDetalleById(1L)).thenReturn(Optional.of(pregunta));
+
+        PreguntaResponse resultado = preguntaService.actualizar(1L,
+                new ActualizarPreguntaRequest("  Enunciado nuevo  ", "  Explicación nueva  "));
+
+        assertThat(resultado.enunciado()).isEqualTo("Enunciado nuevo");
+        assertThat(resultado.explicacion()).isEqualTo("Explicación nueva");
+        assertThat(resultado.respuestas()).hasSize(2);
+        verify(preguntaRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarConExplicacionVaciaLaDejaANull() {
+        Pregunta pregunta = pregunta(1L, "Enunciado");
+        pregunta.setExplicacion("Explicación antigua");
+        when(preguntaRepository.findConDetalleById(1L)).thenReturn(Optional.of(pregunta));
+
+        PreguntaResponse resultado = preguntaService.actualizar(1L,
+                new ActualizarPreguntaRequest("Enunciado", "   "));
+
+        assertThat(resultado.explicacion()).isNull();
+    }
+
+    @Test
+    void actualizarInexistenteLanzaExcepcion() {
+        when(preguntaRepository.findConDetalleById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> preguntaService.actualizar(99L,
+                new ActualizarPreguntaRequest("Enunciado", null)))
+                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .hasMessage("No existe la pregunta con id 99");
     }
 }

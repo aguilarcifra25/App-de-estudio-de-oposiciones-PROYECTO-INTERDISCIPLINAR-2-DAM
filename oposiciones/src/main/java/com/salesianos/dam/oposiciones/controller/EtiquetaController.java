@@ -2,6 +2,7 @@ package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
 import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
+import com.salesianos.dam.oposiciones.dto.EtiquetaUpdateRequest;
 import com.salesianos.dam.oposiciones.service.EtiquetaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,5 +43,13 @@ public class EtiquetaController {
                 .toUri();
 
         return ResponseEntity.created(location).body(creada);
+    }
+
+    @PutMapping("/{id}")
+    // @PreAuthorize("hasRole('ADMIN')")  // activar con la HU-07 (+ @EnableMethodSecurity)
+    public ResponseEntity<EtiquetaResponse> editar(
+            @PathVariable Long id,
+            @Valid @RequestBody EtiquetaUpdateRequest request) {
+        return ResponseEntity.ok(etiquetaService.editar(id, request));
     }
 }
