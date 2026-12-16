@@ -71,4 +71,13 @@ public class EtiquetaService {
 
         return mapper.toResponse(etiqueta);
     }
+
+    @Transactional
+    public void eliminar(Long id) {
+        Etiqueta etiqueta = etiquetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ninguna etiqueta con el id " + id));
+
+        etiquetaRepository.delete(etiqueta);
+    }
 }

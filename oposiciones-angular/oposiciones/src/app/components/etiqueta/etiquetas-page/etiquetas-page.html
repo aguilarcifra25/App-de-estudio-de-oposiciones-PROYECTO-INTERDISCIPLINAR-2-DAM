@@ -158,7 +158,7 @@
                                             Editar
                                         </button>
                                         <button type="button" class="btn btn-sm btn-outline-danger rounded-3 px-2 py-1"
-                                            (click)="eliminarEtiqueta(etiqueta.id)">
+                                            (click)="abrirModalEliminar(etiqueta)">
                                             Eliminar
                                         </button>
                                     </div>
@@ -269,6 +269,84 @@
                     Guardando...
                     } @else {
                     Guardar cambios
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- Modal Bootstrap para Eliminar Etiqueta -->
+@if (etiquetaAEliminar(); as etiqueta) {
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content rounded-4 border-0 shadow p-2" (ngSubmit)="confirmarEliminacionEtiqueta()">
+            <div class="modal-header border-bottom-0 pb-2 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center flex-shrink-0"
+                        style="width: 44px; height: 44px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                            viewBox="0 0 16 16" aria-hidden="true">
+                            <path
+                                d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                            <path
+                                d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                        </svg>
+                    </div>
+                    <h2 class="modal-title h4 fw-bold text-dark mb-0">Eliminar etiqueta</h2>
+                </div>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="eliminando()"
+                    (click)="cerrarModalEliminar()"></button>
+            </div>
+
+            <div class="modal-body pt-2">
+                @if (errorEliminar()) {
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+                    {{ errorEliminar() }}
+                </div>
+                }
+
+                <p class="text-secondary small lh-base mb-3">
+                    ¿Estás seguro de que deseas eliminar esta etiqueta? Se desvinculará de todas las preguntas
+                    asociadas y esta acción no se puede deshacer.
+                </p>
+
+                <!-- Tarjeta resumen de la etiqueta seleccionada -->
+                <div
+                    class="border rounded-3 bg-body-tertiary px-3 py-2 d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <span class="badge rounded-pill fw-medium px-3 py-2 text-white text-truncate"
+                        [style.background-color]="etiqueta.color">
+                        {{ etiqueta.nombre }}
+                    </span>
+                    <span class="text-secondary small font-monospace flex-shrink-0">
+                        {{ etiqueta.color }}
+                    </span>
+                </div>
+
+                <!-- Campo de confirmación por nombre exacto -->
+                <div>
+                    <label for="inputConfirmarBorrado" class="form-label small text-dark mb-2">
+                        Escribe <strong class="fw-bold">{{ etiqueta.nombre }}</strong> para confirmar
+                    </label>
+                    <input id="inputConfirmarBorrado" name="confirmacion" type="text" autocomplete="off"
+                        class="form-control rounded-3 py-2" [placeholder]="etiqueta.nombre" [disabled]="eliminando()"
+                        [ngModel]="confirmacionEliminacion()" (ngModelChange)="confirmacionEliminacion.set($event)" />
+                </div>
+            </div>
+
+            <div class="modal-footer border-top-0 pt-2 gap-2">
+                <button type="button" class="btn btn-light border rounded-3 px-3 py-2 fw-medium"
+                    [disabled]="eliminando()" (click)="cerrarModalEliminar()">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-danger rounded-3 px-4 py-2 fw-medium"
+                    [disabled]="!puedeConfirmarEliminacion()">
+                    @if (eliminando()) {
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    Eliminando...
+                    } @else {
+                    Eliminar etiqueta
                     }
                 </button>
             </div>
