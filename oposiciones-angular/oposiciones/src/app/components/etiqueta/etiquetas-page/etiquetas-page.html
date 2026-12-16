@@ -212,45 +212,67 @@
     </main>
 </div>
 
-<!-- Modal Bootstrap para Crear / Editar Etiqueta -->
+<!-- Modal Bootstrap para Editar Etiqueta -->
 @if (mostrarModal()) {
 <div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
+        <form class="modal-content rounded-4 border-0 shadow" (ngSubmit)="guardarEdicionEtiqueta()">
             <div class="modal-header border-bottom-0 pb-0">
-                <h2 class="modal-title h5 fw-bold">
-                    {{ etiquetaEditandoId() !== null ? 'Editar etiqueta' : 'Nueva etiqueta' }}
-                </h2>
-                <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()"></button>
+                <h2 class="modal-title h5 fw-bold">Editar etiqueta</h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="guardando()"
+                    (click)="cerrarModal()"></button>
             </div>
+
             <div class="modal-body">
+                @if (errorModal()) {
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+                    {{ errorModal() }}
+                </div>
+                }
+
                 <div class="mb-3">
-                    <label class="form-label small fw-medium">Nombre de la etiqueta</label>
-                    <input type="text" maxlength="40" class="form-control rounded-3"
-                        placeholder="Ej. Derecho Constitucional" [(ngModel)]="formNombre" />
+                    <label for="inputNombreEtiqueta" class="form-label small fw-medium">Nombre de la etiqueta</label>
+                    <input id="inputNombreEtiqueta" name="nombre" type="text" maxlength="40" required
+                        class="form-control rounded-3" placeholder="Ej. Derecho Constitucional" [disabled]="guardando()"
+                        [(ngModel)]="formNombre" />
                     <div class="form-text x-small">Máximo 40 caracteres.</div>
                 </div>
 
-                <div class="mb-2">
-                    <label class="form-label small fw-medium">Color identificador</label>
+                <div class="mb-3">
+                    <label for="inputColorEtiqueta" class="form-label small fw-medium">Color identificador</label>
                     <div class="d-flex align-items-center gap-3">
-                        <input type="color" class="form-control form-control-color rounded-3" title="Elige un color"
-                            [(ngModel)]="formColorHex" />
+                        <input id="inputColorEtiqueta" name="color" type="color"
+                            class="form-control form-control-color rounded-3" title="Elige un color"
+                            [disabled]="guardando()" [(ngModel)]="formColorHex" />
                         <span class="badge bg-body-secondary text-dark font-monospace px-3 py-2">
                             {{ hexToRgb(formColorHex) }}
                         </span>
                     </div>
                 </div>
+
+                <div>
+                    <span class="form-label small fw-medium d-block">Vista previa</span>
+                    <span class="badge rounded-pill fw-medium px-3 py-2 text-white"
+                        [style.background-color]="hexToRgb(formColorHex)">
+                        {{ formNombre.trim() || 'Nombre de etiqueta' }}
+                    </span>
+                </div>
             </div>
+
             <div class="modal-footer border-top-0 pt-0">
-                <button type="button" class="btn btn-light rounded-3" (click)="cerrarModal()">
+                <button type="button" class="btn btn-light rounded-3" [disabled]="guardando()" (click)="cerrarModal()">
                     Cancelar
                 </button>
-                <button type="button" class="btn btn-primary rounded-3" (click)="guardarEtiqueta()">
-                    {{ etiquetaEditandoId() !== null ? 'Guardar cambios' : 'Crear etiqueta' }}
+                <button type="submit" class="btn btn-primary rounded-3" [disabled]="guardando() || !formNombre.trim()">
+                    @if (guardando()) {
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    Guardando...
+                    } @else {
+                    Guardar cambios
+                    }
                 </button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 }
