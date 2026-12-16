@@ -1,7 +1,9 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Etiqueta } from '../../../interfaces/etiqueta';
+import { EtiquetaService } from '../../../services/etiquetas';
 
 export type GamaColor = 'ROJO' | 'AZUL' | 'VERDE' | 'AMARILLO' | 'MORADO';
 
@@ -15,11 +17,17 @@ export interface EtiquetaVista extends Etiqueta {
 @Component({
   selector: 'app-etiqueta-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './etiquetas-page.html',
   styleUrl: './etiquetas-page.css',
 })
-export class EtiquetaPage {
+export class EtiquetaPage implements OnInit {
+  private readonly etiquetaService = inject(EtiquetaService);
+
+  // Estado de carga y errores de API
+  readonly cargando = signal<boolean>(false);
+  readonly errorApi = signal<string | null>(null);
+
   // Filtros reactivos con Signals
   readonly busqueda = signal<string>('');
   readonly gamaSeleccionada = signal<string>('TODAS');
@@ -35,63 +43,33 @@ export class EtiquetaPage {
   formNombre = '';
   formColorHex = '#0d6efd';
 
-  // Listado inicial alineado con los datos semilla del backend[cite: 2]
-  readonly etiquetas = signal<EtiquetaVista[]>([
-    {
-      id: 1,
-      nombre: 'Constitución',
-      color: 'rgb(220, 53, 69)',
-      gama: 'ROJO',
-      gamaEtiqueta: 'Rojo',
-      preguntasAsociadas: 142,
-      ultimaActualizacion: 'Hoy, 10:15',
-    },
-    {
-      id: 2,
-      nombre: 'Derecho Administrativo',
-      color: 'rgb(13, 110, 253)',
-      gama: 'AZUL',
-      gamaEtiqueta: 'Azul',
-      preguntasAsociadas: 218,
-      ultimaActualizacion: 'Ayer',
-    },
-    {
-      id: 3,
-      nombre: 'Informática Básica',
-      color: 'rgb(25, 135, 84)',
-      gama: 'VERDE',
-      gamaEtiqueta: 'Verde',
-      preguntasAsociadas: 95,
-      ultimaActualizacion: 'Lun, 16:40',
-    },
-    {
-      id: 4,
-      nombre: 'Psicotécnicos',
-      color: 'rgb(255, 193, 7)',
-      gama: 'AMARILLO',
-      gamaEtiqueta: 'Amarillo',
-      preguntasAsociadas: 184,
-      ultimaActualizacion: 'Hace 2 días',
-    },
-    {
-      id: 5,
-      nombre: 'Estatuto Básico del Empleado Público',
-      color: 'rgb(126, 34, 206)',
-      gama: 'MORADO',
-      gamaEtiqueta: 'Morado',
-      preguntasAsociadas: 110,
-      ultimaActualizacion: 'Hace 4 días',
-    },
-    {
-      id: 6,
-      nombre: 'Igualdad y Violencia de Género',
-      color: 'rgb(13, 110, 253)',
-      gama: 'AZUL',
-      gamaEtiqueta: 'Azul',
-      preguntasAsociadas: 64,
-      ultimaActualizacion: 'Hace 5 días',
-    },
-  ]);
+  // Listado cargado desde Spring Boot
+  readonly etiquetas = signal<EtiquetaVista[]>([]);
+
+  ngOnInit(): void {
+    this.cargarEtiquetas();
+  }
+
+  /**
+   * Obtiene las etiquetas reales desde GET /etiquetas
+   */
+  cargarEtiquetas(nombre?: string): void {
+    this.cargando.set(true);
+    this.errorApi.set(null);
+
+    this.etiquetaService.getAll(nombre).subscribe({
+      next: (datos) => {
+        const adaptadas = datos.map((item) => this.mapearAEstadoVista(item));
+        this.etiquetas.set(adaptadas);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar etiquetas:', err);
+        this.errorApi.set('No se pudieron cargar las etiquetas desde el servidor.');
+        this.cargando.set(false);
+      },
+    });
+  }
 
   // Métricas dinámicas para las tarjetas superiores
   readonly totalEtiquetas = computed(() => this.etiquetas().length);
@@ -190,52 +168,77 @@ export class EtiquetaPage {
     if (!nombreLimpio) return;
 
     const colorRgb = this.hexToRgb(this.formColorHex);
-    const { gama, gamaEtiqueta } = this.clasificarColor(this.formColorHex);
     const idEdicion = this.etiquetaEditandoId();
 
     if (idEdicion !== null) {
-      this.etiquetas.update((lista) =>
-        lista.map((item) =>
-          item.id === idEdicion
-            ? {
-              ...item,
-              nombre: nombreLimpio,
-              color: colorRgb,
-              gama,
-              gamaEtiqueta,
-              ultimaActualizacion: 'Editada ahora',
-            }
-            : item
-        )
-      );
+      // Actualización contra PUT /etiquetas/{id} (cuando lo implementes en Spring)
+      this.etiquetaService.update(idEdicion, { nombre: nombreLimpio, color: colorRgb }).subscribe({
+        next: (actualizada) => {
+          const vistaActualizada = this.mapearAEstadoVista(actualizada, 'Editada ahora');
+          this.etiquetas.update((lista) =>
+            lista.map((item) => (item.id === idEdicion ? vistaActualizada : item))
+          );
+          this.cerrarModal();
+        },
+        error: (err) => {
+          alert(err?.error?.message ?? 'Error al actualizar la etiqueta');
+        },
+      });
     } else {
-      const nueva: EtiquetaVista = {
-        id: Date.now(),
-        nombre: nombreLimpio,
-        color: colorRgb,
-        gama,
-        gamaEtiqueta,
-        preguntasAsociadas: 0,
-        ultimaActualizacion: 'Creada ahora',
-      };
-      this.etiquetas.update((lista) => [nueva, ...lista]);
-      this.paginaActual.set(1);
+      // Creación real contra POST /etiquetas
+      this.etiquetaService.create({ nombre: nombreLimpio, color: colorRgb }).subscribe({
+        next: (creada) => {
+          const nuevaVista = this.mapearAEstadoVista(creada, 'Creada ahora');
+          this.etiquetas.update((lista) => [nuevaVista, ...lista]);
+          this.paginaActual.set(1);
+          this.cerrarModal();
+        },
+        error: (err) => {
+          // Captura el 409 CONFLICT si ya existe una etiqueta con ese nombre
+          alert(err?.error?.message ?? 'Ya existe una etiqueta con ese nombre o los datos no son válidos.');
+        },
+      });
     }
-
-    this.cerrarModal();
   }
 
   eliminarEtiqueta(id: number): void {
-    this.etiquetas.update((lista) => lista.filter((e) => e.id !== id));
-    if (this.paginaActual() > this.totalPaginas()) {
-      this.paginaActual.set(this.totalPaginas());
-    }
+    // Borrado contra DELETE /etiquetas/{id} (cuando lo implementes en Spring)
+    this.etiquetaService.delete(id).subscribe({
+      next: () => {
+        this.etiquetas.update((lista) => lista.filter((e) => e.id !== id));
+        if (this.paginaActual() > this.totalPaginas()) {
+          this.paginaActual.set(this.totalPaginas());
+        }
+      },
+      error: (err) => {
+        console.error('Error al eliminar etiqueta:', err);
+        alert('No se pudo eliminar la etiqueta.');
+      },
+    });
   }
 
   /**
-   * Convierte el color hexadecimal del input nativo al formato rgb(R, G, B)
-   * validado por el backend en Spring Boot.
+   * Adapta el DTO Etiqueta { id, nombre, color } recibido de Spring Boot
+   * al modelo enriquecido que necesita la tabla.
    */
+  private mapearAEstadoVista(
+    etiqueta: Etiqueta,
+    ultimaActualizacion = 'Sincronizada'
+  ): EtiquetaVista {
+    const colorSeguro = etiqueta.color ?? 'rgb(13, 110, 253)';
+    const hex = this.rgbToHex(colorSeguro);
+    const { gama, gamaEtiqueta } = this.clasificarColor(hex);
+
+    return {
+      ...etiqueta,
+      color: colorSeguro,
+      gama,
+      gamaEtiqueta,
+      preguntasAsociadas: 0, // Se actualizará cuando el DTO incluya el conteo real
+      ultimaActualizacion,
+    };
+  }
+
   hexToRgb(hex: string): string {
     const limpio = hex.replace('#', '');
     const r = parseInt(limpio.substring(0, 2), 16) || 0;

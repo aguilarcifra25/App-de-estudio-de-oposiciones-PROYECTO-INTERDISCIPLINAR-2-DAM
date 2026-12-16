@@ -31,6 +31,7 @@ public class DataSeed implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        System.out.println(">>> PERFIL ACTIVO: " + String.join(", ", environment.getActiveProfiles()));
         cargarUsuarios();
         cargarEtiquetas();
         cargarPreguntas();
