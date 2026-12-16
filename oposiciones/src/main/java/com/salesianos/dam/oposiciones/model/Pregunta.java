@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Formula;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -49,10 +50,14 @@ public class Pregunta {
 
     @Builder.Default
     @OneToMany(mappedBy = "pregunta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     @ToString.Exclude
     private List<Respuesta> respuestas = new ArrayList<>();
 
-    // Helpers bidireccionales para mantener sincronizada la relación en memoria
+    @Formula("(select count(*) from respuesta r where r.pregunta_id = id)")
+    @Setter(AccessLevel.NONE)
+    private int numRespuestas;
+
     public void addRespuesta(Respuesta respuesta) {
         respuestas.add(respuesta);
         respuesta.setPregunta(this);

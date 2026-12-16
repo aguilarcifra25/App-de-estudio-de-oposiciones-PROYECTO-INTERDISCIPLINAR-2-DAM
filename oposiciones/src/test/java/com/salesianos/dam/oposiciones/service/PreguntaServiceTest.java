@@ -2,9 +2,13 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
+import com.salesianos.dam.oposiciones.dto.PreguntaResumenResponse;
+import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
+import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
@@ -14,6 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +29,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +44,25 @@ class PreguntaServiceTest {
 
     @InjectMocks
     private PreguntaService preguntaService;
+
+    private Usuario admin() {
+        return Usuario.builder()
+                .id(1L)
+                .nombre("Administrador")
+                .email("admin@salesianos.edu")
+                .password("x")
+                .rol(Rol.ADMIN)
+                .build();
+    }
+
+    private Pregunta pregunta(Long id, String enunciado) {
+        return Pregunta.builder()
+                .id(id)
+                .enunciado(enunciado)
+                .creador(admin())
+                .numRespuestas(2)
+                .build();
+    }
 
     @Test
     void sinRespuestaCorrectaLanzaExcepcion() {
@@ -71,15 +99,7 @@ class PreguntaServiceTest {
 
     @Test
     void preguntaValidaSeGuardaConSusRespuestas() {
-        Usuario admin = Usuario.builder()
-                .id(1L)
-                .nombre("Administrador")
-                .email("admin@salesianos.edu")
-                .password("x")
-                .rol(Rol.ADMIN)
-                .build();
-
-        when(usuarioRepository.findByEmail("admin@salesianos.edu")).thenReturn(Optional.of(admin));
+        when(usuarioRepository.findByEmail("admin@salesianos.edu")).thenReturn(Optional.of(admin()));
         when(preguntaRepository.save(any(Pregunta.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CrearPreguntaRequest request = new CrearPreguntaRequest(
@@ -95,6 +115,57 @@ class PreguntaServiceTest {
 
         assertThat(respuesta.creadorNombre()).isEqualTo("Administrador");
         assertThat(respuesta.respuestas()).hasSize(2);
-        assertThat(respuesta.respuestas()).filteredOn(RespuestaResponse -> RespuestaResponse.correcta()).hasSize(1);
+        assertThat(respuesta.respuestas()).filteredOn(r -> r.correcta()).hasSize(1);
+    }
+
+    @Test
+    void listarDevuelvePaginaConResumen() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Pregunta> pagina = new PageImpl<>(List.of(pregunta(1L, "¿Qué es la clave primaria?")), pageable, 11);
+        when(preguntaRepository.buscar("clave", true, pageable)).thenReturn(pagina);
+
+        PageResponse<PreguntaResumenResponse> resultado = preguntaService.listar("  clave  ", true, pageable);
+
+        assertThat(resultado.content()).hasSize(1);
+        assertThat(resultado.totalElements()).isEqualTo(11);
+        assertThat(resultado.totalPages()).isEqualTo(2);
+        assertThat(resultado.content().getFirst().creadorNombre()).isEqualTo("Administrador");
+        assertThat(resultado.content().getFirst().numRespuestas()).isEqualTo(2);
+    }
+
+    @Test
+    void listarSinFiltroBuscaConTextoVacio() {
+        Pageable pageable = PageRequest.of(1, 5);
+        when(preguntaRepository.buscar("", null, pageable)).thenReturn(Page.empty(pageable));
+
+        PageResponse<PreguntaResumenResponse> resultado = preguntaService.listar(null, null, pageable);
+
+        verify(preguntaRepository).buscar("", null, pageable);
+        assertThat(resultado.page()).isEqualTo(1);
+        assertThat(resultado.size()).isEqualTo(5);
+        assertThat(resultado.content()).isEmpty();
+    }
+
+    @Test
+    void buscarPorIdInexistenteLanzaExcepcion() {
+        when(preguntaRepository.findConDetalleById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> preguntaService.buscarPorId(99L))
+                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .hasMessage("No existe la pregunta con id 99");
+    }
+
+    @Test
+    void buscarPorIdDevuelveDetalleConRespuestas() {
+        Pregunta pregunta = pregunta(1L, "¿Qué anotación marca la clave primaria?");
+        pregunta.addRespuesta(Respuesta.builder().id(10L).texto("@Id").correcta(true).build());
+        pregunta.addRespuesta(Respuesta.builder().id(11L).texto("@Key").correcta(false).build());
+        when(preguntaRepository.findConDetalleById(1L)).thenReturn(Optional.of(pregunta));
+
+        PreguntaResponse resultado = preguntaService.buscarPorId(1L);
+
+        assertThat(resultado.id()).isEqualTo(1L);
+        assertThat(resultado.respuestas()).hasSize(2);
+        assertThat(resultado.respuestas()).filteredOn(r -> r.correcta()).hasSize(1);
     }
 }
