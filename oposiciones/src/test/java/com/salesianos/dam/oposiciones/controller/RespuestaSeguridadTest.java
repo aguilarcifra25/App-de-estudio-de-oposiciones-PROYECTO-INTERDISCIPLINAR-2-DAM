@@ -5,10 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -47,5 +49,16 @@ class RespuestaSeguridadTest {
         mockMvc.perform(get("/preguntas/999999/respuestas"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("No existe la pregunta con id 999999"));
+    }
+
+    @Test
+    @WithMockUser(username = "carlos.perez@email.com", roles = "USER")
+    void usuarioUserNoPuedeCrearRespuestas() throws Exception {
+        mockMvc.perform(post("/preguntas/1/respuestas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "texto": "Nueva opción", "correcta": false }
+                                """))
+                .andExpect(status().isForbidden());
     }
 }

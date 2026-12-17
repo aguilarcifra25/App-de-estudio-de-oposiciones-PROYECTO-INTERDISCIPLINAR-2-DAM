@@ -1,7 +1,10 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.model.Pregunta;
+import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,5 +29,20 @@ public class RespuestaService {
         return respuestaRepository.findByPreguntaIdOrderByIdAsc(preguntaId).stream()
                 .map(RespuestaResponse::of)
                 .toList();
+    }
+
+    @Transactional
+    public RespuestaResponse crear(Long preguntaId, CrearRespuestaRequest request) {
+        Pregunta pregunta = preguntaRepository.findById(preguntaId)
+                .orElseThrow(() -> new PreguntaNoEncontradaException(preguntaId));
+
+        Respuesta respuesta = Respuesta.builder()
+                .texto(request.texto().trim())
+                .correcta(request.correcta())
+                .build();
+
+        pregunta.addRespuesta(respuesta);
+
+        return RespuestaResponse.of(respuestaRepository.save(respuesta));
     }
 }

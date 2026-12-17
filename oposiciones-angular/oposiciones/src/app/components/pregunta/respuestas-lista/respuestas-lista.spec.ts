@@ -76,4 +76,73 @@ describe('RespuestasLista', () => {
     component.recargar();
     httpMock.expectOne((r) => r.url.endsWith('/preguntas/999/respuestas'));
   });
+
+  it('no muestra el botón de añadir sin permiso', () => {
+    iniciar(1, respuestas);
+    httpMock.expectOne((r) => r.url.endsWith('/preguntas/1/respuestas')).flush(
+      { title: 'Acceso denegado', status: 403, detail: 'No tienes permiso' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    fixture.detectChanges();
+
+    expect(component.puedeGestionar()).toBe(false);
+    const botones = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(botones.some((b) => b.textContent?.includes('Añadir opción'))).toBe(false);
+  });
+
+  it('añade una opción y avisa al detalle', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas.slice(0, 2));
+    fixture.detectChanges();
+
+    let emitidas: Respuesta[] | undefined;
+    component.respuestasCambiadas.subscribe((lista) => (emitidas = lista));
+
+    component.abrirAnadir();
+    component.nuevaForm.setValue({ texto: '  @EmbeddedId  ', correcta: false });
+    component.anadir();
+
+    const req = httpMock.expectOne((r) => r.method === 'POST' && r.url.endsWith('/preguntas/1/respuestas'));
+    expect(req.request.body).toEqual({ texto: '@EmbeddedId', correcta: false });
+    req.flush({ id: 20, texto: '@EmbeddedId', correcta: false, activa: true });
+
+    expect(component.respuestas().length).toBe(3);
+    expect(component.anadiendo()).toBe(false);
+    expect(emitidas?.length).toBe(3);
+    expect(TestBed.inject(NotificacionService).notificaciones()[0].titulo).toBe('Opción añadida');
+  });
+
+  it('no envía si el texto está vacío', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.abrirAnadir();
+    component.nuevaForm.setValue({ texto: '   ', correcta: true });
+    component.anadir();
+
+    httpMock.expectNone((r) => r.method === 'POST');
+    expect(component.nuevaForm.controls.texto.hasError('required')).toBe(true);
+  });
+
+  it('pinta en el campo el error de validación del servidor', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.abrirAnadir();
+    component.nuevaForm.setValue({ texto: 'Algo', correcta: false });
+    component.anadir();
+
+    httpMock.expectOne((r) => r.method === 'POST').flush(
+      {
+        title: 'Datos no válidos',
+        status: 400,
+        detail: 'Uno o más campos no son válidos',
+        errores: [{ campo: 'texto', mensaje: 'El texto de la respuesta es obligatorio' }],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(component.nuevaForm.controls.texto.getError('servidor')).toBe('El texto de la respuesta es obligatorio');
+    expect(component.anadiendo()).toBe(true);
+  });
 });
