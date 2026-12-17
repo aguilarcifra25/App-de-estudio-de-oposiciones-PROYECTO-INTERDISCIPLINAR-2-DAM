@@ -1,0 +1,356 @@
+<div class="min-vh-100 bg-page-light">
+    <!-- Barra superior -->
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+                        Etiquetas
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="d-flex align-items-center gap-3">
+                <input type="search"
+                    class="form-control form-control-sm bg-body-tertiary border-0 rounded-3 px-3 py-2 global-search"
+                    placeholder="Buscar en OpoBase" aria-label="Buscar en OpoBase" />
+                <div class="rounded-circle bg-primary-subtle text-primary fw-semibold d-flex align-items-center justify-content-center avatar-sm"
+                    title="Laura Morales">
+                    U
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <!-- Encabezado y botón principal -->
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark mb-1">Etiquetas</h1>
+                <p class="text-secondary small mb-0">
+                    Organiza y clasifica las preguntas del temario por bloques y materias.
+                </p>
+            </div>
+            <button type="button" class="btn btn-primary fw-medium px-4 py-2 rounded-3 shadow-sm"
+                routerLink="/etiquetas/nueva">
+                Nueva etiqueta
+            </button>
+        </div>
+
+        <!-- Tarjetas de métricas (KPIs) -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="card border rounded-4 shadow-none h-100">
+                    <div class="card-body p-4">
+                        <span class="d-inline-block rounded-circle bg-primary status-dot mb-2"></span>
+                        <div class="h3 fw-bold text-dark mb-1">{{ totalEtiquetas() }}</div>
+                        <div class="small fw-medium text-secondary">Etiquetas activas</div>
+                        <div class="x-small text-muted mt-1">Clasificación por temario</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border rounded-4 shadow-none h-100">
+                    <div class="card-body p-4">
+                        <span class="d-inline-block rounded-circle bg-success status-dot mb-2"></span>
+                        <div class="h3 fw-bold text-dark mb-1">{{ totalPreguntasEtiquetadas() }}</div>
+                        <div class="small fw-medium text-secondary">Preguntas etiquetadas</div>
+                        <div class="x-small text-muted mt-1">Distribuidas en bloques</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border rounded-4 shadow-none h-100">
+                    <div class="card-body p-4">
+                        <span class="d-inline-block rounded-circle bg-warning status-dot mb-2"></span>
+                        <div class="h5 fw-bold text-dark mb-1 text-truncate">{{ etiquetaMasUsada() }}</div>
+                        <div class="small fw-medium text-secondary">Etiqueta más usada</div>
+                        <div class="x-small text-muted mt-1">Mayor volumen de test</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenedor de tabla y filtros -->
+        <div class="card border rounded-4 shadow-none">
+            <div class="card-body p-4">
+                <!-- Barra de búsqueda y selectores -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div class="flex-grow-1 search-filter-box">
+                        <input type="text" class="form-control rounded-3 py-2 text-secondary"
+                            placeholder="Nombre o código RGB" [ngModel]="busqueda()"
+                            (ngModelChange)="actualizarBusqueda($event)" />
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <select class="form-select rounded-3 fw-medium text-dark w-auto py-2 ps-3 pe-5"
+                            aria-label="Filtrar por color" [ngModel]="gamaSeleccionada()"
+                            (ngModelChange)="cambiarFiltroGama($event)">
+                            <option value="TODAS">Todos los colores</option>
+                            <option value="ROJO">Gama: Rojo</option>
+                            <option value="AZUL">Gama: Azul</option>
+                            <option value="VERDE">Gama: Verde</option>
+                            <option value="AMARILLO">Gama: Amarillo</option>
+                            <option value="MORADO">Gama: Morado</option>
+                        </select>
+
+                        <select class="form-select rounded-3 fw-medium text-dark w-auto py-2 ps-3 pe-5"
+                            aria-label="Ordenar etiquetas" [ngModel]="ordenSeleccionado()"
+                            (ngModelChange)="cambiarOrden($event)">
+                            <option value="RECIENTES">Orden: recientes</option>
+                            <option value="NOMBRE_ASC">Orden: A – Z</option>
+                            <option value="MAS_USADAS">Orden: más usadas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabla de etiquetas con geometría fija -->
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 tabla-fija">
+                        <thead class="table-light">
+                            <tr class="text-uppercase text-secondary x-small">
+                                <th scope="col" class="border-0 py-2 ps-3 fw-semibold col-etiqueta">Etiqueta</th>
+                                <th scope="col" class="border-0 py-2 fw-semibold col-rgb">Color RGB</th>
+                                <th scope="col" class="border-0 py-2 fw-semibold col-preguntas">Preguntas</th>
+                                <th scope="col" class="border-0 py-2 fw-semibold col-vista">Vista previa</th>
+                                <th scope="col" class="border-0 py-2 pe-3 text-end fw-semibold col-acciones">Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (etiqueta of etiquetasPaginadas(); track etiqueta.id) {
+                            <tr>
+                                <td class="py-3 ps-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="rounded-circle flex-shrink-0 color-swatch border"
+                                            [style.background-color]="etiqueta.color"></span>
+                                        <div class="min-w-0">
+                                            <div class="fw-semibold text-dark small text-truncate">
+                                                {{ etiqueta.nombre }}
+                                            </div>
+                                            <div class="x-small text-muted text-truncate">
+                                                {{ etiqueta.ultimaActualizacion }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 text-secondary small font-monospace text-truncate">
+                                    {{ etiqueta.color }}
+                                </td>
+                                <td class="py-3 fw-semibold text-dark small">
+                                    {{ etiqueta.preguntasAsociadas }} preguntas
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge rounded-pill fw-medium px-3 py-2 text-white text-truncate mw-100"
+                                        [style.background-color]="etiqueta.color">
+                                        {{ etiqueta.nombre }}
+                                    </span>
+                                </td>
+                                <td class="py-3 pe-3 text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button"
+                                            class="btn btn-sm btn-light border rounded-3 px-2 py-1 text-dark"
+                                            (click)="abrirModalEditar(etiqueta)">
+                                            Editar
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-3 px-2 py-1"
+                                            (click)="abrirModalEliminar(etiqueta)">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            } @empty {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-secondary small">
+                                    No se encontraron etiquetas que coincidan con los filtros aplicados.
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pie de tabla y paginación -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-4 mt-2 border-top">
+                    <div class="small text-secondary">
+                        Mostrando {{ etiquetasPaginadas().length }} de {{ etiquetasFiltradas().length }} etiquetas
+                    </div>
+
+                    <nav aria-label="Paginación de etiquetas">
+                        <ul class="pagination pagination-sm mb-0 gap-1">
+                            <li class="page-item" [class.disabled]="paginaActual() === 1">
+                                <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
+                                    (click)="irAPagina(paginaActual() - 1)">
+                                    Anterior
+                                </button>
+                            </li>
+
+                            @for (pagina of paginasArray(); track pagina) {
+                            <li class="page-item" [class.active]="paginaActual() === pagina">
+                                <button type="button" class="page-link rounded-3 px-3 py-2" (click)="irAPagina(pagina)">
+                                    {{ pagina }}
+                                </button>
+                            </li>
+                            }
+
+                            <li class="page-item" [class.disabled]="paginaActual() === totalPaginas()">
+                                <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
+                                    (click)="irAPagina(paginaActual() + 1)">
+                                    Siguiente
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Bootstrap para Editar Etiqueta -->
+@if (mostrarModal()) {
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content rounded-4 border-0 shadow" (ngSubmit)="guardarEdicionEtiqueta()">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h2 class="modal-title h5 fw-bold">Editar etiqueta</h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="guardando()"
+                    (click)="cerrarModal()"></button>
+            </div>
+
+            <div class="modal-body">
+                @if (errorModal()) {
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+                    {{ errorModal() }}
+                </div>
+                }
+
+                <div class="mb-3">
+                    <label for="inputNombreEtiqueta" class="form-label small fw-medium">Nombre de la etiqueta</label>
+                    <input id="inputNombreEtiqueta" name="nombre" type="text" maxlength="40" required
+                        class="form-control rounded-3" placeholder="Ej. Derecho Constitucional" [disabled]="guardando()"
+                        [(ngModel)]="formNombre" />
+                    <div class="form-text x-small">Máximo 40 caracteres.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="inputColorEtiqueta" class="form-label small fw-medium">Color identificador</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input id="inputColorEtiqueta" name="color" type="color"
+                            class="form-control form-control-color rounded-3" title="Elige un color"
+                            [disabled]="guardando()" [(ngModel)]="formColorHex" />
+                        <span class="badge bg-body-secondary text-dark font-monospace px-3 py-2">
+                            {{ hexToRgb(formColorHex) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="form-label small fw-medium d-block">Vista previa</span>
+                    <span class="badge rounded-pill fw-medium px-3 py-2 text-white"
+                        [style.background-color]="hexToRgb(formColorHex)">
+                        {{ formNombre.trim() || 'Nombre de etiqueta' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-light rounded-3" [disabled]="guardando()" (click)="cerrarModal()">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary rounded-3" [disabled]="guardando() || !formNombre.trim()">
+                    @if (guardando()) {
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    Guardando...
+                    } @else {
+                    Guardar cambios
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<!-- Modal Bootstrap para Eliminar Etiqueta -->
+@if (etiquetaAEliminar(); as etiqueta) {
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content rounded-4 border-0 shadow p-2" (ngSubmit)="confirmarEliminacionEtiqueta()">
+            <div class="modal-header border-bottom-0 pb-2 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center flex-shrink-0"
+                        style="width: 44px; height: 44px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                            viewBox="0 0 16 16" aria-hidden="true">
+                            <path
+                                d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                            <path
+                                d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                        </svg>
+                    </div>
+                    <h2 class="modal-title h4 fw-bold text-dark mb-0">Eliminar etiqueta</h2>
+                </div>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="eliminando()"
+                    (click)="cerrarModalEliminar()"></button>
+            </div>
+
+            <div class="modal-body pt-2">
+                @if (errorEliminar()) {
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
+                    {{ errorEliminar() }}
+                </div>
+                }
+
+                <p class="text-secondary small lh-base mb-3">
+                    ¿Estás seguro de que deseas eliminar esta etiqueta? Se desvinculará de todas las preguntas
+                    asociadas y esta acción no se puede deshacer.
+                </p>
+
+                <!-- Tarjeta resumen de la etiqueta seleccionada -->
+                <div
+                    class="border rounded-3 bg-body-tertiary px-3 py-2 d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <span class="badge rounded-pill fw-medium px-3 py-2 text-white text-truncate"
+                        [style.background-color]="etiqueta.color">
+                        {{ etiqueta.nombre }}
+                    </span>
+                    <span class="text-secondary small font-monospace flex-shrink-0">
+                        {{ etiqueta.color }}
+                    </span>
+                </div>
+
+                <!-- Campo de confirmación por nombre exacto -->
+                <div>
+                    <label for="inputConfirmarBorrado" class="form-label small text-dark mb-2">
+                        Escribe <strong class="fw-bold">{{ etiqueta.nombre }}</strong> para confirmar
+                    </label>
+                    <input id="inputConfirmarBorrado" name="confirmacion" type="text" autocomplete="off"
+                        class="form-control rounded-3 py-2" [placeholder]="etiqueta.nombre" [disabled]="eliminando()"
+                        [ngModel]="confirmacionEliminacion()" (ngModelChange)="confirmacionEliminacion.set($event)" />
+                </div>
+            </div>
+
+            <div class="modal-footer border-top-0 pt-2 gap-2">
+                <button type="button" class="btn btn-light border rounded-3 px-3 py-2 fw-medium"
+                    [disabled]="eliminando()" (click)="cerrarModalEliminar()">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-danger rounded-3 px-4 py-2 fw-medium"
+                    [disabled]="!puedeConfirmarEliminacion()">
+                    @if (eliminando()) {
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    Eliminando...
+                    } @else {
+                    Eliminar etiqueta
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}

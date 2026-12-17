@@ -1,0 +1,25 @@
+<nav aria-label="Paginación">
+  <ul class="pagination pagination-sm mb-0 gap-1">
+    <li class="page-item" [class.disabled]="pagina() === 0">
+      <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
+        (click)="irA(pagina() - 1)">
+        Anterior
+      </button>
+    </li>
+
+    @for (p of paginas(); track p) {
+    <li class="page-item" [class.active]="pagina() === p">
+      <button type="button" class="page-link rounded-3 px-3 py-2" (click)="irA(p)">
+        {{ p + 1 }}
+      </button>
+    </li>
+    }
+
+    <li class="page-item" [class.disabled]="pagina() >= totalPaginas() - 1">
+      <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
+        (click)="irA(pagina() + 1)">
+        Siguiente
+      </button>
+    </li>
+  </ul>
+</nav>

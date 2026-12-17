@@ -1,0 +1,49 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  Pagina,
+  Test,
+  TestCreateRequest,
+  TestFiltro,
+  TestUpdateRequest,
+} from '../interfaces/test';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TestService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/tests`;
+
+  getAll(filtro: TestFiltro = {}): Observable<Pagina<Test>> {
+    let params = new HttpParams();
+    if (filtro.etiquetaId !== undefined) {
+      params = params.set('etiquetaId', filtro.etiquetaId);
+    }
+    if (filtro.page !== undefined) {
+      params = params.set('page', filtro.page);
+    }
+    if (filtro.size !== undefined) {
+      params = params.set('size', filtro.size);
+    }
+    return this.http.get<Pagina<Test>>(this.apiUrl, { params });
+  }
+
+  getById(id: number): Observable<Test> {
+    return this.http.get<Test>(`${this.apiUrl}/${id}`);
+  }
+
+  create(payload: TestCreateRequest): Observable<Test> {
+    return this.http.post<Test>(this.apiUrl, payload);
+  }
+
+  update(id: number, payload: TestUpdateRequest): Observable<Test> {
+    return this.http.put<Test>(`${this.apiUrl}/${id}`, payload);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+}

@@ -1,0 +1,51 @@
+<div class="min-vh-100 bg-page-light">
+    <!-- Barra superior -->
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+                        Tests
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark mb-1">Tests</h1>
+                <p class="text-secondary small mb-0">
+                    Catálogo de tests para preparar las oposiciones.
+                </p>
+            </div>
+
+            <a routerLink="/test/nuevo" class="btn btn-primary">
+                + Nuevo test
+            </a>
+        </div>
+
+        <div class="card border rounded-4 shadow-none">
+            <div class="card-body p-4">
+                @if (tests().length === 0) {
+                <div class="text-center py-5">
+                    <div class="fw-semibold text-dark mb-1">No hay tests todavía</div>
+                    <div class="text-secondary small mb-3">Cuando se creen tests, aparecerán aquí.</div>
+                    <a routerLink="/test/nuevo" class="btn btn-outline-primary btn-sm">
+                        Crear primer test
+                    </a>
+                </div>
+                } @else {
+                <ul class="list-group list-group-flush">
+                    @for (test of tests(); track test.id) {
+                    <li class="list-group-item">{{ test.nombre }}</li>
+                    }
+                </ul>
+                }
+            </div>
+        </div>
+    </main>
+</div>

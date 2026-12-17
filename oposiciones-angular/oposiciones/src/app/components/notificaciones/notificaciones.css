@@ -1,0 +1,24 @@
+.toast-container {
+    z-index: 1090;
+}
+
+.aviso {
+    border-left: 4px solid transparent !important;
+    min-width: 300px;
+}
+
+.aviso-error {
+    border-left-color: #dc3545 !important;
+}
+
+.aviso-aviso {
+    border-left-color: #ffc107 !important;
+}
+
+.aviso-exito {
+    border-left-color: #198754 !important;
+}
+
+.btn-close-sm {
+    font-size: 0.65rem;
+}
