@@ -1,12 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
-import com.salesianos.dam.oposiciones.model.PreguntaTest;
-import com.salesianos.dam.oposiciones.model.Realizacion;
-import com.salesianos.dam.oposiciones.model.Test;
-import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
+import com.salesianos.dam.oposiciones.repo.RespuestaUsuarioRepository;
 import com.salesianos.dam.oposiciones.repo.TestRepository;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,22 +28,28 @@ public class RealizacionService {
     private final TestRepository testRepository;
     private final PreguntaTestRepository preguntaTestRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RespuestaUsuarioRepository respuestaUsuarioRepository;
 
     @Transactional
     public RealizacionDetalleDto crear(Long testId, Long usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         Test test = testRepository.findById(testId)
                 .filter(Test::isActivo)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Test no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Test no encontrado"));
 
-        List<PreguntaTest> preguntas = preguntaTestRepository.findExamenByTestId(testId).stream()
+        List<PreguntaTest> preguntas = preguntaTestRepository
+                .findExamenByTestId(testId)
+                .stream()
                 .filter(pt -> pt.getPregunta().isActiva())
                 .toList();
 
         if (preguntas.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El test no tiene preguntas");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "El test no tiene preguntas");
         }
 
         BigDecimal puntuacionMaxima = preguntas.stream()
@@ -57,5 +65,69 @@ public class RealizacionService {
         realizacionRepository.saveAndFlush(realizacion);
 
         return RealizacionDetalleDto.from(realizacion, preguntas);
+    }
+
+    @Transactional
+    public RealizacionDto enviar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+
+        if (realizacion.getEstado() != Estado.EN_CURSO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "La realización ya está enviada");
+        }
+
+        List<PreguntaTest> preguntas = preguntaTestRepository
+                .findExamenByTestId(realizacion.getTest().getId())
+                .stream()
+                .filter(pt -> pt.getPregunta().isActiva())
+                .toList();
+
+        BigDecimal puntuacionTotal = BigDecimal.ZERO;
+
+        for (PreguntaTest preguntaTest : preguntas) {
+            Long preguntaId = preguntaTest.getPregunta().getId();
+
+            Set<Long> opcionesCorrectas = preguntaTest.getPregunta()
+                    .getRespuestas()
+                    .stream()
+                    .filter(Respuesta::isActiva)
+                    .filter(Respuesta::isCorrecta)
+                    .map(Respuesta::getId)
+                    .collect(Collectors.toSet());
+
+            var respuestaUsuario = respuestaUsuarioRepository
+                    .findByRealizacionIdAndPreguntaId(realizacionId, preguntaId);
+
+            Set<Long> opcionesMarcadas = respuestaUsuario
+                    .map(respuesta -> respuesta.getOpciones()
+                            .stream()
+                            .map(Respuesta::getId)
+                            .collect(Collectors.toSet()))
+                    .orElse(Set.of());
+
+            boolean acertada = opcionesMarcadas.equals(opcionesCorrectas);
+
+            BigDecimal puntos = acertada
+                    ? preguntaTest.getPuntuacion()
+                    : BigDecimal.ZERO;
+
+            if (respuestaUsuario.isPresent()) {
+                respuestaUsuario.get().setAcertada(acertada);
+                respuestaUsuario.get().setPuntos(puntos);
+            }
+
+            puntuacionTotal = puntuacionTotal.add(puntos);
+        }
+
+        realizacion.setPuntuacionObtenida(puntuacionTotal);
+        realizacion.setFechaEnvio(Instant.now());
+        realizacion.setEstado(Estado.ENVIADA);
+
+        realizacionRepository.save(realizacion);
+
+        return RealizacionDto.from(realizacion);
     }
 }
