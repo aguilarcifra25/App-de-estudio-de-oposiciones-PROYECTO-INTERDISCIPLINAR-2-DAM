@@ -1,18 +1,14 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.CreateTestRequest;
-import com.salesianos.dam.oposiciones.dto.TestResponse;
-import com.salesianos.dam.oposiciones.model.Etiqueta;
-import com.salesianos.dam.oposiciones.model.Pregunta;
-import com.salesianos.dam.oposiciones.model.PreguntaTest;
-import com.salesianos.dam.oposiciones.model.Test;
-import com.salesianos.dam.oposiciones.model.Usuario;
-import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
-import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
-import com.salesianos.dam.oposiciones.repo.TestRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.model.*;
+import com.salesianos.dam.oposiciones.repo.*;
+
+
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +63,46 @@ public class TestService {
                 test.addPregunta(linea);
             }
         }
+
+        Test guardado = testRepository.save(test);
+        return TestResponse.of(guardado);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Pageable pageable) {
+        Page<Test> pagina = (etiquetaId != null)
+                ? testRepository.findByActivoTrueAndEtiquetasId(etiquetaId, pageable)
+                : testRepository.findByActivoTrue(pageable);
+
+        Page<TestResumenResponse> dtoPage = pagina.map(TestResumenResponse::of);
+        return PageResponse.of(dtoPage);
+    }
+
+    @Transactional(readOnly = true)
+    public TestDetalleResponse obtenerDetalle(Long id) {
+        Test test = testRepository.findDetalleActivoById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Test no encontrado con id: " + id));
+        return TestDetalleResponse.of(test);
+    }
+    @Transactional
+    public TestResponse update(Long id, TestUpdateRequest req) {
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Test no encontrado con id: " + id));
+
+        // Mismo comportamiento que crearTest: si alguna etiquetaId no existe, lanza EntityNotFoundException
+        Set<Etiqueta> etiquetas = new HashSet<>();
+        if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
+            etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
+            if (etiquetas.size() != req.etiquetaIds().size()) {
+                throw new EntityNotFoundException("Alguna de las etiquetas indicadas no existe");
+            }
+        }
+
+        // Solo se actualizan nombre, descripcion y etiquetas
+        // NO se tocan id, creador, fechaCreacion, activo ni preguntas
+        test.setNombre(req.nombre().trim());
+        test.setDescripcion(req.descripcion());
+        test.setEtiquetas(etiquetas);
 
         Test guardado = testRepository.save(test);
         return TestResponse.of(guardado);
