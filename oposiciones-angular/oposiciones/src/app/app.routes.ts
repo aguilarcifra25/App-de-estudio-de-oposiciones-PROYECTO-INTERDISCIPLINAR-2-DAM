@@ -23,6 +23,13 @@ export const routes: Routes = [
             import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
     },
     { path: 'test/nuevo', component: TestForm },
+    {
+        path: 'test/:id/preguntas/anadir',
+        loadComponent: () =>
+            import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
+            (m) => m.TestPreguntasAddPage,
+            ),
+    },
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
     {
