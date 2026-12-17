@@ -81,7 +81,7 @@ public class DataSeed implements CommandLineRunner {
     private void cargarPreguntas() {
         if (preguntaRepository.count() == 0) {
 
-            Usuario admin = usuarioRepository.findByEmail("admin@salesianos.edu")
+            Usuario admin = usuarioRepository.findByEmail("admin@admin.com")
                     .orElseThrow(() -> new IllegalStateException("No existe el usuario administrador"));
 
             Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com")

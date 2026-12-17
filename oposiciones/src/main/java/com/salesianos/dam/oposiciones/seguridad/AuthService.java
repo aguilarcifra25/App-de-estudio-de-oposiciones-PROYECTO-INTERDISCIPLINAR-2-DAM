@@ -19,7 +19,7 @@ public class AuthService {
     public LoginResponse doLogin(LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        loginRequest.username(), loginRequest.password()
+                        loginRequest.email(), loginRequest.password()
                 )
         );
 
