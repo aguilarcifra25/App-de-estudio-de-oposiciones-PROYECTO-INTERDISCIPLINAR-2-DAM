@@ -101,4 +101,25 @@ public class RespuestaUsuarioService {
         return RespuestaUsuarioDto.from(respuestaUsuario);
     }
 
+    @Transactional
+    public void borrar(Long realizacionId, Long usuarioId, Long preguntaId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+
+        if (realizacion.getEstado() != Estado.EN_CURSO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "La realización ya está enviada");
+        }
+
+        RespuestaUsuario respuestaUsuario = respuestaUsuarioRepository
+                .findByRealizacionIdAndPreguntaId(realizacionId, preguntaId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Respuesta no encontrada"));
+
+        realizacion.getRespuestas().remove(respuestaUsuario);
+        respuestaUsuarioRepository.delete(respuestaUsuario);
+    }
+
 }
