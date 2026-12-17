@@ -13,7 +13,7 @@
                 </div>
                 }
             </div>
-            @if (puedeGestionar() && !anadiendo()) {
+            @if (puedeGestionar() && !anadiendo() && editandoId() === null) {
             <button type="button" class="btn btn-sm btn-primary rounded-3" (click)="abrirAnadir()">
                 Añadir opción
             </button>
@@ -50,6 +50,53 @@
         } @else {
         <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
             @for (r of respuestas(); track r.id; let i = $index) {
+            @if (editandoId() === r.id) {
+            <li class="opcion opcion-editando border rounded-3 p-3">
+                <form [formGroup]="editForm" (ngSubmit)="guardarEdicion(r)" novalidate
+                    class="d-flex align-items-start gap-3" [attr.aria-label]="'Editar opción ' + letra(i)">
+                    <span class="letra letra-nueva rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                        aria-hidden="true">
+                        {{ letra(i) }}
+                    </span>
+                    <div class="flex-grow-1">
+                        <label [for]="'editar-texto-' + r.id" class="visually-hidden">Texto de la opción {{ letra(i) }}</label>
+                        <input [id]="'editar-texto-' + r.id" type="text" class="form-control rounded-3"
+                            formControlName="texto" autocomplete="off" [class.is-invalid]="textoEdicionInvalido()" />
+                        @if (textoEdicionInvalido()) {
+                        <div class="invalid-feedback">
+                            @if (editForm.controls.texto.hasError('required')) { El texto es obligatorio. }
+                            @if (editForm.controls.texto.hasError('maxlength')) { Máximo 500 caracteres. }
+                            @if (editForm.controls.texto.hasError('servidor')) { {{ editForm.controls.texto.getError('servidor') }} }
+                        </div>
+                        }
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                            <div class="form-check mb-0">
+                                <input [id]="'editar-correcta-' + r.id" class="form-check-input" type="checkbox"
+                                    formControlName="correcta" />
+                                <label class="form-check-label small" [for]="'editar-correcta-' + r.id">Es correcta</label>
+                                @if (esUnicaCorrecta(r)) {
+                                <div class="x-small text-secondary">Es la única correcta de la pregunta.</div>
+                                }
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                    (click)="cancelarEdicion()" [disabled]="guardandoEdicion()">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-sm btn-primary rounded-3" [disabled]="guardandoEdicion()">
+                                    {{ guardandoEdicion() ? 'Guardando…' : 'Guardar' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        @if (errorEdicion()) {
+                        <div class="text-danger small mt-2" role="alert">{{ errorEdicion() }}</div>
+                        }
+                    </div>
+                </form>
+            </li>
+            } @else {
             <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
                 [class.opcion-correcta]="r.correcta" [class.opcion-inactiva]="!r.activa">
                 <span class="letra rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
@@ -57,15 +104,22 @@
                     {{ letra(i) }}
                 </span>
                 <span class="flex-grow-1 small text-dark pt-1 texto">{{ r.texto }}</span>
-                <span class="d-flex gap-1 flex-shrink-0">
+                <span class="d-flex align-items-center gap-1 flex-shrink-0">
                     @if (r.correcta) {
                     <span class="badge text-bg-success rounded-pill">Correcta</span>
                     }
                     @if (!r.activa) {
                     <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
                     }
+                    @if (puedeGestionar() && editandoId() === null) {
+                    <button type="button" class="btn btn-sm btn-link text-secondary py-0 px-1 ms-1"
+                        (click)="abrirEdicion(r)" [attr.aria-label]="'Editar opción ' + letra(i)">
+                        Editar
+                    </button>
+                    }
                 </span>
             </li>
+            }
             }
         </ol>
         }
