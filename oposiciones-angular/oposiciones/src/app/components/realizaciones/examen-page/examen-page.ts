@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { RealizacionService } from '../../../services/realizacion';
 import { RespuestaUsuarioService } from '../../../services/respuesta-usuario';
-import { RealizacionDetalle } from '../../../interfaces/realizacion';
+import { Realizacion, RealizacionDetalle } from '../../../interfaces/realizacion';
 import { ApiError } from '../../../interfaces/problem-detail';
 
 @Component({
@@ -21,6 +21,7 @@ export class ExamenPage implements OnInit {
   readonly selecciones = signal<Record<number, number[]>>({});
   readonly respuestasGuardadas = signal<number[]>([]);
   readonly mensajesExito = signal<Record<number, string>>({});
+  readonly mensajeEnvio = signal<string | null>(null);
 
   ngOnInit(): void {
     const testId = Number(this.route.snapshot.paramMap.get('testId'));
@@ -60,13 +61,12 @@ export class ExamenPage implements OnInit {
 
   guardarRespuesta(preguntaId: number): void {
     const opcionesIds = this.selecciones()[preguntaId] ?? [];
+    const realizacion = this.realizacion();
 
     if (opcionesIds.length === 0) {
       this.error.set('Marca al menos una opción antes de guardar.');
       return;
     }
-
-    const realizacion = this.realizacion();
 
     if (!realizacion) {
       this.error.set('No se ha podido cargar el examen.');
@@ -101,6 +101,36 @@ export class ExamenPage implements OnInit {
             ? 'Respuesta actualizada.'
             : 'Respuesta guardada.',
         }));
+
+        this.guardando.set(false);
+      },
+      error: (error: ApiError) => {
+        this.error.set(error.mensaje);
+        this.guardando.set(false);
+      },
+    });
+  }
+
+  enviarExamen(): void {
+    const realizacionActual = this.realizacion();
+
+    if (!realizacionActual) {
+      this.error.set('No se ha podido cargar el examen.');
+      return;
+    }
+
+    this.error.set(null);
+    this.guardando.set(true);
+
+    this.realizacionService.enviar(realizacionActual.id).subscribe({
+      next: (resultado: Realizacion) => {
+        this.realizacion.update((actual) =>
+          actual ? { ...actual, ...resultado } : null,
+        );
+
+        this.mensajeEnvio.set(
+          `Examen enviado. Nota: ${resultado.puntuacionObtenida} de ${resultado.puntuacionMaxima}.`,
+        );
 
         this.guardando.set(false);
       },
