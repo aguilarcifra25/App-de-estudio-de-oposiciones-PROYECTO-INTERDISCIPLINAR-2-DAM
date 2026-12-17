@@ -9,7 +9,6 @@ import { TestForm } from './components/test/test-form/test-form';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
 import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
 import { TestDetailPage } from './components/test/test-detail-page/test-detail-page';
-import { TestEditPage } from './components/test/test-edit-page/test-edit-page';
 
 export const routes: Routes = [
     { path: 'login', component: LoginPage },
@@ -42,53 +41,55 @@ export const routes: Routes = [
     {
         path: 'test/:id',
         component: TestDetailPage,
+        canActivate: [authGuard],
+    },
     {
         path: 'test/:id/editar',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
     },
-    canActivate: [authGuard],
-    },
-{
-    path: 'test/:id/preguntas/anadir',
+    {
+        path: 'test/:id/preguntas/anadir',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
                 (m) => m.TestPreguntasAddPage,
             ),
     },
-{
-    path: 'realizaciones',
+    {
+        path: 'realizaciones',
         component: PanelEstadisticasPage,
-            canActivate: [authGuard],
+        canActivate: [authGuard],
     },
-{
-    path: 'examen/:testId',
+    {
+        path: 'examen/:testId',
         component: ExamenPage,
-            canActivate: [authGuard],
-    },
-{
-    path: 'preguntas/nueva',
         canActivate: [authGuard],
-            loadComponent: () =>
-                import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
-{
-    path: 'preguntas/:id/editar',
+    {
+        path: 'preguntas/nueva',
         canActivate: [authGuard],
-            loadComponent: () =>
-                import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
-{
-    path: 'preguntas/:id',
+    {
+        path: 'preguntas/:id/editar',
         canActivate: [authGuard],
-            loadComponent: () =>
-                import('./components/pregunta/pregunta-detalle/pregunta-detalle').then((m) => m.PreguntaDetalle),
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
     },
-{
-    path: 'preguntas',
+    {
+        path: 'preguntas/:id',
         canActivate: [authGuard],
-            loadComponent: () =>
-                import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-detalle/pregunta-detalle').then((m) => m.PreguntaDetalle),
     },
-{ path: '**', redirectTo: 'usuarios' },
+    {
+        path: 'preguntas',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
+    },
+    { path: '**', redirectTo: 'usuarios' },
 ];
