@@ -48,7 +48,12 @@
         <!-- Cabecera del test -->
         <div class="card border rounded-4 shadow-none mb-4">
             <div class="card-body p-4">
-                <h1 class="h3 fw-bold text-dark mb-2">{{ detalle.nombre }}</h1>
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
+                    <h1 class="h3 fw-bold text-dark mb-0">{{ detalle.nombre }}</h1>
+                    <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
+                        Editar
+                    </a>
+                </div>
 
                 <p class="text-secondary mb-3">
                     {{ detalle.descripcion || 'Sin descripción.' }}
@@ -56,14 +61,10 @@
 
                 @if (detalle.etiquetas.length > 0) {
                 <div class="d-flex flex-wrap gap-2">
-                    @for (etiqueta of detalle.etiquetas; track etiqueta.id) {
-                    <span
-                        class="badge rounded-pill fw-normal"
-                        [style.background-color]="etiqueta.color || '#e9ecef'"
-                        [class.text-dark]="!etiqueta.color"
-                        [class.text-white]="!!etiqueta.color"
-                    >
-                        {{ etiqueta.nombre }}
+                    @for (etiqueta of detalle.etiquetas; track $index) {
+                    <span class="badge rounded-pill fw-normal bg-light text-dark border"
+                        [style.background-color]="etiqueta?.color || null" [class.text-white]="!!etiqueta?.color">
+                        {{ etiqueta?.nombre || etiqueta }}
                     </span>
                     }
                 </div>

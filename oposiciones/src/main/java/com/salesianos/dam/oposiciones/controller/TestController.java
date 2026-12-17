@@ -1,9 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.CrearTestRequest;
-import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.TestDetalleResponse;
-import com.salesianos.dam.oposiciones.dto.TestResumenResponse;
+import com.salesianos.dam.oposiciones.dto.*;
 import com.salesianos.dam.oposiciones.service.TestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
@@ -38,9 +36,23 @@ public class TestController {
     }
 
     @PostMapping
-    public ResponseEntity<TestDetalleResponse> crearTest(@Valid @RequestBody CrearTestRequest request) {
-        TestDetalleResponse creado = testService.crearTest(request);
-        URI location = URI.create("/tests/" + creado.id());
+    public ResponseEntity<TestResponse> crearTest(@Valid @RequestBody CreateTestRequest request) {
+        TestResponse creado = testService.crearTest(request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(creado.id())
+                .toUri();
+
         return ResponseEntity.created(location).body(creado);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TestResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody TestUpdateRequest request
+    ) {
+        return ResponseEntity.ok(testService.update(id, request));
     }
 }

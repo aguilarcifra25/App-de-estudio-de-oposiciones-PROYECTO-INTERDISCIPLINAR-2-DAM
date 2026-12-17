@@ -1,10 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, effect, inject, input, OnInit, output, signal } from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Etiqueta } from '../../../interfaces/etiqueta';
-import { TestCreateRequest } from '../../../interfaces/test';
+import { TestCreateRequest, TestUpdateRequest } from '../../../interfaces/test';
 import { EtiquetaService } from '../../../services/etiquetas';
 import { TestService } from '../../../services/tests';
+
+export interface TestFormValue {
+  nombre: string;
+  descripcion?: string | null;
+  etiquetaIds: number[];
+}
 
 @Component({
   selector: 'app-test-form',
@@ -13,24 +19,67 @@ import { TestService } from '../../../services/tests';
   templateUrl: './test-form.html',
 })
 export class TestForm implements OnInit {
-  private readonly fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly testService = inject(TestService);
   private readonly etiquetaService = inject(EtiquetaService);
   private readonly router = inject(Router);
 
-  etiquetas: Etiqueta[] = [];
-  enviando = false;
+  readonly modoEdicion = input<boolean>(false);
+  readonly valorInicial = input<TestFormValue | null>(null);
+  readonly enviandoExterno = input<boolean>(false);
+  readonly errorExterno = input<string | null>(null);
+  readonly enlaceCancelar = input<string | unknown[]>('/test');
 
-  form = this.fb.group({
+  readonly guardar = output<TestFormValue>();
+
+  readonly etiquetas = signal<Etiqueta[]>([]);
+  readonly enviandoInterno = signal<boolean>(false);
+
+  readonly form = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(150)]],
     descripcion: ['', [Validators.maxLength(1000)]],
     etiquetaIds: [[] as number[]],
   });
 
+  constructor() {
+    effect(() => {
+      const inicial = this.valorInicial();
+      if (inicial) {
+        this.form.patchValue({
+          nombre: inicial.nombre ?? '',
+          descripcion: inicial.descripcion ?? '',
+          etiquetaIds: inicial.etiquetaIds ?? [],
+        });
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.etiquetaService.getAll().subscribe((lista) => {
-      this.etiquetas = lista;
+      this.etiquetas.set(lista);
     });
+  }
+
+  get enviando(): boolean {
+    return this.modoEdicion() ? this.enviandoExterno() : this.enviandoInterno();
+  }
+
+  mostrarError(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  estaSeleccionada(id: number): boolean {
+    return this.form.controls.etiquetaIds.value.includes(id);
+  }
+
+  toggleEtiqueta(id: number, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const actuales = this.form.controls.etiquetaIds.value;
+    const actualizadas = checked
+      ? [...actuales, id]
+      : actuales.filter((etiquetaId) => etiquetaId !== id);
+    this.form.controls.etiquetaIds.setValue(actualizadas);
+    this.form.controls.etiquetaIds.markAsDirty();
   }
 
   onSubmit(): void {
@@ -39,22 +88,32 @@ export class TestForm implements OnInit {
       return;
     }
 
-    this.enviando = true;
     const raw = this.form.getRawValue();
-
-    const payload: TestCreateRequest = {
-      nombre: raw.nombre!.trim(),
-      descripcion: raw.descripcion?.trim() || undefined,
+    const payload: TestFormValue = {
+      nombre: raw.nombre.trim(),
+      descripcion: raw.descripcion.trim() || null,
       etiquetaIds: raw.etiquetaIds ?? [],
     };
 
-    this.testService.create(payload).subscribe({
+    if (this.modoEdicion()) {
+      this.guardar.emit(payload);
+      return;
+    }
+
+    this.enviandoInterno.set(true);
+    const createPayload: TestCreateRequest = {
+      nombre: payload.nombre,
+      descripcion: payload.descripcion,
+      etiquetaIds: payload.etiquetaIds,
+    };
+
+    this.testService.create(createPayload).subscribe({
       next: () => {
-        this.enviando = false;
+        this.enviandoInterno.set(false);
         this.router.navigate(['/test']);
       },
       error: () => {
-        this.enviando = false;
+        this.enviandoInterno.set(false);
       },
     });
   }

@@ -28,7 +28,20 @@ public interface TestRepository extends JpaRepository<Test, Long> {
             """)
     Page<Test> findCatalogoActivos(@Param("etiquetaId") Long etiquetaId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"etiquetas", "preguntas", "preguntas.pregunta"})
-    @Query("SELECT t FROM Test t WHERE t.id = :id AND t.activo = true")
+    Page<Test> findByActivoTrue(Pageable pageable);
+
+    Page<Test> findByActivoTrueAndEtiquetasId(Long etiquetaId, Pageable pageable);
+
+    // Detalle de test activo con etiquetas y preguntas (HU-24)
+    @Query("""
+        SELECT DISTINCT t
+        FROM Test t
+        LEFT JOIN FETCH t.etiquetas
+        LEFT JOIN FETCH t.preguntas pt
+        LEFT JOIN FETCH pt.pregunta
+        WHERE t.id = :id AND t.activo = true
+        """)
     Optional<Test> findDetalleActivoById(@Param("id") Long id);
+
+
 }
