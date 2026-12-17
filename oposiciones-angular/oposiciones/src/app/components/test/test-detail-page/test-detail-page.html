@@ -61,14 +61,10 @@
 
                 @if (detalle.etiquetas.length > 0) {
                 <div class="d-flex flex-wrap gap-2">
-                    @for (etiqueta of detalle.etiquetas; track etiqueta.id) {
-                    <span
-                        class="badge rounded-pill fw-normal"
-                        [style.background-color]="etiqueta.color || '#e9ecef'"
-                        [class.text-dark]="!etiqueta.color"
-                        [class.text-white]="!!etiqueta.color"
-                    >
-                        {{ etiqueta.nombre }}
+                    @for (etiqueta of detalle.etiquetas; track $index) {
+                    <span class="badge rounded-pill fw-normal bg-light text-dark border"
+                        [style.background-color]="etiqueta?.color || null" [class.text-white]="!!etiqueta?.color">
+                        {{ etiqueta?.nombre || etiqueta }}
                     </span>
                     }
                 </div>
