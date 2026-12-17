@@ -23,14 +23,44 @@
                 </p>
             </div>
 
-            <a routerLink="/test/nuevo" class="btn btn-primary">
-                + Nuevo test
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="filtro-etiqueta" class="form-label small fw-medium text-secondary mb-0 text-nowrap">
+                        Etiqueta:
+                    </label>
+                    <select
+                        id="filtro-etiqueta"
+                        class="form-select form-select-sm"
+                        [value]="etiquetaSeleccionada() ?? ''"
+                        (change)="onEtiquetaChange($event)"
+                    >
+                        <option value="">Todas</option>
+                        @for (etiqueta of etiquetas(); track etiqueta.id) {
+                        <option [value]="etiqueta.id">{{ etiqueta.nombre }}</option>
+                        }
+                    </select>
+                </div>
+
+                <a routerLink="/test/nuevo" class="btn btn-primary">
+                    + Nuevo test
+                </a>
+            </div>
         </div>
 
         <div class="card border rounded-4 shadow-none">
             <div class="card-body p-4">
-                @if (tests().length === 0) {
+                @if (cargando()) {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-2" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <div class="text-secondary small">Cargando tests...</div>
+                </div>
+                } @else if (error()) {
+                <div class="alert alert-danger mb-0" role="alert">
+                    {{ error() }}
+                </div>
+                } @else if (tests().length === 0) {
                 <div class="text-center py-5">
                     <div class="fw-semibold text-dark mb-1">No hay tests todavía</div>
                     <div class="text-secondary small mb-3">Cuando se creen tests, aparecerán aquí.</div>
@@ -39,11 +69,53 @@
                     </a>
                 </div>
                 } @else {
-                <ul class="list-group list-group-flush">
+                <div class="row g-3">
                     @for (test of tests(); track test.id) {
-                    <li class="list-group-item">{{ test.nombre }}</li>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <a
+                            [routerLink]="['/tests', test.id]"
+                            class="card h-100 border rounded-3 shadow-none text-decoration-none text-body"
+                        >
+                            <div class="card-body d-flex flex-column p-3">
+                                <h2 class="h6 fw-semibold text-dark mb-2">{{ test.nombre }}</h2>
+
+                                <p class="text-secondary small mb-3 flex-grow-1">
+                                    {{ test.descripcion || 'Sin descripción.' }}
+                                </p>
+
+                                @if (test.etiquetas.length > 0) {
+                                <div class="d-flex flex-wrap gap-1 mt-auto">
+                                    @for (etiqueta of test.etiquetas; track etiqueta.id) {
+                                    <span
+                                        class="badge rounded-pill fw-normal"
+                                        [style.background-color]="etiqueta.color || '#e9ecef'"
+                                        [class.text-dark]="!etiqueta.color"
+                                        [class.text-white]="!!etiqueta.color"
+                                    >
+                                        {{ etiqueta.nombre }}
+                                    </span>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </a>
+                    </div>
                     }
-                </ul>
+                </div>
+
+                @if (totalPaginas() > 1) {
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-4">
+                    <span class="text-secondary small">
+                        Total: {{ totalElementos() }} tests
+                    </span>
+
+                    <app-paginador
+                        [pagina]="pagina()"
+                        [totalPaginas]="totalPaginas()"
+                        (paginaCambiada)="onPaginaCambiada($event)"
+                    />
+                </div>
+                }
                 }
             </div>
         </div>

@@ -1,15 +1,34 @@
 import { Etiqueta } from './etiqueta';
+import { PageResponse } from './page-response'; // Ajusta la ruta al archivo de D donde esté PageResponse
 
 /**
- * Representa la entidad Test recibida desde la API (DTO de respuesta).
+ * Representa el resumen/entidad Test en el listado del catálogo (DTO de respuesta).
  */
 export interface Test {
   id: number;
   nombre: string;
   descripcion?: string | null;
-  activo: boolean;
-  fechaCreacion: string;
+  creadorEmail?: string;
+  activo?: boolean;
+  fechaCreacion?: string;
   etiquetas: Etiqueta[];
+}
+
+/**
+ * Representa una pregunta asociada a un Test en su vista de detalle (PreguntaTestDto en Spring).
+ */
+export interface PreguntaTest {
+  preguntaId: number;
+  enunciado: string;
+  puntuacion: number;
+  orden: number;
+}
+
+/**
+ * Representa el detalle completo de un Test con sus preguntas (TestResponse en Spring).
+ */
+export interface TestDetalle extends Test {
+  preguntas: PreguntaTest[];
 }
 
 /**
@@ -39,19 +58,4 @@ export interface TestFiltro {
   size?: number;
 }
 
-/**
- * Respuesta paginada (formato Page de Spring Data).
- * Sustituir por el DTO común de paginación del carril D cuando esté fusionado.
- */
-export interface Pagina<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
-export interface CreateTestRequest {
-  nombre: string;
-  descripcion?: string | null;
-  etiquetaIds: number[];
-}
+export type PaginaTest = PageResponse<Test>;
