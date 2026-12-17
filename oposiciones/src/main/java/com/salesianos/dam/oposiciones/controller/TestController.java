@@ -55,4 +55,20 @@ public class TestController {
     ) {
         return ResponseEntity.ok(testService.update(id, request));
     }
+
+    @PostMapping("/{id}/preguntas")
+    public ResponseEntity<PreguntaTestResponse> añadirPregunta(
+            @PathVariable Long id,
+            @Valid @RequestBody PreguntaTestCreateRequest request
+    ) {
+        PreguntaTestResponse creada = testService.añadirPregunta(id, request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{preguntaTestId}")
+                .buildAndExpand(creada.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(creada);
+    }
 }

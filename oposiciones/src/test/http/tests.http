@@ -117,3 +117,77 @@ Content-Type: application/json
   "descripcion": "Se han eliminado todas las etiquetas",
   "etiquetaIds": []
 }
+
+### =========================================================
+### HU-27.4: Añadir pregunta a un test (POST /tests/{id}/preguntas)
+### =========================================================
+
+### Añadir pregunta correcta -> 201 Created
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 3
+}
+
+### Puntuación 0 -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 0,
+  "orden": 3
+}
+
+### Puntuación negativa -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": -1.50,
+  "orden": 3
+}
+
+### Orden 0 -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 0
+}
+
+### Pregunta duplicada en el mismo test -> 409 Conflict
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 4
+}
+
+### Test inexistente -> 404 ProblemDetail
+POST http://localhost:8080/tests/999/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 1,
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Pregunta inexistente -> 404 ProblemDetail
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 999,
+  "puntuacion": 1.50,
+  "orden": 5
+}

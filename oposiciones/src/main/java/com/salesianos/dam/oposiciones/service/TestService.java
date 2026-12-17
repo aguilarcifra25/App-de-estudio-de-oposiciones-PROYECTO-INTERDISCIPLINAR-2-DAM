@@ -1,6 +1,7 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
@@ -26,6 +27,7 @@ public class TestService {
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final PreguntaRepository preguntaRepository;
+    private final PreguntaTestRepository preguntaTestRepository;
 
     @Transactional
     public TestResponse crearTest(CreateTestRequest req) {
@@ -112,5 +114,37 @@ public class TestService {
 
         Test guardado = testRepository.save(test);
         return TestResponse.of(guardado);
+    }
+
+    @Transactional
+    public PreguntaTestResponse añadirPregunta(Long testId, PreguntaTestCreateRequest req) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new TestNoEncontradoException(testId));
+
+        // Regla 4: si el test ya tiene realizaciones, no se pueden cambiar sus preguntas ni puntuaciones (409)
+        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
+        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new ConflictoException("No se pueden añadir preguntas a un test que ya tiene realizaciones");
+        // }
+
+        Pregunta pregunta = preguntaRepository.findById(req.preguntaId())
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "Pregunta no encontrada con id: " + req.preguntaId()));
+
+        if (preguntaTestRepository.existsByTestIdAndPreguntaId(testId, req.preguntaId())) {
+            throw new TestConflictoException("La pregunta ya está incluida en este test");
+        }
+
+        PreguntaTest preguntaTest = PreguntaTest.builder()
+                .pregunta(pregunta)
+                .puntuacion(req.puntuacion())
+                .orden(req.orden())
+                .build();
+
+        test.addPregunta(preguntaTest);
+        PreguntaTest guardada = preguntaTestRepository.save(preguntaTest);
+
+        return PreguntaTestResponse.of(guardada);
     }
 }
