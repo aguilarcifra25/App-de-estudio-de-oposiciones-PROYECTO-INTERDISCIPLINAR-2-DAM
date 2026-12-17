@@ -44,9 +44,9 @@ export interface TestCreateRequest {
  * Payload para la actualización de un Test existente.
  */
 export interface TestUpdateRequest {
-  nombre?: string;
+  nombre: string;
   descripcion?: string | null;
-  etiquetaIds?: number[];
+  etiquetaIds: number[];
 }
 
 /**
