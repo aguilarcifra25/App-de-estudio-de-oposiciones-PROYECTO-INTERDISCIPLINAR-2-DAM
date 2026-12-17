@@ -46,9 +46,16 @@ public class DataSeed implements CommandLineRunner {
             List<Usuario> usuarios = List.of(
                     Usuario.builder()
                             .nombre("Administrador")
-                            .email("admin@salesianos.edu")
-                            .password(passwordEncoder.encode("Admin1234!"))
+                            .email("admin@admin.com")
+                            .password(passwordEncoder.encode("Admin123!"))
                             .rol(Rol.ADMIN)
+                            .activo(true)
+                            .build(),
+                    Usuario.builder()
+                            .nombre("Usuario")
+                            .email("user@user.com")
+                            .password(passwordEncoder.encode("User123"))
+                            .rol(Rol.USER)
                             .activo(true)
                             .build(),
                     Usuario.builder()

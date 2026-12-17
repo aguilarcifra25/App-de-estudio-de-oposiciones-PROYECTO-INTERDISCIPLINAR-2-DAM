@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
+import { LoginPage } from './components/auth/login-page/login-page';
 import { UsuarioPage } from './components/usuario/usuario-page/usuario-page';
 import { EtiquetaPage } from './components/etiqueta/etiquetas-page/etiquetas-page';
 import { NuevaEtiquetaComponent } from './components/etiqueta/nueva-etiqueta/nueva-etiqueta';
@@ -9,33 +11,69 @@ import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
 import { TestDetailPage } from './components/test/test-detail-page/test-detail-page';
 
 export const routes: Routes = [
+    { path: 'login', component: LoginPage },
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
-    { path: 'usuarios', component: UsuarioPage },
-    { path: 'etiquetas', component: EtiquetaPage },
-    { path: 'etiquetas/nueva', component: NuevaEtiquetaComponent },
-    { path: 'test', component: TestsPage },
-    { path: 'test/nuevo', component: TestForm},
-    {path: 'test/:id', component: TestDetailPage},
-    { path: 'test/nuevo', component: TestForm },
-    { path: 'realizaciones', component: PanelEstadisticasPage },
-    { path: 'examen/:testId', component: ExamenPage },
+    {
+        path: 'usuarios',
+        component: UsuarioPage,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'etiquetas',
+        component: EtiquetaPage,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'etiquetas/nueva',
+        component: NuevaEtiquetaComponent,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'test',
+        component: TestsPage,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'test/nuevo',
+        component: TestForm,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'test/:id',
+        component: TestDetailPage,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'realizaciones',
+        component: PanelEstadisticasPage,
+        canActivate: [authGuard],
+    },
+    {
+        path: 'examen/:testId',
+        component: ExamenPage,
+        canActivate: [authGuard],
+    },
     {
         path: 'preguntas/nueva',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
     {
         path: 'preguntas/:id/editar',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
     },
     {
         path: 'preguntas/:id',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/pregunta/pregunta-detalle/pregunta-detalle').then((m) => m.PreguntaDetalle),
     },
     {
         path: 'preguntas',
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
     },
