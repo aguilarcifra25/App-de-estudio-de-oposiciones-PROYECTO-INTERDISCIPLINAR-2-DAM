@@ -9,6 +9,7 @@ import { PreguntaService } from '../../../services/pregunta';
 import { PreguntaTestService } from '../../../services/preguntas-test';
 import { TestService } from '../../../services/tests';
 import { Paginador } from '../../paginador/paginador';
+
 @Component({
   selector: 'app-test-preguntas-add-page',
   standalone: true,
@@ -89,6 +90,9 @@ export class TestPreguntasAddPage implements OnInit {
     this.testService.getById(id).subscribe({
       next: (detalle) => {
         this.test.set(detalle);
+        this.preguntasAnadidasIds.set(
+          (detalle.preguntas ?? []).map((p) => p.preguntaId)
+        );
         this.cargandoTest.set(false);
         this.cargarBanco(0);
       },
