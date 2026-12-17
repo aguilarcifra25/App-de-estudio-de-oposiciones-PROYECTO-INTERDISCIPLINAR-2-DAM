@@ -2,6 +2,7 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.CreateTestRequest;
 import com.salesianos.dam.oposiciones.dto.TestResponse;
+import com.salesianos.dam.oposiciones.dto.TestUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.PreguntaTest;
@@ -67,6 +68,26 @@ public class TestService {
                 test.addPregunta(linea);
             }
         }
+
+        Test guardado = testRepository.save(test);
+        return TestResponse.of(guardado);
+    }
+
+    @Transactional
+    public TestResponse update(Long id, TestUpdateRequest req) {
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Test no encontrado con id: " + id));
+        Set<Etiqueta> etiquetas = new HashSet<>();
+        if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
+            etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
+            if (etiquetas.size() != req.etiquetaIds().size()) {
+                throw new EntityNotFoundException("Alguna de las etiquetas indicadas no existe");
+            }
+        }
+
+        test.setNombre(req.nombre().trim());
+        test.setDescripcion(req.descripcion());
+        test.setEtiquetas(etiquetas);
 
         Test guardado = testRepository.save(test);
         return TestResponse.of(guardado);
