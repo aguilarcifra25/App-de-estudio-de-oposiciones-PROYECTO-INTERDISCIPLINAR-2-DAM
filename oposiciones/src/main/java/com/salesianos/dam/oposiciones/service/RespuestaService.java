@@ -68,4 +68,28 @@ public class RespuestaService {
 
         return RespuestaResponse.of(respuesta);
     }
+
+    @Transactional
+    public void borrar(Long preguntaId, Long respuestaId) {
+        Pregunta pregunta = preguntaRepository.findById(preguntaId)
+                .orElseThrow(() -> new PreguntaNoEncontradaException(preguntaId));
+
+        Respuesta respuesta = pregunta.getRespuestas().stream()
+                .filter(r -> r.getId().equals(respuestaId))
+                .findFirst()
+                .orElseThrow(() -> new RespuestaNoEncontradaException(preguntaId, respuestaId));
+
+        if (pregunta.getRespuestas().size() <= 2) {
+            throw RespuestasNoValidasException.borrarDejaMenosDeDos();
+        }
+
+        long otrasCorrectas = pregunta.getRespuestas().stream()
+                .filter(r -> r.isCorrecta() && !r.getId().equals(respuestaId))
+                .count();
+        if (respuesta.isCorrecta() && otrasCorrectas == 0) {
+            throw RespuestasNoValidasException.borrarUnicaCorrecta();
+        }
+
+        pregunta.removeRespuesta(respuesta);
+    }
 }

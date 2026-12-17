@@ -17,4 +17,12 @@ public class RespuestasNoValidasException extends ReglaNegocioException {
     public static RespuestasNoValidasException unicaCorrecta() {
         return new RespuestasNoValidasException("No se puede desmarcar la única respuesta correcta de la pregunta");
     }
+
+    public static RespuestasNoValidasException borrarDejaMenosDeDos() {
+        return new RespuestasNoValidasException("No se puede borrar: la pregunta debe conservar al menos 2 respuestas");
+    }
+
+    public static RespuestasNoValidasException borrarUnicaCorrecta() {
+        return new RespuestasNoValidasException("No se puede borrar la única respuesta correcta de la pregunta");
+    }
 }

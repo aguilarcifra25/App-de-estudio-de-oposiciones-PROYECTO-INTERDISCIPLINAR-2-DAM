@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.controller;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.GlobalExceptionHandler;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.service.RespuestaService;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,9 +14,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -119,5 +123,34 @@ class RespuestaControllerTest {
                 .andExpect(jsonPath("$.errores[0].campo").value("texto"));
 
         verifyNoInteractions(respuestaService);
+    }
+
+    @Test
+    void borrarDevuelve204() throws Exception {
+        mockMvc.perform(delete("/preguntas/1/respuestas/12"))
+                .andExpect(status().isNoContent());
+
+        verify(respuestaService).borrar(1L, 12L);
+    }
+
+    @Test
+    void borrarDejandoUnaSolaDevuelve400() throws Exception {
+        doThrow(RespuestasNoValidasException.borrarDejaMenosDeDos())
+                .when(respuestaService).borrar(1L, 11L);
+
+        mockMvc.perform(delete("/preguntas/1/respuestas/11"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Regla de negocio incumplida"))
+                .andExpect(jsonPath("$.detail").value("No se puede borrar: la pregunta debe conservar al menos 2 respuestas"));
+    }
+
+    @Test
+    void borrarRespuestaInexistenteDevuelve404() throws Exception {
+        doThrow(new RespuestaNoEncontradaException(1L, 99L))
+                .when(respuestaService).borrar(1L, 99L);
+
+        mockMvc.perform(delete("/preguntas/1/respuestas/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No existe la respuesta 99 en la pregunta 1"));
     }
 }
