@@ -45,3 +45,8 @@
     background-color: #e0e7ff;
     color: #3730a3;
 }
+
+.opcion-editando {
+    background-color: #f8fafc;
+    border-color: #c7d2fe !important;
+}

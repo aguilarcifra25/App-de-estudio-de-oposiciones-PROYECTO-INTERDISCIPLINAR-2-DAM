@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.controller;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.GlobalExceptionHandler;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.service.RespuestaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -75,5 +77,47 @@ class RespuestaControllerTest {
                                 """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("No existe la pregunta con id 99"));
+    }
+
+    @Test
+    void actualizarDevuelve200() throws Exception {
+        when(respuestaService.actualizar(eq(1L), eq(11L), any()))
+                .thenReturn(new RespuestaResponse(11L, "@EmbeddedId", false, true));
+
+        mockMvc.perform(put("/preguntas/1/respuestas/11")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "texto": "@EmbeddedId", "correcta": false }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.texto").value("@EmbeddedId"));
+    }
+
+    @Test
+    void desmarcarLaUnicaCorrectaDevuelve400() throws Exception {
+        when(respuestaService.actualizar(eq(1L), eq(10L), any()))
+                .thenThrow(RespuestasNoValidasException.unicaCorrecta());
+
+        mockMvc.perform(put("/preguntas/1/respuestas/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "texto": "@Id", "correcta": false }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Regla de negocio incumplida"))
+                .andExpect(jsonPath("$.detail").value("No se puede desmarcar la única respuesta correcta de la pregunta"));
+    }
+
+    @Test
+    void actualizarConTextoVacioDevuelve400() throws Exception {
+        mockMvc.perform(put("/preguntas/1/respuestas/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "texto": "", "correcta": true }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores[0].campo").value("texto"));
+
+        verifyNoInteractions(respuestaService);
     }
 }

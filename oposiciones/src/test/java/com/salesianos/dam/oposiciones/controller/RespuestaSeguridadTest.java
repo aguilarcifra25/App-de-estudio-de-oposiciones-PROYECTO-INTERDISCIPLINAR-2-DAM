@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -58,6 +59,17 @@ class RespuestaSeguridadTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "texto": "Nueva opción", "correcta": false }
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "carlos.perez@email.com", roles = "USER")
+    void usuarioUserNoPuedeEditarRespuestas() throws Exception {
+        mockMvc.perform(put("/preguntas/1/respuestas/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "texto": "Cambio", "correcta": true }
                                 """))
                 .andExpect(status().isForbidden());
     }

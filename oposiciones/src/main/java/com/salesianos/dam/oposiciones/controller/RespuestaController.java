@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.service.RespuestaService;
@@ -10,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,5 +46,13 @@ public class RespuestaController {
                 .toUri();
 
         return ResponseEntity.created(location).body(creada);
+    }
+
+    @PutMapping("/{respuestaId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<RespuestaResponse> actualizar(@PathVariable Long preguntaId,
+                                                        @PathVariable Long respuestaId,
+                                                        @Valid @RequestBody ActualizarRespuestaRequest request) {
+        return ResponseEntity.ok(respuestaService.actualizar(preguntaId, respuestaId, request));
     }
 }

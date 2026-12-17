@@ -13,4 +13,8 @@ public class RespuestasNoValidasException extends ReglaNegocioException {
     public static RespuestasNoValidasException sinCorrecta() {
         return new RespuestasNoValidasException("Una pregunta debe tener al menos 1 respuesta correcta");
     }
+
+    public static RespuestasNoValidasException unicaCorrecta() {
+        return new RespuestasNoValidasException("No se puede desmarcar la única respuesta correcta de la pregunta");
+    }
 }

@@ -59,8 +59,13 @@ export class PreguntaService {
     return this.http.post<Respuesta>(`${this.apiUrl}/${preguntaId}/respuestas`, payload, { context });
   }
 
-  updateRespuesta(preguntaId: number, respuestaId: number, payload: RespuestaRequest): Observable<Respuesta> {
-    return this.http.put<Respuesta>(`${this.apiUrl}/${preguntaId}/respuestas/${respuestaId}`, payload);
+  updateRespuesta(
+    preguntaId: number,
+    respuestaId: number,
+    payload: RespuestaRequest,
+    context?: HttpContext,
+  ): Observable<Respuesta> {
+    return this.http.put<Respuesta>(`${this.apiUrl}/${preguntaId}/respuestas/${respuestaId}`, payload, { context });
   }
 
   deleteRespuesta(preguntaId: number, respuestaId: number): Observable<void> {
