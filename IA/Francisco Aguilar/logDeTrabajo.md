@@ -1,0 +1,42 @@
+# Francisco Aguilar - Log de trabajo
+
+## 14 / 12 / 2026
+
+11:30 - 12:30 & 13:30 a 14:30  
+  
+  Distribuición de trabajo, creación de repo y modelo de datos
+
+16:30 - 20:45  
+
+Proyectos base de Spring y angular, entidades Usuario y Etiqueta (models de spring completos, interfaces, servicios y componentes en angular), creación de dataseed y datos de prueba.
+
+Entidades pregunta y respuesta (solo en Spring para que el resto pudiera avanzar)
+
+## 15 / 12 / 2026
+
+8:00 - 11:00
+
+Ayudar al grupo a terminar sus tareas de el dia anterior, reajuste el sistema de carpetas para guardar la documentacion sobre IA
+
+13:30 - 14:30
+
+Creacion de servicio y controlador de la entidad "Etiqueta"
+
+18:10 - 20:00
+
+Conexion de angular y spring , metodo GET de etiqueta de forma que se muestran dinamicamente
+y POST para crearla
+
+## 16 / 12 / 2026
+
+10:00 - 11:00
+
+Ayudar y revisar PR
+
+12:30 - 13:30
+
+Flujo completo de PUT de una etiqueta
+
+18:45 - 20:10
+
+Flujo completo de DELETE de una etiqueta, creación de este documento

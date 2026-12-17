@@ -12,6 +12,11 @@ import java.util.Optional;
 
 public interface TestRepository extends JpaRepository<Test, Long> {
 
+    List<Test> findByEtiquetasId(Long etiquetaId);
+
+    //Lista solo los test activos
+    List<Test> findByActivoTrue();
+
     @EntityGraph(attributePaths = {"etiquetas"})
     @Query("""
             SELECT DISTINCT t

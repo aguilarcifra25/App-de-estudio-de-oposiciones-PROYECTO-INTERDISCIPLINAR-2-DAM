@@ -5,7 +5,9 @@ import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
 import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
 import com.salesianos.dam.oposiciones.dto.EtiquetaUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
+import com.salesianos.dam.oposiciones.model.Test;
 import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
+import com.salesianos.dam.oposiciones.repo.TestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class EtiquetaService {
 
     private final EtiquetaRepository etiquetaRepository;
     private final EtiquetaMapper mapper;
+    private  final TestRepository testRepository;
 
     @Transactional(readOnly = true)
     public List<EtiquetaResponse> listar(String nombre) {
@@ -70,5 +73,20 @@ public class EtiquetaService {
         etiqueta.setColor(request.color() != null ? request.color().trim() : null);
 
         return mapper.toResponse(etiqueta);
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        Etiqueta etiqueta = etiquetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ninguna etiqueta con el id " + id));
+
+        // Desvincula la etiqueta de todos los tests asociados
+        List<Test> testsAsociados = testRepository.findByEtiquetasId(id);
+        for (Test test : testsAsociados) {
+            test.getEtiquetas().remove(etiqueta);
+        }
+
+        etiquetaRepository.delete(etiqueta);
     }
 }
