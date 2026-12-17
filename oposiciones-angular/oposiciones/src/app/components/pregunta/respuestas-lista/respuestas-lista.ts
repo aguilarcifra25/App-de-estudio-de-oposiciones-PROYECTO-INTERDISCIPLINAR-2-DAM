@@ -47,6 +47,10 @@ export class RespuestasLista {
     correcta: [false],
   });
 
+  readonly confirmandoBorradoId = signal<number | null>(null);
+  readonly borrando = signal(false);
+  readonly errorBorrado = signal<string | null>(null);
+
   readonly respuestas = computed(() =>
     this.estado() === 'sin-permiso' ? this.respaldo() : this.desdeApi(),
   );
@@ -71,6 +75,7 @@ export class RespuestasLista {
 
   abrirAnadir(): void {
     this.cancelarEdicion();
+    this.cancelarBorrado();
     this.nuevaForm.reset({ texto: '', correcta: false });
     this.errorAnadir.set(null);
     this.anadiendo.set(true);
@@ -131,6 +136,7 @@ export class RespuestasLista {
 
   abrirEdicion(respuesta: Respuesta): void {
     this.anadiendo.set(false);
+    this.cancelarBorrado();
     this.errorEdicion.set(null);
     this.editForm.reset({ texto: respuesta.texto, correcta: respuesta.correcta });
     this.editandoId.set(respuesta.id);
@@ -199,11 +205,63 @@ export class RespuestasLista {
       });
   }
 
+  motivoNoBorrable(respuesta: Respuesta): string | null {
+    if (this.respuestas().length <= 2) {
+      return 'La pregunta debe conservar al menos 2 opciones.';
+    }
+    if (this.esUnicaCorrecta(respuesta)) {
+      return 'Es la única opción correcta de la pregunta.';
+    }
+    return null;
+  }
+
+  pedirConfirmacionBorrado(respuesta: Respuesta): void {
+    this.anadiendo.set(false);
+    this.cancelarEdicion();
+    this.errorBorrado.set(null);
+    this.confirmandoBorradoId.set(respuesta.id);
+  }
+
+  cancelarBorrado(): void {
+    this.confirmandoBorradoId.set(null);
+    this.errorBorrado.set(null);
+  }
+
+  confirmarBorrado(respuesta: Respuesta): void {
+    this.errorBorrado.set(null);
+
+    const motivo = this.motivoNoBorrable(respuesta);
+    if (motivo) {
+      this.errorBorrado.set(motivo);
+      return;
+    }
+
+    this.borrando.set(true);
+
+    this.preguntaService
+      .deleteRespuesta(this.preguntaId(), respuesta.id, new HttpContext().set(SIN_AVISO_ERROR, true))
+      .subscribe({
+        next: () => {
+          const lista = this.desdeApi().filter((r) => r.id !== respuesta.id);
+          this.desdeApi.set(lista);
+          this.respuestasCambiadas.emit(lista);
+          this.borrando.set(false);
+          this.confirmandoBorradoId.set(null);
+          this.notificaciones.exito('Opción quitada', 'La opción se ha quitado de la pregunta.');
+        },
+        error: (err: ApiError) => {
+          this.borrando.set(false);
+          this.errorBorrado.set(err.mensaje);
+        },
+      });
+  }
+
   private cargar(id: number): void {
     this.estado.set('cargando');
     this.mensajeError.set(null);
     this.anadiendo.set(false);
     this.editandoId.set(null);
+    this.confirmandoBorradoId.set(null);
 
     this.preguntaService.getRespuestas(id, new HttpContext().set(SIN_AVISO_ERROR, true)).subscribe({
       next: (respuestas) => {

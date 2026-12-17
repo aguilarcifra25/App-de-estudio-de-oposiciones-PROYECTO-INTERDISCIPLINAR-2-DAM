@@ -50,3 +50,17 @@
     background-color: #f8fafc;
     border-color: #c7d2fe !important;
 }
+
+.opcion-borrando {
+    background-color: #fef2f2;
+    border-color: #fca5a5 !important;
+}
+
+.letra-borrar {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.texto-borrar {
+    text-decoration: line-through;
+}

@@ -215,4 +215,75 @@ describe('RespuestasLista', () => {
     expect(component.editandoId()).toBeNull();
     expect(component.respuestas()[1].texto).toBe('@Key');
   });
+
+  it('quita una opción tras confirmar y avisa al detalle', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    let emitidas: Respuesta[] | undefined;
+    component.respuestasCambiadas.subscribe((lista) => (emitidas = lista));
+
+    component.pedirConfirmacionBorrado(respuestas[2]);
+    expect(component.confirmandoBorradoId()).toBe(12);
+    component.confirmarBorrado(respuestas[2]);
+
+    httpMock.expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/preguntas/1/respuestas/12')).flush(null);
+
+    expect(component.respuestas().map((r) => r.id)).toEqual([10, 11]);
+    expect(component.confirmandoBorradoId()).toBeNull();
+    expect(emitidas?.length).toBe(2);
+    expect(TestBed.inject(NotificacionService).notificaciones()[0].titulo).toBe('Opción quitada');
+  });
+
+  it('no deja quitar si solo quedan 2 opciones', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas.slice(0, 2));
+
+    expect(component.motivoNoBorrable(respuestas[1])).toBe('La pregunta debe conservar al menos 2 opciones.');
+
+    component.pedirConfirmacionBorrado(respuestas[1]);
+    component.confirmarBorrado(respuestas[1]);
+
+    httpMock.expectNone((r) => r.method === 'DELETE');
+    expect(component.errorBorrado()).toBe('La pregunta debe conservar al menos 2 opciones.');
+  });
+
+  it('no deja quitar la única correcta', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    expect(component.motivoNoBorrable(respuestas[0])).toBe('Es la única opción correcta de la pregunta.');
+    expect(component.motivoNoBorrable(respuestas[1])).toBeNull();
+  });
+
+  it('muestra el error del servidor al quitar', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.pedirConfirmacionBorrado(respuestas[1]);
+    component.confirmarBorrado(respuestas[1]);
+
+    httpMock.expectOne((r) => r.method === 'DELETE').flush(
+      {
+        title: 'Regla de negocio incumplida',
+        status: 400,
+        detail: 'No se puede borrar: la pregunta debe conservar al menos 2 respuestas',
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(component.errorBorrado()).toBe('No se puede borrar: la pregunta debe conservar al menos 2 respuestas');
+    expect(component.respuestas().length).toBe(3);
+  });
+
+  it('cancelar el borrado no envía nada', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.pedirConfirmacionBorrado(respuestas[2]);
+    component.cancelarBorrado();
+
+    httpMock.expectNone((r) => r.method === 'DELETE');
+    expect(component.confirmandoBorradoId()).toBeNull();
+  });
 });

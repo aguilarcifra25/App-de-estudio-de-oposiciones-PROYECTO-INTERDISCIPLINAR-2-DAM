@@ -13,7 +13,7 @@
                 </div>
                 }
             </div>
-            @if (puedeGestionar() && !anadiendo() && editandoId() === null) {
+            @if (puedeGestionar() && !anadiendo() && editandoId() === null && confirmandoBorradoId() === null) {
             <button type="button" class="btn btn-sm btn-primary rounded-3" (click)="abrirAnadir()">
                 Añadir opción
             </button>
@@ -96,6 +96,35 @@
                     </div>
                 </form>
             </li>
+            } @else if (confirmandoBorradoId() === r.id) {
+            <li class="opcion opcion-borrando border rounded-3 p-3" role="alertdialog"
+                [attr.aria-labelledby]="'borrar-titulo-' + r.id">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="letra letra-borrar rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                        aria-hidden="true">
+                        {{ letra(i) }}
+                    </span>
+                    <div class="flex-grow-1">
+                        <div [id]="'borrar-titulo-' + r.id" class="small fw-semibold text-dark">¿Quitar esta opción?</div>
+                        <div class="small text-secondary texto-borrar">{{ r.texto }}</div>
+
+                        @if (errorBorrado()) {
+                        <div class="text-danger small mt-2" role="alert">{{ errorBorrado() }}</div>
+                        }
+
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                (click)="cancelarBorrado()" [disabled]="borrando()">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger rounded-3"
+                                (click)="confirmarBorrado(r)" [disabled]="borrando()">
+                                {{ borrando() ? 'Quitando…' : 'Quitar' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </li>
             } @else {
             <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
                 [class.opcion-correcta]="r.correcta" [class.opcion-inactiva]="!r.activa">
@@ -111,10 +140,16 @@
                     @if (!r.activa) {
                     <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
                     }
-                    @if (puedeGestionar() && editandoId() === null) {
+                    @if (puedeGestionar() && editandoId() === null && confirmandoBorradoId() === null) {
                     <button type="button" class="btn btn-sm btn-link text-secondary py-0 px-1 ms-1"
                         (click)="abrirEdicion(r)" [attr.aria-label]="'Editar opción ' + letra(i)">
                         Editar
+                    </button>
+                    <button type="button" class="btn btn-sm btn-link text-danger py-0 px-1"
+                        (click)="pedirConfirmacionBorrado(r)" [disabled]="motivoNoBorrable(r) !== null"
+                        [title]="motivoNoBorrable(r) ?? 'Quitar esta opción'"
+                        [attr.aria-label]="'Quitar opción ' + letra(i)">
+                        Quitar
                     </button>
                     }
                 </span>
@@ -122,6 +157,11 @@
             }
             }
         </ol>
+        @if (puedeGestionar() && respuestas().length <= 2) {
+        <div class="x-small text-secondary mt-2">
+            Una pregunta necesita al menos 2 opciones: añade otra antes de quitar ninguna.
+        </div>
+        }
         }
 
         @if (anadiendo()) {
