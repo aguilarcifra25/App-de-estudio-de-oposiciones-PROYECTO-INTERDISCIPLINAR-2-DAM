@@ -1,6 +1,7 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
 
@@ -36,7 +37,7 @@ public class TestService {
         if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
             etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
             if (etiquetas.size() != req.etiquetaIds().size()) {
-                throw new EntityNotFoundException("Alguna de las etiquetas indicadas no existe");
+                throw new TestNoEncontradoException("Alguna de las etiquetas indicadas no existe");
             }
         }
 
@@ -81,20 +82,19 @@ public class TestService {
     @Transactional(readOnly = true)
     public TestDetalleResponse obtenerDetalle(Long id) {
         Test test = testRepository.findDetalleActivoById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Test no encontrado con id: " + id));
+                .orElseThrow(() -> new TestNoEncontradoException(id));
         return TestDetalleResponse.of(test);
     }
     @Transactional
     public TestResponse update(Long id, TestUpdateRequest req) {
         Test test = testRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Test no encontrado con id: " + id));
+                .orElseThrow(() -> new TestNoEncontradoException(id));
 
-        // Mismo comportamiento que crearTest: si alguna etiquetaId no existe, lanza EntityNotFoundException
         Set<Etiqueta> etiquetas = new HashSet<>();
         if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
             etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
             if (etiquetas.size() != req.etiquetaIds().size()) {
-                throw new EntityNotFoundException("Alguna de las etiquetas indicadas no existe");
+                throw new TestNoEncontradoException("Alguna de las etiquetas indicadas no existe");
             }
         }
 
