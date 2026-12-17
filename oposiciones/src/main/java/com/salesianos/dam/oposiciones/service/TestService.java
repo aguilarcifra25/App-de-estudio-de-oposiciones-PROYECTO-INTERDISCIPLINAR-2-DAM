@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -92,8 +94,12 @@ public class TestService {
 
         Set<Etiqueta> etiquetas = new HashSet<>();
         if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
-            etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
-            if (etiquetas.size() != req.etiquetaIds().size()) {
+            Set<Long> idsUnicos = req.etiquetaIds().stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            etiquetas.addAll(etiquetaRepository.findAllById(idsUnicos));
+            if (etiquetas.size() != idsUnicos.size()) {
                 throw new TestNoEncontradoException("Alguna de las etiquetas indicadas no existe");
             }
         }
