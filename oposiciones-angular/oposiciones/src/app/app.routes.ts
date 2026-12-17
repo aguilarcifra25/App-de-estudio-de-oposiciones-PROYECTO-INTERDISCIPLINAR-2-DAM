@@ -30,6 +30,13 @@ export const routes: Routes = [
             (m) => m.TestPreguntasAddPage,
             ),
     },
+    {
+        path: 'test/:id/preguntas',
+        loadComponent: () =>
+        import('./components/test/test-preguntas-page/test-preguntas-page').then(
+            (m) => m.TestPreguntasPage
+        ),
+    },
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
     {
