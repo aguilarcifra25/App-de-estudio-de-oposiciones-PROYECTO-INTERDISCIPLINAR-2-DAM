@@ -7,6 +7,7 @@ import { TestForm } from './components/test/test-form/test-form';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
 import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
 import { TestDetailPage } from './components/test/test-detail-page/test-detail-page';
+import { TestEditPage } from './components/test/test-edit-page/test-edit-page';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
@@ -16,6 +17,11 @@ export const routes: Routes = [
     { path: 'test', component: TestsPage },
     { path: 'test/nuevo', component: TestForm},
     {path: 'test/:id', component: TestDetailPage},
+    {
+        path: 'test/:id/editar',
+        loadComponent: () =>
+            import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
+    },
     { path: 'test/nuevo', component: TestForm },
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
