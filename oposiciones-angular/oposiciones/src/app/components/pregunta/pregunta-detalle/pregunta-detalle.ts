@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Pregunta } from '../../../interfaces/pregunta';
+import { Pregunta, Respuesta } from '../../../interfaces/pregunta';
 import { ApiError } from '../../../interfaces/problem-detail';
 import { PreguntaService } from '../../../services/pregunta';
 import { SIN_AVISO_ERROR } from '../../../interceptors/error-interceptor';
@@ -45,5 +45,9 @@ export class PreguntaDetalle {
         this.cargando.set(false);
       },
     });
+  }
+
+  actualizarRespuestas(respuestas: Respuesta[]): void {
+    this.pregunta.update((p) => (p ? { ...p, respuestas } : p));
   }
 }

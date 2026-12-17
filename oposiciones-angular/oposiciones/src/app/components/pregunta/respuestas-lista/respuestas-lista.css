@@ -35,3 +35,13 @@
 .opcion-placeholder {
     height: 54px;
 }
+
+.nueva-opcion {
+    background-color: #f8fafc;
+    border-style: dashed !important;
+}
+
+.letra-nueva {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
