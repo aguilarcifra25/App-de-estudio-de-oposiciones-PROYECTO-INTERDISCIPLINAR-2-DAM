@@ -1,8 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
@@ -99,6 +102,81 @@ class RespuestaServiceTest {
         assertThatThrownBy(() -> respuestaService.crear(99L, new CrearRespuestaRequest("@Id", true)))
                 .isInstanceOf(PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
+
+        verifyNoInteractions(respuestaRepository);
+    }
+
+    @Test
+    void actualizarCambiaElTexto() {
+        Respuesta respuesta = Respuesta.builder().id(11L).texto("@Key").correcta(false).build();
+        when(preguntaRepository.existsById(1L)).thenReturn(true);
+        when(respuestaRepository.findByIdAndPreguntaId(11L, 1L)).thenReturn(Optional.of(respuesta));
+
+        RespuestaResponse resultado = respuestaService.actualizar(1L, 11L,
+                new ActualizarRespuestaRequest("  @EmbeddedId  ", false));
+
+        assertThat(resultado.texto()).isEqualTo("@EmbeddedId");
+        assertThat(resultado.correcta()).isFalse();
+    }
+
+    @Test
+    void actualizarPuedeMarcarComoCorrecta() {
+        Respuesta respuesta = Respuesta.builder().id(11L).texto("@Key").correcta(false).build();
+        when(preguntaRepository.existsById(1L)).thenReturn(true);
+        when(respuestaRepository.findByIdAndPreguntaId(11L, 1L)).thenReturn(Optional.of(respuesta));
+
+        RespuestaResponse resultado = respuestaService.actualizar(1L, 11L,
+                new ActualizarRespuestaRequest("@Key", true));
+
+        assertThat(resultado.correcta()).isTrue();
+    }
+
+    @Test
+    void desmarcarLaUnicaCorrectaLanzaExcepcion() {
+        Respuesta respuesta = Respuesta.builder().id(10L).texto("@Id").correcta(true).build();
+        when(preguntaRepository.existsById(1L)).thenReturn(true);
+        when(respuestaRepository.findByIdAndPreguntaId(10L, 1L)).thenReturn(Optional.of(respuesta));
+        when(respuestaRepository.countByPreguntaIdAndCorrectaTrueAndIdNot(1L, 10L)).thenReturn(0L);
+
+        assertThatThrownBy(() -> respuestaService.actualizar(1L, 10L,
+                new ActualizarRespuestaRequest("@Id", false)))
+                .isInstanceOf(RespuestasNoValidasException.class)
+                .hasMessage("No se puede desmarcar la única respuesta correcta de la pregunta");
+
+        assertThat(respuesta.isCorrecta()).isTrue();
+    }
+
+    @Test
+    void desmarcarUnaCorrectaCuandoHayOtraSePermite() {
+        Respuesta respuesta = Respuesta.builder().id(10L).texto("@Id").correcta(true).build();
+        when(preguntaRepository.existsById(1L)).thenReturn(true);
+        when(respuestaRepository.findByIdAndPreguntaId(10L, 1L)).thenReturn(Optional.of(respuesta));
+        when(respuestaRepository.countByPreguntaIdAndCorrectaTrueAndIdNot(1L, 10L)).thenReturn(1L);
+
+        RespuestaResponse resultado = respuestaService.actualizar(1L, 10L,
+                new ActualizarRespuestaRequest("@Id", false));
+
+        assertThat(resultado.correcta()).isFalse();
+    }
+
+    @Test
+    void actualizarRespuestaInexistenteLanzaExcepcion() {
+        when(preguntaRepository.existsById(1L)).thenReturn(true);
+        when(respuestaRepository.findByIdAndPreguntaId(99L, 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> respuestaService.actualizar(1L, 99L,
+                new ActualizarRespuestaRequest("@Id", true)))
+                .isInstanceOf(RespuestaNoEncontradaException.class)
+                .hasMessage("No existe la respuesta 99 en la pregunta 1");
+    }
+
+    @Test
+    void actualizarEnPreguntaInexistenteLanzaExcepcion() {
+        when(preguntaRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> respuestaService.actualizar(99L, 10L,
+                new ActualizarRespuestaRequest("@Id", true)))
+                .isInstanceOf(PreguntaNoEncontradaException.class);
 
         verifyNoInteractions(respuestaRepository);
     }

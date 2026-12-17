@@ -38,6 +38,15 @@ export class RespuestasLista {
     correcta: [false],
   });
 
+  readonly editandoId = signal<number | null>(null);
+  readonly guardandoEdicion = signal(false);
+  readonly errorEdicion = signal<string | null>(null);
+
+  readonly editForm = this.fb.group({
+    texto: ['', [Validators.required, Validators.maxLength(500)]],
+    correcta: [false],
+  });
+
   readonly respuestas = computed(() =>
     this.estado() === 'sin-permiso' ? this.respaldo() : this.desdeApi(),
   );
@@ -61,6 +70,7 @@ export class RespuestasLista {
   }
 
   abrirAnadir(): void {
+    this.cancelarEdicion();
     this.nuevaForm.reset({ texto: '', correcta: false });
     this.errorAnadir.set(null);
     this.anadiendo.set(true);
@@ -119,10 +129,81 @@ export class RespuestasLista {
       });
   }
 
+  abrirEdicion(respuesta: Respuesta): void {
+    this.anadiendo.set(false);
+    this.errorEdicion.set(null);
+    this.editForm.reset({ texto: respuesta.texto, correcta: respuesta.correcta });
+    this.editandoId.set(respuesta.id);
+  }
+
+  cancelarEdicion(): void {
+    this.editandoId.set(null);
+    this.errorEdicion.set(null);
+  }
+
+  textoEdicionInvalido(): boolean {
+    const control = this.editForm.controls.texto;
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  esUnicaCorrecta(respuesta: Respuesta): boolean {
+    return respuesta.correcta && this.numCorrectas() === 1;
+  }
+
+  guardarEdicion(respuesta: Respuesta): void {
+    this.errorEdicion.set(null);
+
+    const texto = this.editForm.controls.texto.value.trim();
+    if (!texto) {
+      this.editForm.controls.texto.setValue('');
+    }
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+
+    const correcta = this.editForm.controls.correcta.value;
+    if (this.esUnicaCorrecta(respuesta) && !correcta) {
+      this.errorEdicion.set('Es la única opción correcta: marca otra como correcta antes de desmarcar esta.');
+      return;
+    }
+
+    if (texto === respuesta.texto && correcta === respuesta.correcta) {
+      this.cancelarEdicion();
+      return;
+    }
+
+    this.guardandoEdicion.set(true);
+
+    this.preguntaService
+      .updateRespuesta(this.preguntaId(), respuesta.id, { texto, correcta }, new HttpContext().set(SIN_AVISO_ERROR, true))
+      .subscribe({
+        next: (actualizada) => {
+          const lista = this.desdeApi().map((r) => (r.id === actualizada.id ? actualizada : r));
+          this.desdeApi.set(lista);
+          this.respuestasCambiadas.emit(lista);
+          this.guardandoEdicion.set(false);
+          this.editandoId.set(null);
+          this.notificaciones.exito('Opción actualizada', 'Los cambios de la opción se han guardado.');
+        },
+        error: (err: ApiError) => {
+          this.guardandoEdicion.set(false);
+          const errorTexto = err.errores.find((e) => e.campo === 'texto');
+          if (errorTexto) {
+            this.editForm.controls.texto.setErrors({ servidor: errorTexto.mensaje });
+            this.editForm.controls.texto.markAsTouched();
+          } else {
+            this.errorEdicion.set(err.mensaje);
+          }
+        },
+      });
+  }
+
   private cargar(id: number): void {
     this.estado.set('cargando');
     this.mensajeError.set(null);
     this.anadiendo.set(false);
+    this.editandoId.set(null);
 
     this.preguntaService.getRespuestas(id, new HttpContext().set(SIN_AVISO_ERROR, true)).subscribe({
       next: (respuestas) => {
