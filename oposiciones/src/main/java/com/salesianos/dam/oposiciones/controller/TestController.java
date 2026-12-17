@@ -2,12 +2,14 @@ package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.dto.CreateTestRequest;
 import com.salesianos.dam.oposiciones.dto.TestResponse;
-import com.salesianos.dam.oposiciones.dto.TestUpdateRequest;
 import com.salesianos.dam.oposiciones.service.TestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -30,13 +32,5 @@ public class TestController {
                 .toUri();
 
         return ResponseEntity.created(location).body(creado);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<TestResponse> update(
-            @PathVariable Long id,
-            @Valid @RequestBody TestUpdateRequest request
-    ){
-        return ResponseEntity.ok(testService.update(id, request));
     }
 }

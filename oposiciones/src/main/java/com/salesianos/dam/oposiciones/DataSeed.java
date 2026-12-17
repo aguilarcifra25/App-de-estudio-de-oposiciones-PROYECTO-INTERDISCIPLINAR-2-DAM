@@ -2,7 +2,6 @@ package com.salesianos.dam.oposiciones;
 
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import lombok.RequiredArgsConstructor;
@@ -10,9 +9,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import java.time.Instant;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -201,7 +200,6 @@ public class DataSeed implements CommandLineRunner {
         }
     }
 
-
     private void cargarTests() {
         if (!environment.acceptsProfiles(Profiles.of("dev"))) {
             return;
@@ -242,6 +240,7 @@ public class DataSeed implements CommandLineRunner {
                 null,
                 creador,
                 etiquetasPorNombre(etiquetas, "Informática Básica"));
+        informatica.setActivo(false);
         informatica.addPregunta(lineaTest(preguntas.get(0), "1.00", 1));
         informatica.addPregunta(lineaTest(preguntas.get(2), "1.00", 2));
 
@@ -278,22 +277,16 @@ public class DataSeed implements CommandLineRunner {
         Respuesta orphanCorrecta = opcionPorTexto(respuestas, "Elimina los hijos que se quitan de la colección del padre");
         Respuesta orphanIncorrecta = opcionPorTexto(respuestas, "Carga los hijos de forma perezosa");
 
-        // Las puntuaciones máximas suman solo las preguntas activas (la tercera de cada test está inactiva)
-
-        // 1) Admin: test enviado con un acierto y un fallo
         Realizacion r1 = nuevaRealizacion(admin, constitucion, Estado.ENVIADA, "1.00", "2.00");
         responder(r1, p1, idCorrecta, true, "1.00");
         responder(r1, p2, orphanIncorrecta, false, "0.00");
 
-        // 2) Admin: test enviado con todo acertado
         Realizacion r2 = nuevaRealizacion(admin, administrativo, Estado.ENVIADA, "1.50", "1.50");
         responder(r2, p2, orphanCorrecta, true, "1.50");
 
-        // 3) Admin: test en curso, con una respuesta aún sin corregir
         Realizacion r3 = nuevaRealizacion(admin, informatica, Estado.EN_CURSO, null, "1.00");
         responder(r3, p1, idCorrecta, null, null);
 
-        // 4) Carlos: sirve para comprobar que cada usuario solo ve sus realizaciones
         Realizacion r4 = nuevaRealizacion(carlos, constitucion, Estado.ENVIADA, "2.00", "2.00");
         responder(r4, p1, idCorrecta, true, "1.00");
         responder(r4, p2, orphanCorrecta, true, "1.00");
