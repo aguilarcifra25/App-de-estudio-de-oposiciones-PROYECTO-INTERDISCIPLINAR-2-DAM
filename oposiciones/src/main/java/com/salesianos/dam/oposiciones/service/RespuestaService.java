@@ -1,8 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
@@ -44,5 +47,25 @@ public class RespuestaService {
         pregunta.addRespuesta(respuesta);
 
         return RespuestaResponse.of(respuestaRepository.save(respuesta));
+    }
+
+    @Transactional
+    public RespuestaResponse actualizar(Long preguntaId, Long respuestaId, ActualizarRespuestaRequest request) {
+        if (!preguntaRepository.existsById(preguntaId)) {
+            throw new PreguntaNoEncontradaException(preguntaId);
+        }
+
+        Respuesta respuesta = respuestaRepository.findByIdAndPreguntaId(respuestaId, preguntaId)
+                .orElseThrow(() -> new RespuestaNoEncontradaException(preguntaId, respuestaId));
+
+        boolean seDesmarca = respuesta.isCorrecta() && !request.correcta();
+        if (seDesmarca && respuestaRepository.countByPreguntaIdAndCorrectaTrueAndIdNot(preguntaId, respuestaId) == 0) {
+            throw RespuestasNoValidasException.unicaCorrecta();
+        }
+
+        respuesta.setTexto(request.texto().trim());
+        respuesta.setCorrecta(request.correcta());
+
+        return RespuestaResponse.of(respuesta);
     }
 }

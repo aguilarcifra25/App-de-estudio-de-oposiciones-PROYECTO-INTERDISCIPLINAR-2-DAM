@@ -145,4 +145,74 @@ describe('RespuestasLista', () => {
     expect(component.nuevaForm.controls.texto.getError('servidor')).toBe('El texto de la respuesta es obligatorio');
     expect(component.anadiendo()).toBe(true);
   });
+
+  it('edita una opción y avisa al detalle', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    let emitidas: Respuesta[] | undefined;
+    component.respuestasCambiadas.subscribe((lista) => (emitidas = lista));
+
+    component.abrirEdicion(respuestas[1]);
+    component.editForm.setValue({ texto: '  @EmbeddedId  ', correcta: false });
+    component.guardarEdicion(respuestas[1]);
+
+    const req = httpMock.expectOne((r) => r.method === 'PUT' && r.url.endsWith('/preguntas/1/respuestas/11'));
+    expect(req.request.body).toEqual({ texto: '@EmbeddedId', correcta: false });
+    req.flush({ id: 11, texto: '@EmbeddedId', correcta: false, activa: true });
+
+    expect(component.respuestas()[1].texto).toBe('@EmbeddedId');
+    expect(component.editandoId()).toBeNull();
+    expect(emitidas?.[1].texto).toBe('@EmbeddedId');
+  });
+
+  it('no deja desmarcar la única correcta', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.abrirEdicion(respuestas[0]);
+    component.editForm.setValue({ texto: '@Id', correcta: false });
+    component.guardarEdicion(respuestas[0]);
+
+    httpMock.expectNone((r) => r.method === 'PUT');
+    expect(component.errorEdicion()).toContain('única opción correcta');
+    expect(component.editandoId()).toBe(10);
+  });
+
+  it('muestra el error de regla de negocio del servidor', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush([
+      { id: 10, texto: '@Id', correcta: true, activa: true },
+      { id: 11, texto: '@Key', correcta: true, activa: true },
+    ]);
+
+    const segunda = component.respuestas()[1];
+    component.abrirEdicion(segunda);
+    component.editForm.setValue({ texto: '@Key', correcta: false });
+    component.guardarEdicion(segunda);
+
+    httpMock.expectOne((r) => r.method === 'PUT').flush(
+      {
+        title: 'Regla de negocio incumplida',
+        status: 400,
+        detail: 'No se puede desmarcar la única respuesta correcta de la pregunta',
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(component.errorEdicion()).toBe('No se puede desmarcar la única respuesta correcta de la pregunta');
+  });
+
+  it('cancelar la edición no envía nada', () => {
+    iniciar(1);
+    httpMock.expectOne((r) => r.method === 'GET').flush(respuestas);
+
+    component.abrirEdicion(respuestas[1]);
+    component.editForm.setValue({ texto: 'Otro texto', correcta: false });
+    component.cancelarEdicion();
+
+    httpMock.expectNone((r) => r.method === 'PUT');
+    expect(component.editandoId()).toBeNull();
+    expect(component.respuestas()[1].texto).toBe('@Key');
+  });
 });
