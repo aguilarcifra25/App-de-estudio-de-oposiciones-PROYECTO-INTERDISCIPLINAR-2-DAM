@@ -10,7 +10,7 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-    token: string;
+    accessToken: string;
     // Si tu backend devuelve más campos (id, nombre, rol...), añádelos aquí
 }
 
@@ -28,8 +28,9 @@ export class AuthService {
     login(credentials: LoginRequest, recordar = false): Observable<LoginResponse> {
         return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
             tap((response) => {
-                if (response.token) {
-                    this.saveToken(response.token, recordar);
+                const token = response.accessToken;
+                if (token) {
+                    this.saveToken(token, recordar);
                     this.isAuthenticated.set(true);
                 }
             })

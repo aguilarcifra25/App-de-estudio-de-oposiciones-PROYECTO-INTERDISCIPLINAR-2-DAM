@@ -24,7 +24,8 @@
 * **EtiquetaService:** Solo IA
 
 ### Seguridad
-* **SecurityConfig:** Solo IA (intervendré al final del proyecto para hacerlo con JWT)
+* **Todo** Parcialmente el alumno e IA
+
 
 ---
 
@@ -45,3 +46,6 @@
 
 ### Environments
 * **environment.ts y environment.development.ts:** Parcialmente alumno e IA
+
+### Todos los archivos relacionados con la seguridad
+* **Todo** Solo IA

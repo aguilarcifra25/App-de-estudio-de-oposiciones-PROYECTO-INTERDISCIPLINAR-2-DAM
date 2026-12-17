@@ -1,21 +1,30 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth/login';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
+    const router = inject(Router);
     const token = authService.getToken();
 
-    // No adjuntar token en la propia petición de login
-    if (!token || req.url.includes('/auth/login')) {
-        return next(req);
-    }
+    const authReq = token
+        ? req.clone({
+            setHeaders: {
+                Authorization: `Bearer ${token}`,
+            },
+        })
+        : req;
 
-    const authReq = req.clone({
-        setHeaders: {
-            Authorization: `Bearer ${token}`,
-        },
-    });
-
-    return next(authReq);
+    return next(authReq).pipe(
+        catchError((error: HttpErrorResponse) => {
+            // Si el backend responde 401 y NO es la petición de login, el token caducó o no es válido
+            if (error.status === 403 && !req.url.includes('/auth/login')) {
+                authService.logout();
+                router.navigate(['/login']);
+            }
+            return throwError(() => error);
+        })
+    );
 };

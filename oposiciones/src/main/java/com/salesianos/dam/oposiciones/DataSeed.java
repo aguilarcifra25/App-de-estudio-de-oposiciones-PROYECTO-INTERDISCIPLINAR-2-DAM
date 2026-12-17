@@ -215,7 +215,7 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        Usuario creador = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
         List<Pregunta> preguntas = preguntaRepository.findAll();
 
         if (creador == null || preguntas.size() < 3) {
@@ -262,7 +262,7 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario admin = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        Usuario admin = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
         Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com").orElse(null);
         List<Test> tests = testRepository.findAll();
         List<Pregunta> preguntas = preguntaRepository.findAll();
