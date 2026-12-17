@@ -13,6 +13,11 @@
                 </div>
                 }
             </div>
+            @if (puedeGestionar() && !anadiendo()) {
+            <button type="button" class="btn btn-sm btn-primary rounded-3" (click)="abrirAnadir()">
+                Añadir opción
+            </button>
+            }
         </div>
 
         @switch (estado()) {
@@ -63,6 +68,52 @@
             </li>
             }
         </ol>
+        }
+
+        @if (anadiendo()) {
+        <form [formGroup]="nuevaForm" (ngSubmit)="anadir()" novalidate
+            class="nueva-opcion border rounded-3 p-3 mt-2" aria-label="Nueva opción">
+            <div class="d-flex align-items-start gap-3">
+                <span class="letra letra-nueva rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    aria-hidden="true">
+                    {{ letra(respuestas().length) }}
+                </span>
+                <div class="flex-grow-1">
+                    <label for="nueva-opcion-texto" class="visually-hidden">Texto de la nueva opción</label>
+                    <input id="nueva-opcion-texto" type="text" class="form-control rounded-3" formControlName="texto"
+                        placeholder="Escribe el texto de la opción" autocomplete="off"
+                        [class.is-invalid]="textoInvalido()" />
+                    @if (textoInvalido()) {
+                    <div class="invalid-feedback">
+                        @if (nuevaForm.controls.texto.hasError('required')) { El texto es obligatorio. }
+                        @if (nuevaForm.controls.texto.hasError('maxlength')) { Máximo 500 caracteres. }
+                        @if (nuevaForm.controls.texto.hasError('servidor')) { {{ nuevaForm.controls.texto.getError('servidor') }} }
+                    </div>
+                    }
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                        <div class="form-check mb-0">
+                            <input id="nueva-opcion-correcta" class="form-check-input" type="checkbox"
+                                formControlName="correcta" />
+                            <label class="form-check-label small" for="nueva-opcion-correcta">Es correcta</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                (click)="cancelarAnadir()" [disabled]="guardando()">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-sm btn-primary rounded-3" [disabled]="guardando()">
+                                {{ guardando() ? 'Añadiendo…' : 'Añadir' }}
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (errorAnadir()) {
+                    <div class="text-danger small mt-2" role="alert">{{ errorAnadir() }}</div>
+                    }
+                </div>
+            </div>
+        </form>
         }
         }
         }

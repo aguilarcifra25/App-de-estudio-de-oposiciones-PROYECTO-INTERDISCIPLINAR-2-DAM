@@ -64,7 +64,8 @@
             </div>
 
             <div class="mb-3">
-                <app-respuestas-lista [preguntaId]="p.id" [respaldo]="respuestas()" />
+                <app-respuestas-lista [preguntaId]="p.id" [respaldo]="respuestas()"
+                    (respuestasCambiadas)="actualizarRespuestas($event)" />
             </div>
 
             <div class="card border rounded-4 shadow-none">

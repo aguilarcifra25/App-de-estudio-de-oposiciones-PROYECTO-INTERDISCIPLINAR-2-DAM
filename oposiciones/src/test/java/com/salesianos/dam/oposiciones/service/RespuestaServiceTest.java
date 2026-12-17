@@ -1,7 +1,9 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
@@ -12,9 +14,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -51,6 +55,48 @@ class RespuestaServiceTest {
         when(preguntaRepository.existsById(99L)).thenReturn(false);
 
         assertThatThrownBy(() -> respuestaService.listar(99L))
+                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .hasMessage("No existe la pregunta con id 99");
+
+        verifyNoInteractions(respuestaRepository);
+    }
+
+    @Test
+    void crearAnadeLaRespuestaALaPregunta() {
+        Pregunta pregunta = Pregunta.builder().id(1L).enunciado("¿Clave primaria?").build();
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+        when(respuestaRepository.save(any(Respuesta.class))).thenAnswer(inv -> {
+            Respuesta r = inv.getArgument(0);
+            r.setId(20L);
+            return r;
+        });
+
+        RespuestaResponse resultado = respuestaService.crear(1L, new CrearRespuestaRequest("  @EmbeddedId  ", false));
+
+        assertThat(resultado.id()).isEqualTo(20L);
+        assertThat(resultado.texto()).isEqualTo("@EmbeddedId");
+        assertThat(resultado.correcta()).isFalse();
+        assertThat(resultado.activa()).isTrue();
+        assertThat(pregunta.getRespuestas()).hasSize(1);
+        assertThat(pregunta.getRespuestas().getFirst().getPregunta()).isSameAs(pregunta);
+    }
+
+    @Test
+    void crearRespuestaCorrecta() {
+        Pregunta pregunta = Pregunta.builder().id(1L).enunciado("¿Clave primaria?").build();
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+        when(respuestaRepository.save(any(Respuesta.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        RespuestaResponse resultado = respuestaService.crear(1L, new CrearRespuestaRequest("@Id", true));
+
+        assertThat(resultado.correcta()).isTrue();
+    }
+
+    @Test
+    void crearEnPreguntaInexistenteLanzaExcepcion() {
+        when(preguntaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> respuestaService.crear(99L, new CrearRespuestaRequest("@Id", true)))
                 .isInstanceOf(PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
 
