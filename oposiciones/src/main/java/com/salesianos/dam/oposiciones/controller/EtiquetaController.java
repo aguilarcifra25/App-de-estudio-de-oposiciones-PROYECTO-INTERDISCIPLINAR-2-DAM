@@ -52,4 +52,11 @@ public class EtiquetaController {
             @Valid @RequestBody EtiquetaUpdateRequest request) {
         return ResponseEntity.ok(etiquetaService.editar(id, request));
     }
+
+    @DeleteMapping("/{id}")
+    // @PreAuthorize("hasRole('ADMIN')")  // activar con la HU-07 (+ @EnableMethodSecurity)
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        etiquetaService.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

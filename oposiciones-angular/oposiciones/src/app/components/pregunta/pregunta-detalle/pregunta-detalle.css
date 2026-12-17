@@ -20,25 +20,3 @@
 .explicacion {
     white-space: pre-line;
 }
-
-.opcion {
-    background-color: #fff;
-}
-
-.opcion-correcta {
-    background-color: #f0fdf4;
-    border-color: #86efac !important;
-}
-
-.letra {
-    width: 28px;
-    height: 28px;
-    background-color: #f1f5f9;
-    color: #475569;
-    font-size: 0.8rem;
-}
-
-.opcion-correcta .letra {
-    background-color: #bbf7d0;
-    color: #166534;
-}

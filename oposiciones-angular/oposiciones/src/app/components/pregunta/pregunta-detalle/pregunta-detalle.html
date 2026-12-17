@@ -63,27 +63,8 @@
                 </div>
             </div>
 
-            <div class="card border rounded-4 shadow-none mb-3">
-                <div class="card-body p-4">
-                    <h2 class="h6 fw-bold text-dark mb-3">Respuestas</h2>
-                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-                        @for (r of respuestas(); track r.id; let i = $index) {
-                        <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
-                            [class.opcion-correcta]="r.correcta" [class.opacity-50]="!r.activa">
-                            <span class="letra rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0">
-                                {{ letra(i) }}
-                            </span>
-                            <span class="flex-grow-1 small text-dark pt-1">{{ r.texto }}</span>
-                            @if (r.correcta) {
-                            <span class="badge text-bg-success rounded-pill">Correcta</span>
-                            }
-                            @if (!r.activa) {
-                            <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
-                            }
-                        </li>
-                        }
-                    </ul>
-                </div>
+            <div class="mb-3">
+                <app-respuestas-lista [preguntaId]="p.id" [respaldo]="respuestas()" />
             </div>
 
             <div class="card border rounded-4 shadow-none">

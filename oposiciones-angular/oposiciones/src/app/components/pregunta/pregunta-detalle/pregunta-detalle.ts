@@ -6,11 +6,12 @@ import { Pregunta } from '../../../interfaces/pregunta';
 import { ApiError } from '../../../interfaces/problem-detail';
 import { PreguntaService } from '../../../services/pregunta';
 import { SIN_AVISO_ERROR } from '../../../interceptors/error-interceptor';
+import { RespuestasLista } from '../respuestas-lista/respuestas-lista';
 
 @Component({
   selector: 'app-pregunta-detalle',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, RespuestasLista],
   templateUrl: './pregunta-detalle.html',
   styleUrl: './pregunta-detalle.css',
 })
@@ -44,9 +45,5 @@ export class PreguntaDetalle {
         this.cargando.set(false);
       },
     });
-  }
-
-  letra(indice: number): string {
-    return String.fromCharCode(65 + indice);
   }
 }
