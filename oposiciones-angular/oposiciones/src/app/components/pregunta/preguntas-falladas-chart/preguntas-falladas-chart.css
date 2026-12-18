@@ -1,0 +1,41 @@
+.bar-track {
+    height: 1.25rem;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.bar-fill {
+    min-width: 2px;
+    transition: width 0.25s ease;
+}
+
+.nivel-alto {
+    background-color: #dc3545;
+}
+
+.nivel-medio {
+    background-color: #f59e0b;
+}
+
+.nivel-bajo {
+    background-color: #2563eb;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+}
+
+.sin-fallos {
+    width: 40px;
+    height: 40px;
+    background-color: #dcfce7;
+    color: #15803d;
+    font-weight: 700;
+}
+
+.enunciado-tabla {
+    max-width: 280px;
+}
