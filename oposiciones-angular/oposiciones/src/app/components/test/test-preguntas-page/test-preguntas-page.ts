@@ -1,19 +1,21 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PreguntaTest } from '../../../interfaces/pregunta-test';
+import { PreguntaTest, PreguntaTestUpdateRequest } from '../../../interfaces/pregunta-test';
 import { PreguntaTestService } from '../../../services/preguntas-test';
 
 @Component({
   selector: 'app-test-preguntas-page',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, ReactiveFormsModule],
   templateUrl: './test-preguntas-page.html',
   styleUrl: './test-preguntas-page.css',
 })
 export class TestPreguntasPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly preguntaTestService = inject(PreguntaTestService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -22,6 +24,11 @@ export class TestPreguntasPage implements OnInit {
   readonly cargando = signal<boolean>(true);
   readonly error = signal<string | null>(null);
 
+  // Estado de edición en línea (HU-29)
+  readonly editandoPreguntaId = signal<number | null>(null);
+  readonly guardandoId = signal<number | null>(null);
+  readonly mensajeExito = signal<string | null>(null);
+
   readonly preguntasOrdenadas = computed(() =>
     [...this.preguntas()].sort((a, b) => a.orden - b.orden)
   );
@@ -29,6 +36,25 @@ export class TestPreguntasPage implements OnInit {
   readonly totalPuntos = computed(() =>
     this.preguntas().reduce((acc, p) => acc + (Number(p.puntuacion) || 0), 0)
   );
+
+  readonly form = this.fb.group({
+    puntuacion: [
+      '',
+      [
+        Validators.required,
+        Validators.min(0.01),
+        Validators.pattern(/^\d+([.,]\d{1,2})?$/),
+      ],
+    ],
+    orden: [
+      1,
+      [
+        Validators.required,
+        Validators.min(1),
+        Validators.pattern(/^\d+$/),
+      ],
+    ],
+  });
 
   ngOnInit(): void {
     this.route.paramMap
@@ -67,15 +93,84 @@ export class TestPreguntasPage implements OnInit {
       error: (err) => {
         this.preguntas.set([]);
         this.cargando.set(false);
-        if (err?.status === 404) {
-          this.error.set('No se ha encontrado el test solicitado.');
-        } else {
-          this.error.set(
-            err?.error?.detail ??
-              err?.error?.message ??
-              'No se pudieron cargar las preguntas del test.'
-          );
-        }
+        this.error.set(
+          err?.mensaje ??
+            (err?.status === 404
+              ? 'No se ha encontrado el test solicitado.'
+              : 'No se pudieron cargar las preguntas del test.')
+        );
+      },
+    });
+  }
+
+  abrirEdicion(pregunta: PreguntaTest): void {
+    this.mensajeExito.set(null);
+    this.editandoPreguntaId.set(pregunta.preguntaId);
+    this.form.reset({
+      puntuacion: String(pregunta.puntuacion),
+      orden: pregunta.orden,
+    });
+  }
+
+  cancelarEdicion(): void {
+    if (this.guardandoId() !== null) {
+      return;
+    }
+    this.editandoPreguntaId.set(null);
+    this.form.reset({
+      puntuacion: '',
+      orden: 1,
+    });
+  }
+
+  mostrarError(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  guardarEdicion(preguntaId: number): void {
+    const idTest = this.testId();
+    if (!idTest || this.guardandoId() !== null) {
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const puntuacionNum = Number(String(raw.puntuacion).replace(',', '.'));
+    const ordenNum = Number(raw.orden);
+
+    if (
+      Number.isNaN(puntuacionNum) ||
+      puntuacionNum <= 0 ||
+      Number.isNaN(ordenNum) ||
+      ordenNum < 1
+    ) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const payload: PreguntaTestUpdateRequest = {
+      puntuacion: puntuacionNum,
+      orden: ordenNum,
+    };
+
+    this.guardandoId.set(preguntaId);
+    this.mensajeExito.set(null);
+
+    this.preguntaTestService.update(idTest, preguntaId, payload).subscribe({
+      next: () => {
+        this.guardandoId.set(null);
+        this.editandoPreguntaId.set(null);
+        this.mensajeExito.set('Pregunta actualizada correctamente.');
+        this.cargarPreguntas(idTest);
+      },
+      error: () => {
+        // El interceptor de errores ya muestra el único aviso con el "detail" de la API.
+        // Aquí solo reactivamos el formulario para que el usuario pueda corregir los valores.
+        this.guardandoId.set(null);
       },
     });
   }

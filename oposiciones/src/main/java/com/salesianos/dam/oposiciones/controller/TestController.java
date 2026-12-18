@@ -77,4 +77,13 @@ public class TestController {
     public List<PreguntaTestResponse> preguntasDelTest(@PathVariable Long id) {
         return testService.preguntasDelTest(id);
     }
+
+    @PutMapping("/{id}/preguntas/{pid}")
+    public PreguntaTestResponse actualizarPregunta(
+            @PathVariable Long id,
+            @PathVariable Long pid,
+            @Valid @RequestBody PreguntaTestActualizarDto req
+    ) {
+        return testService.actualizarPregunta(id, pid, req);
+    }
 }

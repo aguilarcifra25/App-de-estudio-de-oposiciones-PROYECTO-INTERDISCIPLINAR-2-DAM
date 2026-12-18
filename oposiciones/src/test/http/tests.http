@@ -203,7 +203,8 @@ GET http://localhost:8080/tests/1/preguntas
 GET http://localhost:8080/tests/2/preguntas
 
 ### Test inexistente -> 404 ProblemDetail
-GET http://localhost:8080/tests/999/preguntas### =========================================================
+GET http://localhost:8080/tests/999/preguntas
+### =========================================================
 ### HU-28.4: Leer preguntas del test (GET /tests/{id}/preguntas)
 ### =========================================================
 
@@ -231,3 +232,70 @@ Content-Type: application/json
 ### 2. Leer preguntas del test vacío -> 200 OK (debe devolver [])
 # Sustituye el 6 por el "id" que te devuelva la petición anterior en el JSON o en la cabecera Location
 GET http://localhost:8080/tests/5/preguntas
+
+### =========================================================
+### HU-29: Actualizar pregunta del test (PUT /tests/{id}/preguntas/{pid})
+### =========================================================
+
+### Caso correcto -> 200 OK (datos actualizados)
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 2.50,
+  "orden": 1
+}
+
+### Puntuación 0 -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 0,
+  "orden": 1
+}
+
+### Puntuación negativa -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": -1.50,
+  "orden": 1
+}
+
+### Orden 0 -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 0
+}
+
+### Test inexistente -> 404 Not Found
+PUT http://localhost:8080/tests/999/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Pregunta que no está en el test -> 404 Not Found
+PUT http://localhost:8080/tests/1/preguntas/999
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Orden repetido (otra pregunta del test 1 ya usa el orden 2) -> 409 Conflict
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 2
+}

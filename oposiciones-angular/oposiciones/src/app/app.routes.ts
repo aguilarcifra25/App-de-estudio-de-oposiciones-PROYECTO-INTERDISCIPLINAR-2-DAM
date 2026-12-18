@@ -28,7 +28,7 @@ export const routes: Routes = [
         component: NuevaEtiquetaComponent,
         canActivate: [authGuard],
     },
-    {
+  {
         path: 'test',
         component: TestsPage,
         canActivate: [authGuard],
@@ -39,16 +39,19 @@ export const routes: Routes = [
         canActivate: [authGuard],
     },
     {
-        path: 'test/:id',
-        component: TestDetailPage,
-        canActivate: [authGuard],
-    },
-    {
-        path: 'test/:id',
+        path: 'test/:id/preguntas/anadir',
         canActivate: [authGuard],
         loadComponent: () =>
-            import('./components/test/test-detail-page/test-detail-page').then(
-                (m) => m.TestDetailPage
+            import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
+                (m) => m.TestPreguntasAddPage,
+            ),
+    },
+    {
+        path: 'test/:id/preguntas',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/test/test-preguntas-page/test-preguntas-page').then(
+                (m) => m.TestPreguntasPage,
             ),
     },
     {
@@ -58,12 +61,9 @@ export const routes: Routes = [
             import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
     },
     {
-        path: 'test/:id/preguntas/anadir',
+        path: 'test/:id',
+        component: TestDetailPage,
         canActivate: [authGuard],
-        loadComponent: () =>
-            import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
-                (m) => m.TestPreguntasAddPage,
-            ),
     },
     {
         path: 'realizaciones',
