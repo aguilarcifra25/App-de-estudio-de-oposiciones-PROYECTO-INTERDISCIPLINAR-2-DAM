@@ -43,6 +43,12 @@
       }
     </div>
 
+    @if (mensajeExito()) {
+      <div class="alert alert-success" role="status">
+        {{ mensajeExito() }}
+      </div>
+    }
+
     @if (cargando()) {
       <div class="card border rounded-4 shadow-none">
         <div class="card-body text-center py-5">
@@ -96,17 +102,123 @@
           } @else {
             <ol class="list-group list-group-flush">
               @for (pregunta of preguntasOrdenadas(); track pregunta.id ?? pregunta.preguntaId) {
-                <li
-                  class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3"
-                >
-                  <div class="d-flex gap-2">
-                    <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
-                    <span class="text-dark">{{ pregunta.enunciado }}</span>
+                <li class="list-group-item px-0 py-3">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="d-flex gap-2">
+                      <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
+                      <span class="text-dark">{{ pregunta.enunciado }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 text-nowrap">
+                      <span class="badge bg-light text-dark border">
+                        {{ pregunta.puntuacion | number: '1.0-2' }} pts
+                      </span>
+
+                      @if (editandoPreguntaId() !== pregunta.preguntaId) {
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="abrirEdicion(pregunta)"
+                        >
+                          Editar
+                        </button>
+                      }
+                    </div>
                   </div>
 
-                  <span class="badge bg-light text-dark border text-nowrap">
-                    {{ pregunta.puntuacion | number: '1.0-2' }} pts
-                  </span>
+                  @if (editandoPreguntaId() === pregunta.preguntaId) {
+                    <form
+                      [formGroup]="form"
+                      (ngSubmit)="guardarEdicion(pregunta.preguntaId)"
+                      class="mt-3 p-3 bg-light rounded-3 border"
+                    >
+                      <div class="mb-3">
+                        <label
+                          [for]="'enunciado-readonly-' + pregunta.preguntaId"
+                          class="form-label small fw-medium mb-1"
+                        >
+                          Enunciado
+                        </label>
+                        <textarea
+                          [id]="'enunciado-readonly-' + pregunta.preguntaId"
+                          class="form-control form-control-sm bg-white"
+                          rows="2"
+                          readonly
+                          [value]="pregunta.enunciado"
+                        ></textarea>
+                      </div>
+
+                      <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'edit-puntuacion-' + pregunta.preguntaId"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Puntuación *
+                          </label>
+                          <input
+                            [id]="'edit-puntuacion-' + pregunta.preguntaId"
+                            type="text"
+                            formControlName="puntuacion"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.puntuacion)"
+                            placeholder="Ej. 1.50"
+                          />
+                          @if (mostrarError(form.controls.puntuacion)) {
+                            <div class="invalid-feedback">
+                              Introduce una puntuación válida mayor que 0 (máximo 2 decimales).
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'edit-orden-' + pregunta.preguntaId"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Orden *
+                          </label>
+                          <input
+                            [id]="'edit-orden-' + pregunta.preguntaId"
+                            type="number"
+                            min="1"
+                            step="1"
+                            formControlName="orden"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.orden)"
+                            placeholder="Ej. 1"
+                          />
+                          @if (mostrarError(form.controls.orden)) {
+                            <div class="invalid-feedback">
+                              Introduce un número entero igual o mayor que 1.
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4 d-flex gap-2">
+                          <button
+                            type="submit"
+                            class="btn btn-primary btn-sm"
+                            [disabled]="form.invalid || guardandoId() === pregunta.preguntaId"
+                          >
+                            @if (guardandoId() === pregunta.preguntaId) {
+                              Guardando...
+                            } @else {
+                              Guardar
+                            }
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            [disabled]="guardandoId() === pregunta.preguntaId"
+                            (click)="cancelarEdicion()"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  }
                 </li>
               }
             </ol>
