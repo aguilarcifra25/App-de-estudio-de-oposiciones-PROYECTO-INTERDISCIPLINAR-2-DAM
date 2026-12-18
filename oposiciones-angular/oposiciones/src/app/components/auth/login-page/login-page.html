@@ -1,30 +1,22 @@
 <div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 p-3">
     <div class="card login-card border-0 rounded-4 shadow-sm w-100">
         <div class="card-body p-4 p-sm-5">
-            <!-- Cabecera: Logo OpoBase -->
-            <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                <div class="brand-logo rounded-3 d-flex align-items-center justify-content-center text-white fw-bold">
-                    O
-                </div>
-                <span class="fw-bold text-dark fs-6">OpoBase</span>
+            <div class="d-flex justify-content-center mb-3">
+                <img src="logo-opobase.png" alt="OpoBase, estudio y preparación" class="brand-logo">
             </div>
 
-            <!-- Título y subtítulo -->
             <h1 class="text-center fw-bold text-dark mb-2 login-title">Iniciar sesión</h1>
             <p class="text-center text-secondary small mb-4 px-2">
                 Accede a tu espacio para gestionar tus oposiciones y etiquetas.
             </p>
 
-            <!-- Alerta de error -->
             @if (errorLogin()) {
             <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3" role="alert">
                 {{ errorLogin() }}
             </div>
             }
 
-            <!-- Formulario -->
             <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-                <!-- Correo electrónico -->
                 <div class="mb-3">
                     <label for="email" class="form-label small fw-semibold text-dark mb-1">
                         Correo electrónico
@@ -46,7 +38,6 @@
                     }
                 </div>
 
-                <!-- Contraseña -->
                 <div class="mb-3">
                     <div class="d-flex align-items-center justify-content-between mb-1">
                         <label for="password" class="form-label small fw-semibold text-dark mb-0">
@@ -93,7 +84,6 @@
                     }
                 </div>
 
-                <!-- Recordar mi sesión -->
                 <div class="form-check mb-4">
                     <input id="recordar" type="checkbox" formControlName="recordar"
                         class="form-check-input shadow-none" />
@@ -102,7 +92,6 @@
                     </label>
                 </div>
 
-                <!-- Botón Entrar -->
                 <button type="submit" class="btn btn-login w-100 text-white fw-semibold py-2 rounded-3"
                     [disabled]="cargando()">
                     @if (cargando()) {
@@ -114,10 +103,8 @@
                 </button>
             </form>
 
-            <!-- Separador inferior -->
             <hr class="my-4 opacity-10" />
 
-            <!-- Pie -->
             <p class="text-center text-secondary small mb-0">
                 ¿No tienes una cuenta?
                 <a routerLink='/register' class="text-decoration-none fw-semibold forgot-link ms-1">
