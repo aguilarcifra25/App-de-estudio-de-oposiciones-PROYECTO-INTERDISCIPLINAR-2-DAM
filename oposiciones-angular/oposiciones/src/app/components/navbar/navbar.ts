@@ -30,23 +30,13 @@ export class Navbar implements OnInit {
     return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')).toUpperCase();
   });
 
-  ngOnInit(): void {
-    this.usuarioService.getMe().subscribe({
-      next: (u) => this.usuarioActivo.set(u),
-      error: (err) => console.error('Error al obtener el usuario activo:', err),
-    });
-  }
-
-  cerrarSesion(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
   readonly esAdmin = computed(() => this.usuarioActivo()?.rol === 'ADMIN');
 
   readonly tuEspacioItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
       { label: 'Tests', route: '/test' },
+      { label: 'Estadísticas', route: '/realizaciones' },
+      { label: 'Historial', route: '/historial' },
       { label: 'Mi perfil', route: '/perfil' },
     ];
 
@@ -63,4 +53,16 @@ export class Navbar implements OnInit {
   readonly gestionItems = computed<NavItem[]>(() =>
     this.esAdmin() ? [{ label: 'Usuarios', route: '/usuarios' }] : []
   );
+
+  ngOnInit(): void {
+    this.usuarioService.getMe().subscribe({
+      next: (u) => this.usuarioActivo.set(u),
+      error: (err) => console.error('Error al obtener el usuario activo:', err),
+    });
+  }
+
+  cerrarSesion(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }

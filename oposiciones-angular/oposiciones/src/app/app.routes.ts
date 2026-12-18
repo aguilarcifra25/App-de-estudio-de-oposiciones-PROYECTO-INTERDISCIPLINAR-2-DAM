@@ -73,10 +73,20 @@ export const routes: Routes = [
             import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
     {
+        path: 'preguntas/importar',
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
+        loadComponent: () =>
+            import('./components/pregunta/preguntas-importar/preguntas-importar').then(
+                (m) => m.PreguntasImportar,
+            ),
+    },
+    {
         path: 'preguntas/:id/editar',
         canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>
-            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
+            import('./components/pregunta/pregunta-editar/pregunta-editar').then(
+                (m) => m.PreguntaEditar,
+            ),
     },
     {
         path: 'preguntas/:id',
@@ -90,7 +100,9 @@ export const routes: Routes = [
         path: 'preguntas',
         canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>
-            import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
+            import('./components/pregunta/preguntas-page/preguntas-page').then(
+                (m) => m.PreguntasPage,
+            ),
     },
 
     // Accesibles para ADMIN y USER
@@ -108,6 +120,22 @@ export const routes: Routes = [
         path: 'realizaciones',
         component: PanelEstadisticasPage,
         canActivate: [authGuard],
+    },
+    {
+        path: 'historial',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/realizaciones/historial-page/historial-page').then(
+                (m) => m.HistorialPage,
+            ),
+    },
+    {
+        path: 'historial/:id',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/realizaciones/historial-detalle-page/historial-detalle-page').then(
+                (m) => m.HistorialDetallePage,
+            ),
     },
     {
         path: 'examen/:testId',

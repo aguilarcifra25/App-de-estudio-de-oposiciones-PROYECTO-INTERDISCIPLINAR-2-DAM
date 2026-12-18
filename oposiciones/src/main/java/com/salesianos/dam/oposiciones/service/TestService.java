@@ -30,6 +30,8 @@ public class TestService {
     private final PreguntaRepository preguntaRepository;
     private final PreguntaTestRepository preguntaTestRepository;
     private final RealizacionRepository realizacionRepository;
+    private final EstadisticasTestRepository estadisticasTestRepository;
+
     @Transactional
     public TestResponse crearTest(CreateTestRequest req) {
         // Usuario creador por defecto (cargado en DataSeed)
@@ -190,12 +192,9 @@ public class TestService {
                 .orElseThrow(() -> new TestNoEncontradoException(
                         "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
 
-        // 3. El test no tiene realizaciones (si las tiene: 409)
-        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
-        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
-        // if (realizacionRepository.existsByTestId(testId)) {
-        //     throw new TestConflictoException("No se pueden quitar preguntas de un test que ya tiene realizaciones");
-        // }
+        if (realizacionRepository.existsByTestId(testId)) {
+             throw new TestConflictoException("No se pueden quitar preguntas de un test que ya tiene realizaciones");
+        }
 
         test.removePregunta(preguntaTest);
     }
@@ -213,5 +212,10 @@ public class TestService {
              return;
          }
         testRepository.delete(test);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EtiquetaNotaMediaDto> notaMediaPorEtiqueta(Long usuarioId){
+        return estadisticasTestRepository.calcularNotaMediaPorEtiqueta(usuarioId, Estado.ENVIADA);
     }
 }

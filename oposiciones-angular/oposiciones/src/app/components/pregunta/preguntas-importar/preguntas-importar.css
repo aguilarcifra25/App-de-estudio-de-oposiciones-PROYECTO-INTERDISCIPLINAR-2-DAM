@@ -1,0 +1,68 @@
+.bg-page-light {
+    background-color: #f8fafc;
+}
+
+.importar-max {
+    max-width: 820px;
+}
+
+.x-small {
+    font-size: 0.72rem;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.zona-subida {
+    border: 2px dashed #cbd5e1;
+    background-color: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zona-subida:hover,
+.zona-subida.arrastrando {
+    border-color: #2563eb;
+    background-color: #eef4ff;
+}
+
+input[type='file']:focus-visible + .zona-subida {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+.extension {
+    width: 44px;
+    height: 44px;
+    font-size: 0.7rem;
+    background-color: #eef4ff;
+    color: #2563eb;
+}
+
+.resumen {
+    background-color: #f8fafc;
+    border: 1px solid #eef2f6;
+}
+
+.resumen-ok {
+    background-color: #f0fdf4;
+    border-color: #dcfce7;
+}
+
+.resumen-ko {
+    background-color: #fef2f2;
+    border-color: #fee2e2;
+}
+
+.enunciado-celda {
+    max-width: 320px;
+}
+
+.ejemplo {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    font-size: 0.78rem;
+    white-space: pre;
+    overflow-x: auto;
+}
