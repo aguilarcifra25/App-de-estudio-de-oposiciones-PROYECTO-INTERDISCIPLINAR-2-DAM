@@ -62,7 +62,7 @@
                             Realizar test
                         </a>
                         }
-                        @if (esAdmin()) {
+                        @if (esAdmin() && !detalle.simulacro) {
                         <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
                             Editar
                         </a>
@@ -97,7 +97,7 @@
                     <h2 class="h5 fw-semibold text-dark mb-0">
                         Preguntas ({{ preguntasOrdenadas().length }})
                     </h2>
-                    @if (esAdmin()) {
+                    @if (esAdmin() && !detalle.simulacro) {
                     <div class="d-flex flex-wrap gap-2">
                         <a [routerLink]="['/test', detalle.id, 'preguntas']" class="btn btn-outline-secondary btn-sm">
                             Ver lista de preguntas
@@ -112,7 +112,7 @@
                 @if (preguntasOrdenadas().length === 0) {
                 <div class="text-center py-4 text-secondary small">
                     <p class="mb-3">Este test todavía no tiene preguntas asignadas.</p>
-                    @if (esAdmin()) {
+                    @if (esAdmin() && !detalle.simulacro) {
                     <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']"
                         class="btn btn-outline-primary btn-sm">
                         + Añadir la primera pregunta

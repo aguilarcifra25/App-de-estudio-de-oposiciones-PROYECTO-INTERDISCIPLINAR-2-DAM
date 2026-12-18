@@ -29,6 +29,7 @@ export class TestSimulacroPage implements OnInit {
       [
         Validators.required,
         Validators.min(1),
+        Validators.max(100),
         Validators.pattern(/^\d+$/),
       ],
     ],

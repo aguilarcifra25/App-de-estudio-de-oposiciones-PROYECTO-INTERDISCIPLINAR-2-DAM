@@ -27,6 +27,7 @@
         <h1 class="h4 fw-bold text-dark mb-1">Generar simulacro</h1>
         <p class="text-secondary small mb-4">
           Crea un test aleatorio a partir de una etiqueta y el número de preguntas.
+          Es tuyo: solo tú podrás verlo y realizarlo.
         </p>
 
         @if (testCreado(); as creado) {
@@ -86,6 +87,7 @@
                 id="simulacro-numero"
                 type="number"
                 min="1"
+                max="100"
                 step="1"
                 class="form-control"
                 formControlName="numeroPreguntas"
@@ -94,7 +96,7 @@
               />
               @if (mostrarError(form.controls.numeroPreguntas)) {
                 <div class="invalid-feedback">
-                  Introduce un número entero igual o mayor que 1.
+                  Introduce un número entero entre 1 y 100.
                 </div>
               }
             </div>

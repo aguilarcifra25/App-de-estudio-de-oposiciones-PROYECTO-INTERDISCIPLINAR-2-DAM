@@ -15,7 +15,7 @@ public interface TestRepository extends JpaRepository<Test, Long> {
 
     List<Test> findByEtiquetasId(Long etiquetaId);
 
-    //Lista solo los test activos
+    // Lista solo los tests activos
     List<Test> findByActivoTrue();
 
     @EntityGraph(attributePaths = {"etiquetas"})
@@ -40,7 +40,7 @@ public interface TestRepository extends JpaRepository<Test, Long> {
             """)
     Page<Test> findCatalogoVisible(@Param("usuarioId") Long usuarioId, Pageable pageable);
 
-    @Query("""
+    @Query(value = """
             SELECT DISTINCT t FROM Test t
             JOIN t.etiquetas e
             WHERE t.activo = true
@@ -68,6 +68,5 @@ public interface TestRepository extends JpaRepository<Test, Long> {
         WHERE t.id = :id AND t.activo = true
         """)
     Optional<Test> findDetalleActivoById(@Param("id") Long id);
-
 
 }

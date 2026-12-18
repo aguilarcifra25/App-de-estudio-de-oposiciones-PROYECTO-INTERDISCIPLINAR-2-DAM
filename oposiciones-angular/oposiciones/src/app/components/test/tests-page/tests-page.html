@@ -47,11 +47,11 @@
             <a routerLink="/test/nuevo" class="btn btn-primary btn-sm">
                 + Nuevo test
             </a>
+            }
 
             <a routerLink="/test/simulacro" class="btn btn-outline-primary btn-sm">
                 Generar simulacro
             </a>
-            }
 
             
         </div>
@@ -95,6 +95,12 @@
                                         <span aria-hidden="true">⊘</span> Inactivo
                                     </span>
                                     }
+                                    @if (test.simulacro) {
+                                    <span
+                                        class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle text-nowrap">
+                                        Mi simulacro
+                                    </span>
+                                    }
                                 </div>
 
                                 <p class="text-secondary small mb-3 flex-grow-1">
@@ -119,7 +125,7 @@
                                 <a [routerLink]="['/test', test.id]" class="btn btn-outline-secondary btn-sm">
                                     Ver detalle
                                 </a>
-                                @if (esAdmin()) {
+                                @if (esAdmin() && !test.simulacro) {
                                 <button type="button" class="btn btn-outline-danger btn-sm"
                                     (click)="abrirConfirmacionBorrar(test)">
                                     Borrar test
