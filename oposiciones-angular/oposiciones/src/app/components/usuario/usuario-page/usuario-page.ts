@@ -1,14 +1,15 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { UsuarioService } from '../../../services/usuario';
 import { Usuario, RolUsuario } from '../../../interfaces/usuario';
 
 export interface UsuarioVista extends Usuario {
   iniciales: string;
   ultimoAcceso: string;
   convocatoria: string;
-  rolEtiqueta: 'Opositor' | 'Opositora' | 'Tutor';
-  estadoEtiqueta: 'Activa' | 'Activo' | 'Pendiente';
+  rolEtiqueta: 'Opositor' | 'Tutor';
+  estadoEtiqueta: 'Activo' | 'Inactivo';
   avatarBgClass: string;
   avatarTextClass: string;
   rolBadgeClass: string;
@@ -22,130 +23,91 @@ export interface UsuarioVista extends Usuario {
   templateUrl: './usuario-page.html',
   styleUrl: './usuario-page.css',
 })
-export class UsuarioPage {
-  // Filtros reactivos con Signals
+export class UsuarioPage implements OnInit {
+  private readonly usuarioService = inject(UsuarioService);
+
+  // Estado reactivo con Signals
+  readonly usuarios = signal<UsuarioVista[]>([]);
+  readonly cargando = signal<boolean>(false);
+  readonly error = signal<string | null>(null);
+
+  // Filtros
   readonly busqueda = signal<string>('');
   readonly rolSeleccionado = signal<string>('TODOS');
-  readonly estadoSeleccionado = signal<string>('ACTIVO');
+  readonly estadoSeleccionado = signal<string>('TODOS');
 
   // Paginación
   readonly paginaActual = signal<number>(1);
   readonly itemsPorPagina = 4;
 
-  // Estado del modal de invitación
+  // Modal Invitar
   readonly mostrarModalInvitar = signal<boolean>(false);
   nuevoNombre = '';
   nuevoEmail = '';
   nuevaConvocatoria = 'Auxiliar Administrativo';
   nuevoRol: RolUsuario = 'USER';
 
-  // Listado base mockeado (dinámico en memoria)
-  readonly usuarios = signal<UsuarioVista[]>([
-    {
-      id: 1,
-      nombre: 'Ana Beltrán',
-      email: 'ana.beltran@email.es',
-      rol: 'USER',
-      activo: true,
-      fechaAlta: '2026-12-14T09:42:00Z',
-      iniciales: 'AB',
-      ultimoAcceso: 'Hoy, 09:42',
-      convocatoria: 'Auxiliar Administrativo',
-      rolEtiqueta: 'Opositora',
-      estadoEtiqueta: 'Activa',
-      avatarBgClass: 'bg-primary-subtle',
-      avatarTextClass: 'text-primary',
-      rolBadgeClass: 'bg-body-secondary text-secondary',
-      estadoBadgeClass: 'bg-success-subtle text-success',
-    },
-    {
-      id: 2,
-      nombre: 'Marcos Ruiz',
-      email: 'marcos.ruiz@email.es',
-      rol: 'ADMIN',
-      activo: true,
-      fechaAlta: '2026-12-13T18:15:00Z',
-      iniciales: 'MR',
-      ultimoAcceso: 'Ayer',
-      convocatoria: 'Gestión del Estado',
-      rolEtiqueta: 'Tutor',
-      estadoEtiqueta: 'Activo',
-      avatarBgClass: 'bg-success-subtle',
-      avatarTextClass: 'text-success',
-      rolBadgeClass: 'badge-tutor',
-      estadoBadgeClass: 'bg-success-subtle text-success',
-    },
-    {
-      id: 3,
-      nombre: 'Carmen Vela',
-      email: 'carmen.vela@email.es',
-      rol: 'USER',
-      activo: true,
-      fechaAlta: '2026-12-11T17:20:00Z',
-      iniciales: 'CV',
-      ultimoAcceso: 'Lun, 17:20',
-      convocatoria: 'Administrativo AGE',
-      rolEtiqueta: 'Opositora',
-      estadoEtiqueta: 'Activa',
-      avatarBgClass: 'bg-warning-subtle',
-      avatarTextClass: 'text-warning-emphasis',
-      rolBadgeClass: 'bg-body-secondary text-secondary',
-      estadoBadgeClass: 'bg-success-subtle text-success',
-    },
-    {
-      id: 4,
-      nombre: 'Javier Torres',
-      email: 'javier.torres@email.es',
-      rol: 'USER',
-      activo: false,
-      fechaAlta: '2026-12-12T11:00:00Z',
-      iniciales: 'JT',
-      ultimoAcceso: 'Hace 2 días',
-      convocatoria: 'Auxiliar Administrativo',
-      rolEtiqueta: 'Opositor',
-      estadoEtiqueta: 'Pendiente',
-      avatarBgClass: 'badge-tutor',
-      avatarTextClass: 'text-purple',
-      rolBadgeClass: 'bg-body-secondary text-secondary',
-      estadoBadgeClass: 'bg-warning-subtle text-warning-emphasis',
-    },
-    {
-      id: 5,
-      nombre: 'Laura Morales',
-      email: 'laura.morales@email.es',
-      rol: 'ADMIN',
-      activo: true,
-      fechaAlta: '2026-12-01T10:00:00Z',
-      iniciales: 'LM',
-      ultimoAcceso: 'Hoy, 08:15',
-      convocatoria: 'Gestión del Estado',
-      rolEtiqueta: 'Tutor',
-      estadoEtiqueta: 'Activo',
-      avatarBgClass: 'bg-info-subtle',
-      avatarTextClass: 'text-info-emphasis',
-      rolBadgeClass: 'badge-tutor',
-      estadoBadgeClass: 'bg-success-subtle text-success',
-    },
-    {
-      id: 6,
-      nombre: 'David Navarro',
-      email: 'david.navarro@email.es',
-      rol: 'USER',
-      activo: true,
-      fechaAlta: '2026-11-28T16:40:00Z',
-      iniciales: 'DN',
-      ultimoAcceso: 'Hace 3 días',
-      convocatoria: 'Administrativo AGE',
-      rolEtiqueta: 'Opositor',
-      estadoEtiqueta: 'Activo',
-      avatarBgClass: 'bg-primary-subtle',
-      avatarTextClass: 'text-primary',
-      rolBadgeClass: 'bg-body-secondary text-secondary',
-      estadoBadgeClass: 'bg-success-subtle text-success',
-    },
-  ]);
+  ngOnInit(): void {
+    this.cargarUsuarios();
+  }
 
-  // Filtrado dinámico combinado
+  cargarUsuarios(): void {
+    this.cargando.set(true);
+    this.error.set(null);
+
+    this.usuarioService.getAll().subscribe({
+      next: (data) => {
+        this.usuarios.set(data.map((u) => this.mapearAVista(u)));
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar usuarios:', err);
+        this.error.set('No se pudieron cargar los usuarios. Comprueba la conexión con el servidor.');
+        this.cargando.set(false);
+      },
+    });
+  }
+
+  private mapearAVista(u: Usuario): UsuarioVista {
+    const partes = (u.nombre ?? '').trim().split(/\s+/);
+    const iniciales = (
+      (partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')
+    ).toUpperCase();
+
+    const esAdmin = u.rol === 'ADMIN';
+
+    return {
+      ...u,
+      iniciales: iniciales || 'U',
+      ultimoAcceso: u.fechaAlta
+        ? `Alta: ${new Date(u.fechaAlta).toLocaleDateString('es-ES')}`
+        : '—',
+      convocatoria: 'Sin asignar',
+      rolEtiqueta: esAdmin ? 'Tutor' : 'Opositor',
+      estadoEtiqueta: u.activo ? 'Activo' : 'Inactivo',
+      avatarBgClass: esAdmin ? 'bg-success-subtle' : 'bg-primary-subtle',
+      avatarTextClass: esAdmin ? 'text-success' : 'text-primary',
+      rolBadgeClass: esAdmin ? 'badge-tutor' : 'bg-body-secondary text-secondary',
+      estadoBadgeClass: u.activo
+        ? 'bg-success-subtle text-success'
+        : 'bg-warning-subtle text-warning-emphasis',
+    };
+  }
+
+  // KPIs dinámicos
+  readonly totalActivos = computed(() =>
+    this.usuarios().filter((u) => u.activo).length
+  );
+
+  readonly totalInactivos = computed(() =>
+    this.usuarios().filter((u) => !u.activo).length
+  );
+
+  readonly totalTutores = computed(() =>
+    this.usuarios().filter((u) => u.rol === 'ADMIN').length
+  );
+
+  // Filtrado combinado
   readonly usuariosFiltrados = computed(() => {
     const termino = this.busqueda().toLowerCase().trim();
     const rol = this.rolSeleccionado();
@@ -164,20 +126,18 @@ export class UsuarioPage {
 
       const coincideEstado =
         estado === 'TODOS' ||
-        (estado === 'ACTIVO' && u.estadoEtiqueta !== 'Pendiente') ||
-        (estado === 'PENDIENTE' && u.estadoEtiqueta === 'Pendiente');
+        (estado === 'ACTIVO' && u.activo) ||
+        (estado === 'PENDIENTE' && !u.activo);
 
       return coincideTexto && coincideRol && coincideEstado;
     });
   });
 
-  // Usuarios visibles en la página actual
   readonly usuariosPaginados = computed(() => {
     const inicio = (this.paginaActual() - 1) * this.itemsPorPagina;
     return this.usuariosFiltrados().slice(inicio, inicio + this.itemsPorPagina);
   });
 
-  // Total de páginas para la barra inferior
   readonly totalPaginas = computed(() =>
     Math.max(1, Math.ceil(this.usuariosFiltrados().length / this.itemsPorPagina))
   );
@@ -207,6 +167,7 @@ export class UsuarioPage {
     }
   }
 
+  // Modal
   abrirModal(): void {
     this.mostrarModalInvitar.set(true);
   }
@@ -215,40 +176,12 @@ export class UsuarioPage {
     this.mostrarModalInvitar.set(false);
     this.nuevoNombre = '';
     this.nuevoEmail = '';
+    this.nuevaConvocatoria = 'Auxiliar Administrativo';
+    this.nuevoRol = 'USER';
   }
 
   invitarUsuario(): void {
-    if (!this.nuevoNombre.trim() || !this.nuevoEmail.trim()) return;
-
-    const partes = this.nuevoNombre.trim().split(' ');
-    const iniciales = (
-      (partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')
-    ).toUpperCase();
-
-    const nuevo: UsuarioVista = {
-      id: Date.now(),
-      nombre: this.nuevoNombre.trim(),
-      email: this.nuevoEmail.trim(),
-      rol: this.nuevoRol,
-      activo: false,
-      fechaAlta: new Date().toISOString(),
-      iniciales,
-      ultimoAcceso: 'Invitado ahora',
-      convocatoria: this.nuevaConvocatoria,
-      rolEtiqueta: this.nuevoRol === 'ADMIN' ? 'Tutor' : 'Opositor',
-      estadoEtiqueta: 'Pendiente',
-      avatarBgClass: 'bg-primary-subtle',
-      avatarTextClass: 'text-primary',
-      rolBadgeClass:
-        this.nuevoRol === 'ADMIN'
-          ? 'badge-tutor'
-          : 'bg-body-secondary text-secondary',
-      estadoBadgeClass: 'bg-warning-subtle text-warning-emphasis',
-    };
-
-    this.usuarios.update((lista) => [nuevo, ...lista]);
-    this.estadoSeleccionado.set('TODOS');
-    this.paginaActual.set(1);
+    // Aquí podrás conectar POST /usuarios cuando lo tengas listo
     this.cerrarModal();
   }
 }

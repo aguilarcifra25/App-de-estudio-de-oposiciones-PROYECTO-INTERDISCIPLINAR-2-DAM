@@ -1,6 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth/login';
+import { UsuarioService } from '../../services/usuario';
+import { Usuario } from '../../interfaces/usuario';
 
 interface NavItem {
   label: string;
@@ -14,10 +16,19 @@ interface NavItem {
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class Navbar {
-
+export class Navbar implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
+
+  readonly usuarioActivo = signal<Usuario | null>(null);
+
+  readonly iniciales = computed(() => {
+    const nombre = this.usuarioActivo()?.nombre?.trim() ?? '';
+    if (!nombre) return 'U';
+    const partes = nombre.split(/\s+/);
+    return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')).toUpperCase();
+  });
 
   readonly tuEspacioItems: NavItem[] = [
     { label: 'Usuarios', route: '/usuarios' },
@@ -28,9 +39,15 @@ export class Navbar {
     { label: 'Examen', route: '/examen/1' },
   ];
 
+  ngOnInit(): void {
+    this.usuarioService.getMe().subscribe({
+      next: (u) => this.usuarioActivo.set(u),
+      error: (err) => console.error('Error al obtener el usuario activo:', err),
+    });
+  }
+
   cerrarSesion(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
-
 }

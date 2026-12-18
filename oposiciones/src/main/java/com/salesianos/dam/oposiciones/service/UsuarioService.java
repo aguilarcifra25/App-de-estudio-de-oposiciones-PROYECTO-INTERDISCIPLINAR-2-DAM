@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -40,5 +42,36 @@ public class UsuarioService {
 
         Usuario guardado = usuarioRepository.save(nuevoUsuario);
         return UsuarioResponse.fromEntity(guardado);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> listar(Boolean activo) {
+        List<Usuario> usuarios = (activo != null)
+                ? usuarioRepository.findByActivoOrderByNombreAsc(activo)
+                : usuarioRepository.findAllByOrderByNombreAsc();
+
+        return usuarios.stream()
+                .map(UsuarioResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPorId(Long id) {
+        return usuarioRepository.findById(id)
+                .map(UsuarioResponse::fromEntity)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ningún usuario con el id " + id
+                ));
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPorEmail(String email) {
+        return usuarioRepository.findByEmail(email)
+                .map(UsuarioResponse::fromEntity)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado el usuario autenticado: " + email
+                ));
     }
 }
