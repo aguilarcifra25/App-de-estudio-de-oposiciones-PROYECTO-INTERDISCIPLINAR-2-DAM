@@ -11,6 +11,7 @@ public record TestDetalleResponse(
         Long id,
         String nombre,
         String descripcion,
+        boolean simulacro,
         List<String> etiquetas,
         List<PreguntaTestResponse> preguntas
 ) {
@@ -29,6 +30,7 @@ public record TestDetalleResponse(
                 test.getId(),
                 test.getNombre(),
                 test.getDescripcion(),
+                test.isSimulacro(),
                 nombresEtiquetas,
                 listaPreguntas
         );

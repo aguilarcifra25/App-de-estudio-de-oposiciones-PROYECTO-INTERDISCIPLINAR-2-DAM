@@ -43,6 +43,7 @@ public class RealizacionService {
 
         Test test = testRepository.findById(testId)
                 .filter(Test::isActivo)
+                .filter(t -> TestService.esVisiblePara(t, usuarioId))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Test no encontrado"));
 

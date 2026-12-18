@@ -31,6 +31,7 @@ public interface PreguntaTestRepository extends JpaRepository<PreguntaTest, Long
             JOIN t.etiquetas e
             JOIN pt.pregunta p
             WHERE e.id = :etiquetaId
+              AND t.simulacro = false
               AND p.activa = true
             """)
     List<Pregunta> findPreguntasActivasByEtiquetaId(@Param("etiquetaId") Long etiquetaId);

@@ -70,26 +70,38 @@ public class TestService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Pageable pageable) {
+    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Long usuarioId, Pageable pageable) {
         Page<Test> pagina = (etiquetaId != null)
-                ? testRepository.findByActivoTrueAndEtiquetasId(etiquetaId, pageable)
-                : testRepository.findByActivoTrue(pageable);
+                ? testRepository.findCatalogoVisiblePorEtiqueta(usuarioId, etiquetaId, pageable)
+                : testRepository.findCatalogoVisible(usuarioId, pageable);
 
         Page<TestResumenResponse> dtoPage = pagina.map(TestResumenResponse::of);
         return PageResponse.of(dtoPage);
     }
 
     @Transactional(readOnly = true)
-    public TestDetalleResponse obtenerDetalle(Long id) {
+    public TestDetalleResponse obtenerDetalle(Long id, Long usuarioId) {
         Test test = testRepository.findDetalleActivoById(id)
+                .filter(t -> esVisiblePara(t, usuarioId))
                 .orElseThrow(() -> new TestNoEncontradoException(id));
         return TestDetalleResponse.of(test);
     }
 
+    /** Un simulacro solo es visible para su creador; el resto de tests, para todos. */
+    public static boolean esVisiblePara(Test test, Long usuarioId) {
+        return !test.isSimulacro() || test.getCreador().getId().equals(usuarioId);
+    }
+
+    /** Para operaciones de gestión (ADMIN): los simulacros personales no se gestionan desde aquí. */
+    private Test buscarGestionable(Long id) {
+        return testRepository.findById(id)
+                .filter(t -> !t.isSimulacro())
+                .orElseThrow(() -> new TestNoEncontradoException(id));
+    }
+
     @Transactional
     public TestResponse update(Long id, TestUpdateRequest req) {
-        Test test = testRepository.findById(id)
-                .orElseThrow(() -> new TestNoEncontradoException(id));
+        Test test = buscarGestionable(id);
 
         Set<Etiqueta> etiquetas = new HashSet<>();
         if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
@@ -113,8 +125,7 @@ public class TestService {
 
     @Transactional
     public PreguntaTestResponse añadirPregunta(Long testId, PreguntaTestCreateRequest req) {
-        Test test = testRepository.findById(testId)
-                .orElseThrow(() -> new TestNoEncontradoException(testId));
+        Test test = buscarGestionable(testId);
 
         // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
         // if (realizacionRepository.existsByTestId(testId)) {
@@ -142,10 +153,10 @@ public class TestService {
     }
 
     @Transactional(readOnly = true)
-    public List<PreguntaTestResponse> preguntasDelTest(Long testId) {
-        if (!testRepository.existsById(testId)) {
-            throw new TestNoEncontradoException(testId);
-        }
+    public List<PreguntaTestResponse> preguntasDelTest(Long testId, Long usuarioId) {
+        testRepository.findById(testId)
+                .filter(t -> esVisiblePara(t, usuarioId))
+                .orElseThrow(() -> new TestNoEncontradoException(testId));
 
         return preguntaTestRepository.findByTestIdOrderByOrdenAsc(testId).stream()
                 .map(PreguntaTestResponse::of)
@@ -154,9 +165,7 @@ public class TestService {
 
     @Transactional
     public PreguntaTestResponse actualizarPregunta(Long testId, Long preguntaId, PreguntaTestActualizarDto req) {
-        if (!testRepository.existsById(testId)) {
-            throw new TestNoEncontradoException(testId);
-        }
+        buscarGestionable(testId);
 
         PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
                 .orElseThrow(() -> new TestNoEncontradoException(
@@ -180,8 +189,7 @@ public class TestService {
 
     @Transactional
     public void quitarPregunta(Long testId, Long preguntaId) {
-        Test test = testRepository.findById(testId)
-                .orElseThrow(() -> new TestNoEncontradoException(testId));
+        Test test = buscarGestionable(testId);
 
         PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
                 .orElseThrow(() -> new TestNoEncontradoException(
@@ -197,8 +205,7 @@ public class TestService {
 
     @Transactional
     public void eliminar(Long id) {
-        Test test = testRepository.findById(id)
-                .orElseThrow(() -> new TestNoEncontradoException(id));
+        Test test = buscarGestionable(id);
 
         // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
         // if (realizacionRepository.existsByTestId(id)) {
@@ -243,6 +250,7 @@ public class TestService {
                 .nombre(nombre)
                 .descripcion("Simulacro generado automáticamente para la etiqueta " + etiqueta.getNombre())
                 .activo(true)
+                .simulacro(true)
                 .creador(creador)
                 .etiquetas(new HashSet<>(Set.of(etiqueta)))
                 .build();
