@@ -6,11 +6,11 @@
         <ol class="breadcrumb mb-0 small">
           <li class="breadcrumb-item text-secondary">Mi espacio</li>
           <li class="breadcrumb-item">
-            <a routerLink="/tests" class="text-decoration-none text-secondary">Tests</a>
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
           </li>
           @if (testId()) {
             <li class="breadcrumb-item">
-              <a [routerLink]="['/tests', testId()]" class="text-decoration-none text-secondary">
+              <a [routerLink]="['/test/:id', testId()]" class="text-decoration-none text-secondary">
                 {{ test()?.nombre || 'Detalle del test' }}
               </a>
             </li>
