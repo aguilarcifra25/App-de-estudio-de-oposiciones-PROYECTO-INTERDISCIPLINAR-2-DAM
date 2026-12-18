@@ -2,12 +2,14 @@ package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.dto.*;
 import com.salesianos.dam.oposiciones.service.TestService;
+import com.salesianos.dam.oposiciones.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -20,6 +22,7 @@ import java.util.List;
 public class TestController {
 
     private final TestService testService;
+    private final UsuarioService usuarioService;
 
     @GetMapping
     public PageResponse<TestResumenResponse> listarCatalogo(
@@ -28,12 +31,12 @@ public class TestController {
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
-        return testService.listarCatalogo(etiquetaId, pageable);
+        return testService.listarCatalogo(etiquetaId, usuarioActualId(), pageable);
     }
 
     @GetMapping("/{id}")
     public TestDetalleResponse obtenerDetalle(@PathVariable Long id) {
-        return testService.obtenerDetalle(id);
+        return testService.obtenerDetalle(id, usuarioActualId());
     }
 
     @PostMapping
@@ -75,7 +78,7 @@ public class TestController {
 
     @GetMapping("/{id}/preguntas")
     public List<PreguntaTestResponse> preguntasDelTest(@PathVariable Long id) {
-        return testService.preguntasDelTest(id);
+        return testService.preguntasDelTest(id, usuarioActualId());
     }
 
     @PutMapping("/{id}/preguntas/{pid}")
@@ -100,5 +103,22 @@ public class TestController {
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         testService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/simulacro")
+    public ResponseEntity<TestResponse> crearSimulacro(@Valid @RequestBody SimulacroCrearDto req) {
+        TestResponse creado = testService.crearSimulacro(req, usuarioActualId());
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/tests/{id}")
+                .buildAndExpand(creado.id())
+                .toUri();
+        return ResponseEntity.created(location).body(creado);
+    }
+
+    private Long usuarioActualId() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+        return usuarioService.buscarPorEmail(email).id();
     }
 }

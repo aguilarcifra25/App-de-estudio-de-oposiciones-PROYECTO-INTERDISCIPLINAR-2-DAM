@@ -37,6 +37,11 @@ public class Test {
     @Column(nullable = false)
     private boolean activo = true;
 
+    // true = simulacro personal: solo lo ve y lo puede realizar su creador
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean simulacro = false;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant fechaCreacion;

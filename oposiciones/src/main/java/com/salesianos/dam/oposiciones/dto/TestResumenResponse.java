@@ -12,6 +12,7 @@ public record TestResumenResponse(
         String nombre,
         String descripcion,
         boolean activo,
+        boolean simulacro,
         Instant fechaCreacion,
         Set<String> etiquetas
 ) {
@@ -25,6 +26,7 @@ public record TestResumenResponse(
                 test.getNombre(),
                 test.getDescripcion(),
                 test.isActivo(),
+                test.isSimulacro(),
                 test.getFechaCreacion(),
                 nombresEtiquetas
         );

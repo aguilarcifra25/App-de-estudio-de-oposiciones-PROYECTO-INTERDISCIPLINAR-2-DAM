@@ -67,6 +67,14 @@ export const routes: Routes = [
             import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
     },
     {
+        path: 'test/simulacro',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/test/test-simulacro-page/test-simulacro-page').then(
+                (m) => m.TestSimulacroPage,
+            ),
+    },
+    {
         path: 'preguntas/nueva',
         canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>

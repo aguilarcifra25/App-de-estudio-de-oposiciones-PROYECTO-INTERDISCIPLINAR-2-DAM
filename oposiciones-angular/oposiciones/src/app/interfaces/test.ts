@@ -10,6 +10,8 @@ export interface Test {
   descripcion?: string | null;
   creadorEmail?: string;
   activo?: boolean;
+  /** true = simulacro personal (solo visible para su creador) */
+  simulacro?: boolean;
   fechaCreacion?: string;
   etiquetas: Etiqueta[];
 }
@@ -66,4 +68,9 @@ export interface EtiquetaNotaMedia {
   etiqueta: string;
   notaMedia: number;
   numRealizaciones: number;
+}
+
+export interface SimulacroCreateRequest {
+  etiquetaId: number;
+  numeroPreguntas: number;
 }

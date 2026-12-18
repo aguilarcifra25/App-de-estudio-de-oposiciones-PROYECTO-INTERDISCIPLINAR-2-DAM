@@ -10,6 +10,7 @@ import {
   TestDetalle,
   TestFiltro,
   TestUpdateRequest,
+  SimulacroCreateRequest
 } from '../interfaces/test';
 
 @Injectable({
@@ -51,5 +52,9 @@ export class TestService {
 
   getNotasMediasPorEtiqueta(): Observable<EtiquetaNotaMedia[]>{
     return this.http.get<EtiquetaNotaMedia[]>(`${environment.apiUrl}/estadisticas/etiquetas`);
+  }
+
+  crearSimulacro(payload: SimulacroCreateRequest): Observable<Test> {
+      return this.http.post<Test>(`${this.apiUrl}/simulacro`, payload);
   }
 }
