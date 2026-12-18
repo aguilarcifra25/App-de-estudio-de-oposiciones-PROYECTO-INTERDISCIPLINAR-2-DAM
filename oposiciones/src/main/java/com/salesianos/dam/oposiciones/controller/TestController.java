@@ -95,4 +95,10 @@ public class TestController {
         testService.quitarPregunta(id, pid);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        testService.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

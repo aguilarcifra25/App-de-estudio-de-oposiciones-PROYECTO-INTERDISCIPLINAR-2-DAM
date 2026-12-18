@@ -12,4 +12,6 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
     Page<Realizacion> findByUsuarioId(Long usuarioId, Pageable pageable);
 
     Optional<Realizacion> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+    boolean existsByTestId(Long testId);
 }
