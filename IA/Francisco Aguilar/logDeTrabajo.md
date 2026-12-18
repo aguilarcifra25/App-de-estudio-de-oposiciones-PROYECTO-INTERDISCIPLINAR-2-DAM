@@ -65,6 +65,6 @@ Terminar la seguridad
 
 Revisar PR y fixes
 
-9:00 - 10:00
+9:00 - 11:00
 
-Capacidad de registrar un usuario
+Capacidad de registrar un usuario y leerlos dinámicamente
