@@ -51,3 +51,16 @@ export interface RespuestaRequest {
   texto: string;
   correcta: boolean;
 }
+
+export interface RechazoImportacion {
+  fila: number;
+  enunciado: string | null;
+  motivo: string;
+}
+
+export interface ResultadoImportacion {
+  total: number;
+  importadas: number;
+  rechazadas: number;
+  rechazos: RechazoImportacion[];
+}

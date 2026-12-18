@@ -82,6 +82,12 @@ export const routes: Routes = [
             import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
     {
+        path: 'preguntas/importar',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/pregunta/preguntas-importar/preguntas-importar').then((m) => m.PreguntasImportar),
+    },
+    {
         path: 'preguntas/:id/editar',
         canActivate: [authGuard],
         loadComponent: () =>
