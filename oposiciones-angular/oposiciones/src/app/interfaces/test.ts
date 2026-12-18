@@ -67,3 +67,8 @@ export interface EtiquetaNotaMedia {
   notaMedia: number;
   numRealizaciones: number;
 }
+
+export interface SimulacroCreateRequest {
+  etiquetaId: number;
+  numeroPreguntas: number;
+}
