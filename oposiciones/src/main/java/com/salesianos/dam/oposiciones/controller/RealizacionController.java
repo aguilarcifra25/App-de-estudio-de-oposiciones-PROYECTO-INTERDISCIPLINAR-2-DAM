@@ -65,6 +65,7 @@ public class RealizacionController {
         return ResponseEntity.noContent().build();
     }
 
+    // PROVISIONAL
     private Long usuarioActualId() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
