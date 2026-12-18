@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.usuario.CambiarPasswordRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
@@ -39,4 +40,13 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
     }
+
+    @PatchMapping("/usuarios/me/password")
+    public ResponseEntity<Void> cambiarPassword(
+            Authentication authentication,
+            @Valid @RequestBody CambiarPasswordRequest request) {
+        usuarioService.cambiarPassword(authentication.getName(), request);
+        return ResponseEntity.noContent().build();
+    }
+
 }

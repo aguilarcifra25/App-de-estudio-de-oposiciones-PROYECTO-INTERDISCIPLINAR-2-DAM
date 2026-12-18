@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
+    CambiarPasswordRequest,
     Usuario,
     UsuarioCreateRequest,
     UsuarioUpdateRequest,
@@ -45,5 +46,9 @@ export class UsuarioService {
 
     getMe(): Observable<Usuario> {
         return this.http.get<Usuario>(`${this.apiUrl}/me`);
+    }
+
+    cambiarPassword(payload: CambiarPasswordRequest): Observable<void> {
+        return this.http.patch<void>(`${this.apiUrl}/me/password`, payload);
     }
 }
