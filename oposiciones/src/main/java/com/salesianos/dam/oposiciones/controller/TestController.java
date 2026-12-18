@@ -86,4 +86,13 @@ public class TestController {
     ) {
         return testService.actualizarPregunta(id, pid, req);
     }
+
+    @DeleteMapping("/{id}/preguntas/{pid}")
+    public ResponseEntity<Void> quitarPregunta(
+            @PathVariable Long id,
+            @PathVariable Long pid
+    ) {
+        testService.quitarPregunta(id, pid);
+        return ResponseEntity.noContent().build();
+    }
 }

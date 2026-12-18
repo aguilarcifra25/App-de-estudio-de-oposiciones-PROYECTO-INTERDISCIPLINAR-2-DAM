@@ -299,3 +299,38 @@ Content-Type: application/json
   "puntuacion": 1.50,
   "orden": 2
 }
+
+### 0. Login para obtener el token JWT (Carril A)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@admin.com",
+  "password": "Admin123!"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+### =========================================================
+### HU-30: Quitar pregunta del test (DELETE /tests/{id}/preguntas/{pid})
+### =========================================================
+
+### Caso correcto: quitar pregunta del test -> 204 No Content
+DELETE http://localhost:8080/tests/1/preguntas/1
+Authorization: Bearer {{token}}
+
+### Comprobación clave: la Pregunta 1 SIGUE existiendo en su repositorio -> 200 OK
+GET http://localhost:8080/preguntas/1
+Authorization: Bearer {{token}}
+
+### Comprobación: la línea ya no existe en el test 1 -> 200 OK (sin la pregunta 1)
+GET http://localhost:8080/tests/1/preguntas
+Authorization: Bearer {{token}}
+
+### Test inexistente -> 404 Not Found
+DELETE http://localhost:8080/tests/999/preguntas/1
+Authorization: Bearer {{token}}
+
+### Pregunta que no está en el test -> 404 Not Found
+DELETE http://localhost:8080/tests/1/preguntas/999
+Authorization: Bearer {{token}}

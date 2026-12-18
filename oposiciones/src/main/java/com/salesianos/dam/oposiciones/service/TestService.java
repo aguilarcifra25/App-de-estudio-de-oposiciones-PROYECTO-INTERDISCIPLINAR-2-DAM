@@ -163,7 +163,6 @@ public class TestService {
 
     @Transactional
     public PreguntaTestResponse actualizarPregunta(Long testId, Long preguntaId, PreguntaTestActualizarDto req) {
-        // 1. El test existe (si no: 404)
         if (!testRepository.existsById(testId)) {
             throw new TestNoEncontradoException(testId);
         }
@@ -180,16 +179,33 @@ public class TestService {
         //     throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
         // }
 
-        // 4. Ninguna otra pregunta del test usa ese orden (si lo usa: 409)
         if (preguntaTestRepository.existsByTestIdAndOrdenAndPreguntaIdNot(testId, req.orden(), preguntaId)) {
             throw new TestConflictoException("Ya existe otra pregunta en el test con el orden " + req.orden());
         }
 
-        // 5. Actualizar puntuacion y orden, guardar y devolver DTO de salida de HU-27
         preguntaTest.setPuntuacion(req.puntuacion());
         preguntaTest.setOrden(req.orden());
 
         PreguntaTest guardada = preguntaTestRepository.save(preguntaTest);
         return PreguntaTestResponse.of(guardada);
+    }
+
+    @Transactional
+    public void quitarPregunta(Long testId, Long preguntaId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new TestNoEncontradoException(testId));
+
+        PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
+
+        // 3. El test no tiene realizaciones (si las tiene: 409)
+        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
+        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new TestConflictoException("No se pueden quitar preguntas de un test que ya tiene realizaciones");
+        // }
+
+        test.removePregunta(preguntaTest);
     }
 }
