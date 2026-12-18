@@ -16,7 +16,13 @@ export const routes: Routes = [
     { path: 'etiquetas/nueva', component: NuevaEtiquetaComponent },
     { path: 'test', component: TestsPage },
     { path: 'test/nuevo', component: TestForm},
-    {path: 'test/:id', component: TestDetailPage},
+    {
+        path: 'test/:id',
+        loadComponent: () =>
+            import('./components/test/test-detail-page/test-detail-page').then(
+            (m) => m.TestDetailPage
+            ),
+    },
     {
         path: 'test/:id/editar',
         loadComponent: () =>
@@ -29,6 +35,13 @@ export const routes: Routes = [
             import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
             (m) => m.TestPreguntasAddPage,
             ),
+    },
+    {
+        path: 'test/:id/preguntas',
+        loadComponent: () =>
+        import('./components/test/test-preguntas-page/test-preguntas-page').then(
+            (m) => m.TestPreguntasPage
+        ),
     },
     { path: 'realizaciones', component: PanelEstadisticasPage },
     { path: 'examen/:testId', component: ExamenPage },
