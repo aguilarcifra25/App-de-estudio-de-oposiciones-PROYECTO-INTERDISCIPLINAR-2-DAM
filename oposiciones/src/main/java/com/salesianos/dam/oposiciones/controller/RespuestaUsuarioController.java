@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 public class RespuestaUsuarioController {
@@ -64,4 +66,18 @@ public class RespuestaUsuarioController {
 
         return usuarioService.buscarPorEmail(email).id();
     }
+
+    @GetMapping("/realizaciones/{realizacionId}/respuestas")
+    public ResponseEntity<List<RespuestaUsuarioDto>> listar(
+            @PathVariable Long realizacionId
+    ) {
+        List<RespuestaUsuarioDto> respuestas =
+                respuestaUsuarioService.listar(
+                        realizacionId,
+                        usuarioActualId()
+                );
+
+        return ResponseEntity.ok(respuestas);
+    }
+
 }

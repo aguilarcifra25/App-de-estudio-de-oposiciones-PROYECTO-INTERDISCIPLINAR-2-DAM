@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.repo;
 import com.salesianos.dam.oposiciones.model.RespuestaUsuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface RespuestaUsuarioRepository extends JpaRepository<RespuestaUsuario, Long> {
@@ -13,5 +14,7 @@ public interface RespuestaUsuarioRepository extends JpaRepository<RespuestaUsuar
             Long realizacionId,
             Long preguntaId
     );
+
+    List<RespuestaUsuario> findByRealizacionId(Long realizacionId);
 
 }
