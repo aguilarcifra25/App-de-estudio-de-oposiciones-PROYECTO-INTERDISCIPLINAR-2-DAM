@@ -22,6 +22,7 @@ export interface PreguntaTest {
   enunciado: string;
   puntuacion: number;
   orden: number;
+  activa?: boolean;
 }
 
 /**
