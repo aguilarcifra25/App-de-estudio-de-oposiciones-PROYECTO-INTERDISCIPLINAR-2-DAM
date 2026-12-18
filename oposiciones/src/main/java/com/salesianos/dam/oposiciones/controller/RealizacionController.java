@@ -56,6 +56,12 @@ public class RealizacionController {
         return ResponseEntity.ok(resultado);
     }
 
+    @DeleteMapping("/realizaciones/{id}")
+    public ResponseEntity<Void> borrar(@PathVariable Long id) {
+        realizacionService.borrar(id, usuarioActualId());
+        return ResponseEntity.noContent().build();
+    }
+
     // PROVISIONAL
     private Long usuarioActualId() {
         return 1L;
