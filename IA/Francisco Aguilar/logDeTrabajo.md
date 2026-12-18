@@ -40,3 +40,31 @@ Flujo completo de PUT de una etiqueta
 18:45 - 20:10
 
 Flujo completo de DELETE de una etiqueta, creación de este documento
+
+## 17 / 12 / 2026
+
+10:00 - 11:00 (Parcialmente)
+
+Empezar la seguridad
+
+11:30 - 12:30 & 13:30 - 14:30
+
+Trabajar en la seguridad
+
+17:30 - 18:30
+
+Trabajar en la seguridad
+
+21:30 - 22:45
+
+Terminar la seguridad
+
+## 18 / 12 / 2026
+
+8:00 - 9:00
+
+Revisar PR y fixes
+
+9:00 - 10:00
+
+Capacidad de registrar un usuario

@@ -20,8 +20,8 @@ public record CreateTestRequest(
 
         Set<Long> etiquetaIds,
 
-        @Valid
-        List<LineaPreguntaRequest> preguntas
+
+        List<@Valid LineaPreguntaRequest> preguntas
 ) {
     public record LineaPreguntaRequest(
             @NotNull(message = "El id de la pregunta es obligatorio")

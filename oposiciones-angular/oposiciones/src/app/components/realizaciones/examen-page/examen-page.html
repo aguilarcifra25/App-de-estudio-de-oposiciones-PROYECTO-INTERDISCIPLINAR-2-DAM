@@ -7,7 +7,8 @@
     <h1 class="h3 fw-bold text-dark mb-1">{{ r.test.nombre }}</h1>
 
     <p class="text-secondary small mb-4">
-      {{ r.preguntas.length }} preguntas · Puntuación máxima: {{ r.puntuacionMaxima }}
+      {{ r.preguntas.length }} preguntas ·
+      Puntuación máxima: {{ r.puntuacionMaxima }}
     </p>
 
     @for (pregunta of r.preguntas; track pregunta.id) {
@@ -24,12 +25,14 @@
                 type="checkbox"
                 [id]="'opcion-' + opcion.id"
                 [checked]="estaMarcada(pregunta.id, opcion.id)"
+                [disabled]="r.estado !== 'EN_CURSO'"
                 (change)="cambiarSeleccion(
                   pregunta.id,
                   opcion.id,
                   $any($event.target).checked
                 )"
               />
+
               <label
                 class="form-check-label"
                 [attr.for]="'opcion-' + opcion.id"
@@ -39,23 +42,56 @@
             </div>
           }
 
-          <button
-            type="button"
-            class="btn btn-primary rounded-3 px-4 mt-3"
-            [disabled]="guardando()"
-            (click)="guardarRespuesta(pregunta.id)"
-          >
-            Guardar respuesta
-          </button>
+          @if (r.estado === 'EN_CURSO') {
+            <button
+              type="button"
+              class="btn btn-primary rounded-3 px-4 mt-3"
+              [disabled]="guardando()"
+              (click)="guardarRespuesta(pregunta.id)"
+            >
+              {{
+                respuestasGuardadas().includes(pregunta.id)
+                  ? 'Actualizar respuesta'
+                  : 'Guardar respuesta'
+              }}
+            </button>
 
-           @if (mensajesExito()[pregunta.id]; as mensaje) {
-             <p class="text-success small mt-2 mb-0" role="status">
-               {{ mensaje }}
-             </p>
+            @if (respuestasGuardadas().includes(pregunta.id)) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary rounded-3 px-4 mt-3 ms-2"
+                [disabled]="guardando()"
+                (click)="borrarRespuesta(pregunta.id)"
+              >
+                Dejar en blanco
+              </button>
+            }
           }
-          
+
+          @if (mensajesExito()[pregunta.id]; as mensaje) {
+            <p class="text-success small mt-2 mb-0" role="status">
+              {{ mensaje }}
+            </p>
+          }
         </div>
       </div>
+    }
+
+    @if (r.estado === 'EN_CURSO') {
+      <button
+        type="button"
+        class="btn btn-primary rounded-3 px-4 mt-3"
+        [disabled]="guardando()"
+        (click)="enviarExamen()"
+      >
+        Enviar examen
+      </button>
+    }
+
+    @if (mensajeEnvio()) {
+      <p class="text-success mt-3" role="status">
+        {{ mensajeEnvio() }}
+      </p>
     }
   } @else if (!error()) {
     <p class="text-secondary">Cargando examen...</p>

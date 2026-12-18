@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface PreguntaTestRepository extends JpaRepository<PreguntaTest, Long> {
 
+    @EntityGraph(attributePaths = "pregunta")
     List<PreguntaTest> findByTestIdOrderByOrdenAsc(Long testId);
 
     boolean existsByTestIdAndPreguntaId(Long testId, Long preguntaId);
@@ -20,4 +21,6 @@ public interface PreguntaTestRepository extends JpaRepository<PreguntaTest, Long
     @EntityGraph(attributePaths = {"pregunta", "pregunta.respuestas"})
     @Query("select pt from PreguntaTest pt where pt.test.id = :testId order by pt.orden")
     List<PreguntaTest> findExamenByTestId(@Param("testId") Long testId);
+
+    boolean existsByTestIdAndOrdenAndPreguntaIdNot(Long testId, Integer orden, Long preguntaId);
 }

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../services/auth/login';
 
 interface NavItem {
   label: string;
@@ -14,12 +15,22 @@ interface NavItem {
   styleUrl: './navbar.css',
 })
 export class Navbar {
+
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
   readonly tuEspacioItems: NavItem[] = [
     { label: 'Usuarios', route: '/usuarios' },
     { label: 'Etiquetas', route: '/etiquetas' },
-    { label: 'Test', route:'/test'},
-    { label: 'Estadisticas', route:'/realizaciones'},
+    { label: 'Test', route: '/test' },
+    { label: 'Estadisticas', route: '/realizaciones' },
     { label: 'Preguntas', route: '/preguntas' },
     { label: 'Examen', route: '/examen/1' },
   ];
+
+  cerrarSesion(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
 }

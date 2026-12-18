@@ -10,11 +10,14 @@
 ### Controller
 * **EtiquetaController:** Parcialmente alumno e IA
 * **EtiquetaMapper:** Solo IA
+* **UsuarioController:** Solo IA
 
 ### DTO
 * **EtiquetaCreateRequest:** Solo IA
 * **EtiquetaResponse:** Solo IA
 * **EtiquetaUpdateRequest:** Solo IA
+* **UsuarioResponse:** Solo IA
+* **RegisterRequest:** Solo IA
 
 ### Repository
 * **EtiquetaRepository:** Parcialmente alumno e IA
@@ -22,9 +25,12 @@
 
 ### Service
 * **EtiquetaService:** Solo IA
+* **UsuarioService:** Solo IA
 
 ### Seguridad
-* **SecurityConfig:** Solo IA (intervendré al final del proyecto para hacerlo con JWT)
+* **Todo** Parcialmente el alumno e IA
+
+
 
 ---
 
@@ -42,6 +48,10 @@
 ### Components
 * **Etiqueta:** Solo IA
 * **Navbar:** Parcialmente alumno e IA
+* **RegisterPage:** Solo IA
 
 ### Environments
 * **environment.ts y environment.development.ts:** Parcialmente alumno e IA
+
+### Todos los archivos relacionados con la seguridad
+* **Todo** Solo IA

@@ -1,9 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.CrearTestRequest;
-import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.TestDetalleResponse;
-import com.salesianos.dam.oposiciones.dto.TestResumenResponse;
+import com.salesianos.dam.oposiciones.dto.*;
 import com.salesianos.dam.oposiciones.service.TestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/tests")
@@ -38,9 +37,62 @@ public class TestController {
     }
 
     @PostMapping
-    public ResponseEntity<TestDetalleResponse> crearTest(@Valid @RequestBody CrearTestRequest request) {
-        TestDetalleResponse creado = testService.crearTest(request);
-        URI location = URI.create("/tests/" + creado.id());
+    public ResponseEntity<TestResponse> crearTest(@Valid @RequestBody CreateTestRequest request) {
+        TestResponse creado = testService.crearTest(request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(creado.id())
+                .toUri();
+
         return ResponseEntity.created(location).body(creado);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TestResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody TestUpdateRequest request
+    ) {
+        return ResponseEntity.ok(testService.update(id, request));
+    }
+
+    @PostMapping("/{id}/preguntas")
+    public ResponseEntity<PreguntaTestResponse> añadirPregunta(
+            @PathVariable Long id,
+            @Valid @RequestBody PreguntaTestCreateRequest request
+    ) {
+        PreguntaTestResponse creada = testService.añadirPregunta(id, request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{preguntaTestId}")
+                .buildAndExpand(creada.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(creada);
+    }
+
+    @GetMapping("/{id}/preguntas")
+    public List<PreguntaTestResponse> preguntasDelTest(@PathVariable Long id) {
+        return testService.preguntasDelTest(id);
+    }
+
+    @PutMapping("/{id}/preguntas/{pid}")
+    public PreguntaTestResponse actualizarPregunta(
+            @PathVariable Long id,
+            @PathVariable Long pid,
+            @Valid @RequestBody PreguntaTestActualizarDto req
+    ) {
+        return testService.actualizarPregunta(id, pid, req);
+    }
+
+    @DeleteMapping("/{id}/preguntas/{pid}")
+    public ResponseEntity<Void> quitarPregunta(
+            @PathVariable Long id,
+            @PathVariable Long pid
+    ) {
+        testService.quitarPregunta(id, pid);
+        return ResponseEntity.noContent().build();
     }
 }

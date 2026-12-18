@@ -101,7 +101,7 @@ class PreguntaServiceTest {
 
     @Test
     void preguntaValidaSeGuardaConSusRespuestas() {
-        when(usuarioRepository.findByEmail("admin@salesianos.edu")).thenReturn(Optional.of(admin()));
+        when(usuarioRepository.findByEmailIgnoreCase("admin@salesianos.edu")).thenReturn(Optional.of(admin()));
         when(preguntaRepository.save(any(Pregunta.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CrearPreguntaRequest request = new CrearPreguntaRequest(

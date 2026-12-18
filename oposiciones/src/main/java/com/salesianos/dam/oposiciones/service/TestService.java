@@ -1,120 +1,211 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
-import com.salesianos.dam.oposiciones.error.EntidadNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
-import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
-import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
-import com.salesianos.dam.oposiciones.repo.TestRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.*;
+
+
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class TestService {
 
     private final TestRepository testRepository;
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final PreguntaRepository preguntaRepository;
-
-    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Pageable pageable) {
-        Page<TestResumenResponse> page = testRepository
-                .findCatalogoActivos(etiquetaId, pageable)
-                .map(this::toResumenResponse);
-
-        return PageResponse.of(page);
-    }
-
-    public TestDetalleResponse obtenerDetalle(Long id) {
-        Test test = testRepository.findDetalleActivoById(id)
-                .orElseThrow(() -> new TestNoEncontradoException(id));
-
-        return toDetalleResponse(test);
-    }
+    private final PreguntaTestRepository preguntaTestRepository;
 
     @Transactional
-    public TestDetalleResponse crearTest(CrearTestRequest request) {
-        Usuario creador = usuarioRepository.findById(request.creadorId())
-                .orElseThrow(() -> new EntidadNoEncontradaException("No existe el usuario con id: " + request.creadorId()) {});
+    public TestResponse crearTest(CreateTestRequest req) {
+        // Usuario creador por defecto (cargado en DataSeed)
+        Usuario creador = usuarioRepository.findByEmailIgnoreCase("admin@salesianos.edu")
+                .orElseGet(() -> usuarioRepository.findById(1L)
+                        .orElseThrow(() -> new EntityNotFoundException("Usuario creador no encontrado")));
 
+        // Recuperar etiquetas si se han enviado IDs
         Set<Etiqueta> etiquetas = new HashSet<>();
-        if (request.etiquetaIds() != null && !request.etiquetaIds().isEmpty()) {
-            etiquetas.addAll(etiquetaRepository.findAllById(request.etiquetaIds()));
+        if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
+            etiquetas.addAll(etiquetaRepository.findAllById(req.etiquetaIds()));
+            if (etiquetas.size() != req.etiquetaIds().size()) {
+                throw new TestNoEncontradoException("Alguna de las etiquetas indicadas no existe");
+            }
         }
 
         Test test = Test.builder()
-                .nombre(request.nombre())
-                .descripcion(request.descripcion())
+                .nombre(req.nombre().trim())
+                .descripcion(req.descripcion())
                 .creador(creador)
                 .etiquetas(etiquetas)
-                .activo(true)
                 .build();
 
-        for (PreguntaTestRequest item : request.preguntas()) {
-            Pregunta pregunta = preguntaRepository.findById(item.preguntaId())
-                    .orElseThrow(() -> new EntidadNoEncontradaException("No existe la pregunta con id: " + item.preguntaId()) {});
+        // Asociar preguntas mediante el helper addPregunta de Test
+        if (req.preguntas() != null) {
+            for (CreateTestRequest.LineaPreguntaRequest item : req.preguntas()) {
+                Pregunta pregunta = preguntaRepository.findById(item.preguntaId())
+                        .orElseThrow(() -> new EntityNotFoundException(
+                                "Pregunta no encontrada con id: " + item.preguntaId()));
 
-            PreguntaTest linea = PreguntaTest.builder()
-                    .pregunta(pregunta)
-                    .puntuacion(item.puntuacion())
-                    .orden(item.orden())
-                    .build();
+                PreguntaTest linea = PreguntaTest.builder()
+                        .pregunta(pregunta)
+                        .puntuacion(item.puntuacion())
+                        .orden(item.orden())
+                        .build();
 
-            test.addPregunta(linea);
+                test.addPregunta(linea);
+            }
         }
 
         Test guardado = testRepository.save(test);
-        return toDetalleResponse(guardado);
+        return TestResponse.of(guardado);
     }
 
-    private TestResumenResponse toResumenResponse(Test test) {
-        List<String> etiquetas = test.getEtiquetas().stream()
-                .map(Etiqueta::getNombre)
-                .sorted()
-                .toList();
+    @Transactional(readOnly = true)
+    public PageResponse<TestResumenResponse> listarCatalogo(Long etiquetaId, Pageable pageable) {
+        Page<Test> pagina = (etiquetaId != null)
+                ? testRepository.findByActivoTrueAndEtiquetasId(etiquetaId, pageable)
+                : testRepository.findByActivoTrue(pageable);
 
-        return new TestResumenResponse(
-                test.getId(),
-                test.getNombre(),
-                test.getDescripcion(),
-                etiquetas
-        );
+        Page<TestResumenResponse> dtoPage = pagina.map(TestResumenResponse::of);
+        return PageResponse.of(dtoPage);
     }
 
-    private TestDetalleResponse toDetalleResponse(Test test) {
-        List<String> etiquetas = test.getEtiquetas().stream()
-                .map(Etiqueta::getNombre)
-                .sorted()
-                .toList();
+    @Transactional(readOnly = true)
+    public TestDetalleResponse obtenerDetalle(Long id) {
+        Test test = testRepository.findDetalleActivoById(id)
+                .orElseThrow(() -> new TestNoEncontradoException(id));
+        return TestDetalleResponse.of(test);
+    }
 
-        List<PreguntaTestResponse> preguntas = test.getPreguntas().stream()
-                .sorted(Comparator.comparing(PreguntaTest::getOrden, Comparator.nullsLast(Comparator.naturalOrder())))
-                .map(pt -> new PreguntaTestResponse(
-                        pt.getPregunta().getId(),
-                        pt.getPregunta().getEnunciado(),
-                        pt.getPuntuacion(),
-                        pt.getOrden()
-                ))
-                .toList();
+    @Transactional
+    public TestResponse update(Long id, TestUpdateRequest req) {
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new TestNoEncontradoException(id));
 
-        return new TestDetalleResponse(
-                test.getId(),
-                test.getNombre(),
-                test.getDescripcion(),
-                etiquetas,
-                preguntas
-        );
+        Set<Etiqueta> etiquetas = new HashSet<>();
+        if (req.etiquetaIds() != null && !req.etiquetaIds().isEmpty()) {
+            Set<Long> idsUnicos = req.etiquetaIds().stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            etiquetas.addAll(etiquetaRepository.findAllById(idsUnicos));
+            if (etiquetas.size() != idsUnicos.size()) {
+                throw new TestNoEncontradoException("Alguna de las etiquetas indicadas no existe");
+            }
+        }
+
+        // Solo se actualizan nombre, descripcion y etiquetas
+        // NO se tocan id, creador, fechaCreacion, activo ni preguntas
+        test.setNombre(req.nombre().trim());
+        test.setDescripcion(req.descripcion());
+        test.setEtiquetas(etiquetas);
+
+        Test guardado = testRepository.save(test);
+        return TestResponse.of(guardado);
+    }
+
+    @Transactional
+    public PreguntaTestResponse añadirPregunta(Long testId, PreguntaTestCreateRequest req) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new TestNoEncontradoException(testId));
+
+        // Regla 4: si el test ya tiene realizaciones, no se pueden cambiar sus preguntas ni puntuaciones (409)
+        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
+        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new ConflictoException("No se pueden añadir preguntas a un test que ya tiene realizaciones");
+        // }
+
+        Pregunta pregunta = preguntaRepository.findById(req.preguntaId())
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "Pregunta no encontrada con id: " + req.preguntaId()));
+
+        if (preguntaTestRepository.existsByTestIdAndPreguntaId(testId, req.preguntaId())) {
+            throw new TestConflictoException("La pregunta ya está incluida en este test");
+        }
+
+        PreguntaTest preguntaTest = PreguntaTest.builder()
+                .pregunta(pregunta)
+                .puntuacion(req.puntuacion())
+                .orden(req.orden())
+                .build();
+
+        test.addPregunta(preguntaTest);
+        PreguntaTest guardada = preguntaTestRepository.save(preguntaTest);
+
+        return PreguntaTestResponse.of(guardada);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PreguntaTestResponse> preguntasDelTest(Long testId) {
+        if (!testRepository.existsById(testId)) {
+            throw new TestNoEncontradoException(testId);
+        }
+
+        return preguntaTestRepository.findByTestIdOrderByOrdenAsc(testId).stream()
+                .map(PreguntaTestResponse::of)
+                .toList();
+    }
+
+    @Transactional
+    public PreguntaTestResponse actualizarPregunta(Long testId, Long preguntaId, PreguntaTestActualizarDto req) {
+        if (!testRepository.existsById(testId)) {
+            throw new TestNoEncontradoException(testId);
+        }
+
+        // 2. La pregunta está en ese test (si no: 404)
+        PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
+
+        // 3. El test no tiene realizaciones (si las tiene: 409)
+        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
+        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
+        // }
+
+        if (preguntaTestRepository.existsByTestIdAndOrdenAndPreguntaIdNot(testId, req.orden(), preguntaId)) {
+            throw new TestConflictoException("Ya existe otra pregunta en el test con el orden " + req.orden());
+        }
+
+        preguntaTest.setPuntuacion(req.puntuacion());
+        preguntaTest.setOrden(req.orden());
+
+        PreguntaTest guardada = preguntaTestRepository.save(preguntaTest);
+        return PreguntaTestResponse.of(guardada);
+    }
+
+    @Transactional
+    public void quitarPregunta(Long testId, Long preguntaId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new TestNoEncontradoException(testId));
+
+        PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
+
+        // 3. El test no tiene realizaciones (si las tiene: 409)
+        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
+        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new TestConflictoException("No se pueden quitar preguntas de un test que ya tiene realizaciones");
+        // }
+
+        test.removePregunta(preguntaTest);
     }
 }

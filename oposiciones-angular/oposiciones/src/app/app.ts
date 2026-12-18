@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
 import { Notificaciones } from './components/notificaciones/notificaciones';
+import { filter } from 'rxjs';
 
 @Component({
   imports: [RouterOutlet, Navbar, Notificaciones],
@@ -11,4 +12,16 @@ import { Notificaciones } from './components/notificaciones/notificaciones';
 })
 export class App {
   protected readonly title = signal('oposiciones');
+
+  private readonly router = inject(Router);
+  readonly mostrarNavbar = signal(true);
+
+  constructor() {
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        const url = event.urlAfterRedirects;
+        this.mostrarNavbar.set(!url.startsWith('/login') && !url.startsWith('/register'));
+      });
+  }
 }

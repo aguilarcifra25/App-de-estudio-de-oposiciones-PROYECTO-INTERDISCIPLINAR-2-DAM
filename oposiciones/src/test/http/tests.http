@@ -48,3 +48,289 @@ Content-Type: application/json
     }
   ]
 }
+### =========================================================
+### HU-25.4: Pruebas de actualización de test (PUT /tests/{id})
+### =========================================================
+
+### 8. Actualización correcta (cambia nombre, descripción y etiquetas -> 200 OK)
+PUT http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "Test Constitución - Actualizado",
+  "descripcion": "Descripción actualizada desde tests.http",
+  "etiquetaIds": [2]
+}
+
+### 9. Nombre vacío -> 400 Bad Request
+PUT http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "descripcion": "Descripción válida",
+  "etiquetaIds": [1]
+}
+
+### 10. Nombre de más de 150 caracteres -> 400 Bad Request
+PUT http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "Este nombre supera deliberadamente los ciento cincuenta caracteres permitidos por la anotacion Size en TestUpdateRequest para comprobar que la validacion salta correctamente",
+  "descripcion": "Descripción válida",
+  "etiquetaIds": [1]
+}
+
+### 11. Id de test que no existe (id=999 -> 404 ProblemDetail)
+PUT http://localhost:8080/tests/999
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "Test inexistente",
+  "descripcion": "No debería encontrarse",
+  "etiquetaIds": [1]
+}
+
+### 12. Etiqueta que no existe (etiquetaIds=[999] -> mismo error que en POST)
+PUT http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "Test con etiqueta falsa",
+  "descripcion": "Prueba de etiqueta inexistente",
+  "etiquetaIds": [999]
+}
+
+### 13. Quitar todas las etiquetas (etiquetaIds=[] -> 200 OK)
+PUT http://localhost:8080/tests/1
+Authorization: Basic admin@salesianos.edu Admin1234!
+Content-Type: application/json
+
+{
+  "nombre": "Test sin etiquetas",
+  "descripcion": "Se han eliminado todas las etiquetas",
+  "etiquetaIds": []
+}
+
+### =========================================================
+### HU-27.4: Añadir pregunta a un test (POST /tests/{id}/preguntas)
+### =========================================================
+
+### Añadir pregunta correcta -> 201 Created
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 3
+}
+
+### Puntuación 0 -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 0,
+  "orden": 3
+}
+
+### Puntuación negativa -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": -1.50,
+  "orden": 3
+}
+
+### Orden 0 -> 400 Bad Request
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 0
+}
+
+### Pregunta duplicada en el mismo test -> 409 Conflict
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 3,
+  "puntuacion": 1.50,
+  "orden": 4
+}
+
+### Test inexistente -> 404 ProblemDetail
+POST http://localhost:8080/tests/999/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 1,
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Pregunta inexistente -> 404 ProblemDetail
+POST http://localhost:8080/tests/1/preguntas
+Content-Type: application/json
+
+{
+  "preguntaId": 999,
+  "puntuacion": 1.50,
+  "orden": 5
+}
+
+### =========================================================
+### HU-28.4: Leer preguntas del test (GET /tests/{id}/preguntas)
+### =========================================================
+
+### Test con varias preguntas -> 200 OK (ordenadas por orden ascendente)
+GET http://localhost:8080/tests/1/preguntas
+
+### Test sin preguntas -> 200 OK (lista vacía [])
+GET http://localhost:8080/tests/2/preguntas
+
+### Test inexistente -> 404 ProblemDetail
+GET http://localhost:8080/tests/999/preguntas
+### =========================================================
+### HU-28.4: Leer preguntas del test (GET /tests/{id}/preguntas)
+### =========================================================
+
+### Test con varias preguntas -> 200 OK (ordenadas por orden ascendente)
+GET http://localhost:8080/tests/1/preguntas
+
+### Test sin preguntas -> 200 OK (lista vacía [])
+GET http://localhost:8080/tests/2/preguntas
+
+### Test inexistente -> 404 ProblemDetail
+GET http://localhost:8080/tests/999/preguntas
+
+### 1. Crear un test vacío (sin preguntas) -> 201 Created
+POST http://localhost:8080/tests
+Content-Type: application/json
+
+{
+  "nombre": "Test Vacío HU-28",
+  "descripcion": "Test sin preguntas para comprobar la lista vacía en GET /tests/{id}/preguntas",
+  "creadorId": 1,
+  "etiquetaIds": [],
+  "preguntas": []
+}
+
+### 2. Leer preguntas del test vacío -> 200 OK (debe devolver [])
+# Sustituye el 6 por el "id" que te devuelva la petición anterior en el JSON o en la cabecera Location
+GET http://localhost:8080/tests/5/preguntas
+
+### =========================================================
+### HU-29: Actualizar pregunta del test (PUT /tests/{id}/preguntas/{pid})
+### =========================================================
+
+### Caso correcto -> 200 OK (datos actualizados)
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 2.50,
+  "orden": 1
+}
+
+### Puntuación 0 -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 0,
+  "orden": 1
+}
+
+### Puntuación negativa -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": -1.50,
+  "orden": 1
+}
+
+### Orden 0 -> 400 Bad Request
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 0
+}
+
+### Test inexistente -> 404 Not Found
+PUT http://localhost:8080/tests/999/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Pregunta que no está en el test -> 404 Not Found
+PUT http://localhost:8080/tests/1/preguntas/999
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 1
+}
+
+### Orden repetido (otra pregunta del test 1 ya usa el orden 2) -> 409 Conflict
+PUT http://localhost:8080/tests/1/preguntas/1
+Content-Type: application/json
+
+{
+  "puntuacion": 1.50,
+  "orden": 2
+}
+
+### 0. Login para obtener el token JWT (Carril A)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@admin.com",
+  "password": "Admin123!"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+### =========================================================
+### HU-30: Quitar pregunta del test (DELETE /tests/{id}/preguntas/{pid})
+### =========================================================
+
+### Caso correcto: quitar pregunta del test -> 204 No Content
+DELETE http://localhost:8080/tests/1/preguntas/1
+Authorization: Bearer {{token}}
+
+### Comprobación clave: la Pregunta 1 SIGUE existiendo en su repositorio -> 200 OK
+GET http://localhost:8080/preguntas/1
+Authorization: Bearer {{token}}
+
+### Comprobación: la línea ya no existe en el test 1 -> 200 OK (sin la pregunta 1)
+GET http://localhost:8080/tests/1/preguntas
+Authorization: Bearer {{token}}
+
+### Test inexistente -> 404 Not Found
+DELETE http://localhost:8080/tests/999/preguntas/1
+Authorization: Bearer {{token}}
+
+### Pregunta que no está en el test -> 404 Not Found
+DELETE http://localhost:8080/tests/1/preguntas/999
+Authorization: Bearer {{token}}
