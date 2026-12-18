@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.seguridad;
 import com.salesianos.dam.oposiciones.seguridad.error.JwtAccessDeniedHandler;
 import com.salesianos.dam.oposiciones.seguridad.error.JwtAuthenticationEntryPoint;
 import com.salesianos.dam.oposiciones.seguridad.jwt.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,7 +11,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -25,7 +25,6 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -44,11 +43,29 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/register", "/auth/login").permitAll()
+                        // Preflight, errores y rutas públicas
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login", "/register", "/auth/register").permitAll()
                         .requestMatchers("/api/jwt/**").permitAll()
+
+                        // Perfil propio: cualquier usuario autenticado (USER o ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/usuarios/me").authenticated()
+
+                        // Solo ADMIN: gestión de usuarios, etiquetas y banco de preguntas
+                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/etiquetas/**").hasRole("ADMIN")
+                        .requestMatchers("/preguntas/**").hasRole("ADMIN")
+
+                        // Tests: lectura de catálogo y detalle para USER y ADMIN; resto solo ADMIN
+                        .requestMatchers(HttpMethod.GET, "/tests", "/tests/*").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/tests/**").hasRole("ADMIN")
+
+                        // Realizaciones / exámenes: accesibles para USER y ADMIN
+                        .requestMatchers("/realizaciones/**").hasAnyRole("USER", "ADMIN")
+
+                        // Resto de peticiones requieren autenticación
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(excep ->
