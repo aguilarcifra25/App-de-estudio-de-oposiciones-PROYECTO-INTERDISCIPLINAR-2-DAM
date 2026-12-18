@@ -46,9 +46,16 @@ public class DataSeed implements CommandLineRunner {
             List<Usuario> usuarios = List.of(
                     Usuario.builder()
                             .nombre("Administrador")
-                            .email("admin@salesianos.edu")
-                            .password(passwordEncoder.encode("Admin1234!"))
+                            .email("admin@admin.com")
+                            .password(passwordEncoder.encode("Admin123!"))
                             .rol(Rol.ADMIN)
+                            .activo(true)
+                            .build(),
+                    Usuario.builder()
+                            .nombre("Usuario")
+                            .email("user@user.com")
+                            .password(passwordEncoder.encode("User123"))
+                            .rol(Rol.USER)
                             .activo(true)
                             .build(),
                     Usuario.builder()
@@ -74,7 +81,7 @@ public class DataSeed implements CommandLineRunner {
     private void cargarPreguntas() {
         if (preguntaRepository.count() == 0) {
 
-            Usuario admin = usuarioRepository.findByEmail("admin@salesianos.edu")
+            Usuario admin = usuarioRepository.findByEmail("admin@admin.com")
                     .orElseThrow(() -> new IllegalStateException("No existe el usuario administrador"));
 
             Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com")
@@ -208,7 +215,7 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        Usuario creador = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
         List<Pregunta> preguntas = preguntaRepository.findAll();
 
         if (creador == null || preguntas.size() < 3) {
@@ -255,7 +262,7 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario admin = usuarioRepository.findByEmail("admin@salesianos.edu").orElse(null);
+        Usuario admin = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
         Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com").orElse(null);
         List<Test> tests = testRepository.findAll();
         List<Pregunta> preguntas = preguntaRepository.findAll();
