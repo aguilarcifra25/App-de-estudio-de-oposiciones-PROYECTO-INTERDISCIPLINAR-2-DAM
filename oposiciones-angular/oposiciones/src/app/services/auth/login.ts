@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { Usuario } from '../../interfaces/usuario';
 
 export interface LoginRequest {
     email: string;
@@ -10,8 +11,15 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
+
     accessToken: string;
-    // Si tu backend devuelve más campos (id, nombre, rol...), añádelos aquí
+
+}
+
+export interface RegisterRequest {
+    nombre: string;
+    email: string;
+    password: string;
 }
 
 @Injectable({
@@ -60,5 +68,9 @@ export class AuthService {
 
     private hasToken(): boolean {
         return !!this.getToken();
+    }
+
+    register(payload: RegisterRequest): Observable<Usuario> {
+        return this.http.post<Usuario>(`${environment.apiUrl}/register`, payload);
     }
 }

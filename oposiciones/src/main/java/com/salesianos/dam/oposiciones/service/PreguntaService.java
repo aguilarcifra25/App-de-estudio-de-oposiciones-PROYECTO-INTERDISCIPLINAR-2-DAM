@@ -47,7 +47,7 @@ public class PreguntaService {
     public PreguntaResponse crear(CrearPreguntaRequest request, String emailCreador) {
         validarRespuestas(request.respuestas());
 
-        Usuario creador = usuarioRepository.findByEmail(emailCreador)
+        Usuario creador = usuarioRepository.findByEmailIgnoreCase(emailCreador)
                 .orElseThrow(() -> new UsuarioNoEncontradoException(emailCreador));
 
         Pregunta pregunta = Pregunta.builder()

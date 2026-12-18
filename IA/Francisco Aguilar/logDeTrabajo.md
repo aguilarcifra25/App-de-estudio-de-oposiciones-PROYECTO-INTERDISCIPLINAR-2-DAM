@@ -58,3 +58,13 @@ Trabajar en la seguridad
 21:30 - 22:45
 
 Terminar la seguridad
+
+## 18 / 12 / 2026
+
+8:00 - 9:00
+
+Revisar PR y fixes
+
+9:00 - 10:00
+
+Capacidad de registrar un usuario

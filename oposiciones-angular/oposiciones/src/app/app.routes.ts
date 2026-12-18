@@ -99,5 +99,10 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
     },
+    {
+        path: 'register',
+        loadComponent: () =>
+            import('./components/auth/register-page/register-page').then((m) => m.RegisterPage),
+    },
     { path: '**', redirectTo: 'usuarios' },
 ];

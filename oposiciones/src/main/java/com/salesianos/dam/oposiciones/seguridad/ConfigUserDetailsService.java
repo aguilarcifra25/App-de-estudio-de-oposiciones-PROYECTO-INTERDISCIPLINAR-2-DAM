@@ -16,7 +16,7 @@ public class ConfigUserDetailsService {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        return email -> usuarioRepository.findByEmail(email)
+        return email -> usuarioRepository.findByEmailIgnoreCase(email)
                 .map(usuario -> User.builder()
                         .username(usuario.getEmail())
                         .password(usuario.getPassword())

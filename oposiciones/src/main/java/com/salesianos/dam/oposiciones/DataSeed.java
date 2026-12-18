@@ -81,10 +81,10 @@ public class DataSeed implements CommandLineRunner {
     private void cargarPreguntas() {
         if (preguntaRepository.count() == 0) {
 
-            Usuario admin = usuarioRepository.findByEmail("admin@admin.com")
+            Usuario admin = usuarioRepository.findByEmailIgnoreCase("admin@admin.com")
                     .orElseThrow(() -> new IllegalStateException("No existe el usuario administrador"));
 
-            Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com")
+            Usuario carlos = usuarioRepository.findByEmailIgnoreCase("carlos.perez@email.com")
                     .orElseThrow(() -> new IllegalStateException("No existe el usuario Carlos"));
 
             List<Pregunta> preguntas = List.of(
@@ -215,7 +215,7 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario creador = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
+        Usuario creador = usuarioRepository.findByEmailIgnoreCase("admin@admin.com").orElse(null);
         List<Pregunta> preguntas = preguntaRepository.findAll();
 
         if (creador == null || preguntas.size() < 3) {
@@ -262,8 +262,8 @@ public class DataSeed implements CommandLineRunner {
             return;
         }
 
-        Usuario admin = usuarioRepository.findByEmail("admin@admin.com").orElse(null);
-        Usuario carlos = usuarioRepository.findByEmail("carlos.perez@email.com").orElse(null);
+        Usuario admin = usuarioRepository.findByEmailIgnoreCase("admin@admin.com").orElse(null);
+        Usuario carlos = usuarioRepository.findByEmailIgnoreCase("carlos.perez@email.com").orElse(null);
         List<Test> tests = testRepository.findAll();
         List<Pregunta> preguntas = preguntaRepository.findAll();
         List<Respuesta> respuestas = respuestaRepository.findAll();
