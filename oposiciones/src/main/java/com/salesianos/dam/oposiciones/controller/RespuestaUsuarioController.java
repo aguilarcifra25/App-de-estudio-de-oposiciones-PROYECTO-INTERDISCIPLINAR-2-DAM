@@ -40,6 +40,20 @@ public class RespuestaUsuarioController {
         return ResponseEntity.ok(actualizada);
     }
 
+    @DeleteMapping("/realizaciones/{realizacionId}/respuestas/{preguntaId}")
+    public ResponseEntity<Void> borrar(
+            @PathVariable Long realizacionId,
+            @PathVariable Long preguntaId
+    ) {
+        respuestaUsuarioService.borrar(
+                realizacionId,
+                usuarioActualId(),
+                preguntaId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
     // PROVISIONAL: cuando esté el login, sustituir por el usuario autenticado
     private Long usuarioActualId() {
         return 1L;

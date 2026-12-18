@@ -111,6 +111,45 @@ export class ExamenPage implements OnInit {
     });
   }
 
+  borrarRespuesta(preguntaId: number): void {
+    const realizacion = this.realizacion();
+
+    if (!realizacion) {
+      this.error.set('No se ha podido cargar el examen.');
+      return;
+    }
+
+    this.error.set(null);
+    this.guardando.set(true);
+
+    this.respuestaUsuarioService
+      .delete(realizacion.id, preguntaId)
+      .subscribe({
+        next: () => {
+          this.respuestasGuardadas.update((preguntas) =>
+            preguntas.filter((id) => id !== preguntaId),
+          );
+
+          this.selecciones.update((selecciones) => {
+            const nuevasSelecciones = { ...selecciones };
+            delete nuevasSelecciones[preguntaId];
+            return nuevasSelecciones;
+          });
+
+          this.mensajesExito.update((mensajes) => ({
+            ...mensajes,
+            [preguntaId]: 'Respuesta eliminada. La pregunta queda en blanco.',
+          }));
+
+          this.guardando.set(false);
+        },
+        error: (error: ApiError) => {
+          this.error.set(error.mensaje);
+          this.guardando.set(false);
+        },
+      });
+  }
+
   enviarExamen(): void {
     const realizacionActual = this.realizacion();
 
