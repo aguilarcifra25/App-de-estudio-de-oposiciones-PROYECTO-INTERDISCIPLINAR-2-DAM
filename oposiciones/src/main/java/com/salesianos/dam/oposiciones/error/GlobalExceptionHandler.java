@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.error;
 
+import io.jsonwebtoken.JwtException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -50,6 +52,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleCredenciales(BadCredentialsException ex) {
         return crear(HttpStatus.UNAUTHORIZED, "Credenciales no válidas", "credenciales",
                 "Email o contraseña incorrectos");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleNoAutenticado(AuthenticationException ex) {
+        return crear(HttpStatus.UNAUTHORIZED, "No autenticado", "no-autenticado",
+                "Debes iniciar sesión para acceder a este recurso");
+    }
+
+    @ExceptionHandler(JwtException.class)
+    public ProblemDetail handleTokenNoValido(JwtException ex) {
+        return crear(HttpStatus.UNAUTHORIZED, "Sesión no válida", "token-no-valido",
+                "La sesión ha caducado o no es válida. Vuelve a iniciar sesión");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
