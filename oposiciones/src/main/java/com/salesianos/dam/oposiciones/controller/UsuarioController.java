@@ -7,9 +7,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -21,5 +22,21 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegisterRequest request) {
         UsuarioResponse creado = usuarioService.registrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+
+    @GetMapping("/usuarios/me")
+    public ResponseEntity<UsuarioResponse> getUsuarioActivo(Authentication authentication) {
+        return ResponseEntity.ok(usuarioService.buscarPorEmail(authentication.getName()));
+    }
+
+    @GetMapping("/usuarios")
+    public ResponseEntity<List<UsuarioResponse>> listar(
+            @RequestParam(required = false) Boolean activo) {
+        return ResponseEntity.ok(usuarioService.listar(activo));
+    }
+
+    @GetMapping("/usuarios/{id}")
+    public ResponseEntity<UsuarioResponse> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(usuarioService.buscarPorId(id));
     }
 }
