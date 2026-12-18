@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.repo;
 
+import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.PreguntaTest;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,14 @@ public interface PreguntaTestRepository extends JpaRepository<PreguntaTest, Long
     List<PreguntaTest> findExamenByTestId(@Param("testId") Long testId);
 
     boolean existsByTestIdAndOrdenAndPreguntaIdNot(Long testId, Integer orden, Long preguntaId);
+    @Query("""
+            SELECT DISTINCT pt.pregunta
+            FROM PreguntaTest pt
+            JOIN pt.test t
+            JOIN t.etiquetas e
+            JOIN pt.pregunta p
+            WHERE e.id = :etiquetaId
+              AND p.activa = true
+            """)
+    List<Pregunta> findPreguntasActivasByEtiquetaId(@Param("etiquetaId") Long etiquetaId);
 }
