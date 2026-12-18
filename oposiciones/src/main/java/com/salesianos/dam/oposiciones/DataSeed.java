@@ -284,7 +284,7 @@ public class DataSeed implements CommandLineRunner {
         Respuesta orphanCorrecta = opcionPorTexto(respuestas, "Elimina los hijos que se quitan de la colección del padre");
         Respuesta orphanIncorrecta = opcionPorTexto(respuestas, "Carga los hijos de forma perezosa");
 
-        Realizacion r1 = nuevaRealizacion(admin, constitucion, Estado.ENVIADA, "1.00", "2.00");
+        Realizacion r1 = nuevaRealizacion(admin, constitucion, Estado.ENVIADA, "1.00", "4.00");
         responder(r1, p1, idCorrecta, true, "1.00");
         responder(r1, p2, orphanIncorrecta, false, "0.00");
 
@@ -294,7 +294,7 @@ public class DataSeed implements CommandLineRunner {
         Realizacion r3 = nuevaRealizacion(admin, informatica, Estado.EN_CURSO, null, "1.00");
         responder(r3, p1, idCorrecta, null, null);
 
-        Realizacion r4 = nuevaRealizacion(carlos, constitucion, Estado.ENVIADA, "2.00", "2.00");
+        Realizacion r4 = nuevaRealizacion(carlos, constitucion, Estado.ENVIADA, "2.00", "4.00");
         responder(r4, p1, idCorrecta, true, "1.00");
         responder(r4, p2, orphanCorrecta, true, "1.00");
 

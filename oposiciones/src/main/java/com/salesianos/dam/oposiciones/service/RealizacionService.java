@@ -113,7 +113,9 @@ public class RealizacionService {
                             .collect(Collectors.toSet()))
                     .orElse(Set.of());
 
-            boolean acertada = opcionesMarcadas.equals(opcionesCorrectas);
+            boolean acertada = respuestaUsuario.isPresent()
+                    && !opcionesCorrectas.isEmpty()
+                    && opcionesMarcadas.equals(opcionesCorrectas);
 
             BigDecimal puntos = acertada
                     ? preguntaTest.getPuntuacion()

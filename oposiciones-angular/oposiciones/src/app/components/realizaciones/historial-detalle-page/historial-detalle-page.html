@@ -1,48 +1,70 @@
 <div class="container-fluid py-4 px-4 px-lg-5">
   <a
-      routerLink="/historial"
-      class="btn btn-outline-primary rounded-3 px-4 mb-4 d-inline-flex align-items-center gap-2"
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M19 12H5" />
-        <path d="m12 19-7-7 7-7" />
-      </svg>
-
-      Volver al historial
-    </a>
+    routerLink="/historial"
+    class="btn btn-outline-primary rounded-3 px-4 mb-4"
+  >
+    ← Volver al historial
+  </a>
 
   @if (error()) {
     <div class="alert alert-danger">{{ error() }}</div>
   }
 
   @if (realizacion(); as r) {
-    <h1 class="h3 fw-bold text-dark mb-1">{{ r.test.nombre }}</h1>
+    <h1 class="h3 fw-bold text-dark mb-1">
+      {{ r.test.nombre }}
+    </h1>
 
-    <div class="card border rounded-4 shadow-none mb-3">
-      <div class="card-body p-4">
-        <p>Estado: {{ r.estado }}</p>
+    <p class="text-secondary small mb-4">
+      Estado: {{ r.estado }}
 
-        <p>Fecha de inicio: {{ r.fechaInicio | date:'short' }}</p>
+      @if (r.estado === 'ENVIADA') {
+        · Nota: {{ r.puntuacionObtenida }} / {{ r.puntuacionMaxima }}
+      }
+    </p>
 
-        @if (r.estado === 'ENVIADA') {
-          <p>Fecha de envío: {{ r.fechaEnvio | date:'short' }}</p>
-
-          <p class="mb-0">
-            Nota: {{ r.puntuacionObtenida }} / {{ r.puntuacionMaxima }}
-          </p>
-        }
+    @if (r.estado !== 'ENVIADA') {
+      <div class="alert alert-info">
+        Este examen todavía no se ha enviado.
       </div>
-    </div>
+    } @else if (cargandoRespuestas()) {
+      <p class="text-secondary">Cargando respuestas...</p>
+    } @else if (!error()) {
+      @for (pregunta of r.preguntas; track pregunta.id) {
+        <div class="card border rounded-4 shadow-none mb-3">
+          <div class="card-body p-4">
+            <h2 class="h6 fw-semibold text-dark mb-3">
+              {{ pregunta.orden }}. {{ pregunta.enunciado }}
+            </h2>
+
+            @for (opcion of pregunta.opciones; track opcion.id) {
+              <p class="mb-2">
+                @if (opcionMarcada(pregunta.id, opcion.id)) {
+                  <strong class="text-primary">Tu opción:</strong>
+                }
+
+                {{ opcion.texto }}
+              </p>
+            }
+
+            @if (respuestaDe(pregunta.id); as respuesta) {
+              <p
+                class="fw-semibold mt-3 mb-0"
+                [class.text-success]="respuesta.acertada"
+                [class.text-danger]="!respuesta.acertada"
+              >
+                {{ respuesta.acertada ? 'Correcta' : 'Incorrecta' }}
+                · Puntos: {{ respuesta.puntos }}
+              </p>
+            } @else {
+              <p class="text-secondary mt-3 mb-0">
+                Sin responder · 0 puntos
+              </p>
+            }
+          </div>
+        </div>
+      }
+    }
   } @else if (!error()) {
     <p class="text-secondary">Cargando realización...</p>
   }
