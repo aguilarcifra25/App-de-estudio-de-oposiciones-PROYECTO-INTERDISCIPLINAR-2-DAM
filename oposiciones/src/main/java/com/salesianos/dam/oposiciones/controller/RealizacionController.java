@@ -1,15 +1,13 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -33,6 +31,27 @@ public class RealizacionController {
     ) {
         RealizacionDto resultado =
                 realizacionService.enviar(id, usuarioActualId());
+
+        return ResponseEntity.ok(resultado);
+    }
+
+    @GetMapping("/realizaciones")
+    public ResponseEntity<PageResponse<RealizacionDto>> listar(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        PageResponse<RealizacionDto> resultado =
+                realizacionService.listar(usuarioActualId(), page, size);
+
+        return ResponseEntity.ok(resultado);
+    }
+
+    @GetMapping("/realizaciones/{id}")
+    public ResponseEntity<RealizacionDetalleDto> detalle(
+            @PathVariable Long id
+    ) {
+        RealizacionDetalleDto resultado =
+                realizacionService.detalle(id, usuarioActualId());
 
         return ResponseEntity.ok(resultado);
     }

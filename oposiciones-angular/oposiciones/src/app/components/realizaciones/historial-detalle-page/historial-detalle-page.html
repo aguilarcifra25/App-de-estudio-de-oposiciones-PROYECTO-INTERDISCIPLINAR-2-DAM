@@ -1,0 +1,31 @@
+<div class="container-fluid py-4 px-4 px-lg-5">
+  <a routerLink="/historial" class="btn btn-link px-0 mb-3">
+    Volver al historial
+  </a>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (realizacion(); as r) {
+    <h1 class="h3 fw-bold text-dark mb-1">{{ r.test.nombre }}</h1>
+
+    <div class="card border rounded-4 shadow-none mb-3">
+      <div class="card-body p-4">
+        <p>Estado: {{ r.estado }}</p>
+
+        <p>Fecha de inicio: {{ r.fechaInicio | date:'short' }}</p>
+
+        @if (r.estado === 'ENVIADA') {
+          <p>Fecha de envío: {{ r.fechaEnvio | date:'short' }}</p>
+
+          <p class="mb-0">
+            Nota: {{ r.puntuacionObtenida }} / {{ r.puntuacionMaxima }}
+          </p>
+        }
+      </div>
+    </div>
+  } @else if (!error()) {
+    <p class="text-secondary">Cargando realización...</p>
+  }
+</div>

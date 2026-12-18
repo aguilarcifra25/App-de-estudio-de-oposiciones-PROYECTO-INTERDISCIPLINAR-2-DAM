@@ -44,3 +44,13 @@
 .help-link:hover {
     color: #0f172a !important;
 }
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
