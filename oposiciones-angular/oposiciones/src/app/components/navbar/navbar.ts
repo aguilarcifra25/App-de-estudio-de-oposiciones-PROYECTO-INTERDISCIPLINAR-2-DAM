@@ -30,15 +30,29 @@ export class Navbar implements OnInit {
     return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')).toUpperCase();
   });
 
-  readonly tuEspacioItems: NavItem[] = [
-    { label: 'Usuarios', route: '/usuarios' },
-    { label: 'Etiquetas', route: '/etiquetas' },
-    { label: 'Test', route: '/test' },
-    { label: 'Estadisticas', route: '/realizaciones' },
-    { label: 'Historial', route: '/historial' },
-    { label: 'Preguntas', route: '/preguntas' },
-    { label: 'Examen', route: '/examen/1' },
-  ];
+  readonly esAdmin = computed(() => this.usuarioActivo()?.rol === 'ADMIN');
+
+  readonly tuEspacioItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+      { label: 'Tests', route: '/test' },
+      { label: 'Estadísticas', route: '/realizaciones' },
+      { label: 'Historial', route: '/historial' },
+      { label: 'Mi perfil', route: '/perfil' },
+    ];
+
+    if (this.esAdmin()) {
+      items.push(
+        { label: 'Preguntas', route: '/preguntas' },
+        { label: 'Etiquetas', route: '/etiquetas' }
+      );
+    }
+
+    return items;
+  });
+
+  readonly gestionItems = computed<NavItem[]>(() =>
+    this.esAdmin() ? [{ label: 'Usuarios', route: '/usuarios' }] : []
+  );
 
   ngOnInit(): void {
     this.usuarioService.getMe().subscribe({
