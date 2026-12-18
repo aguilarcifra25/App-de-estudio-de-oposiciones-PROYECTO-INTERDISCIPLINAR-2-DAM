@@ -15,10 +15,6 @@
                 <input type="search"
                     class="form-control form-control-sm bg-body-tertiary border-0 rounded-3 px-3 py-2 global-search"
                     placeholder="Buscar en OpoBase" aria-label="Buscar en OpoBase" />
-                <div class="rounded-circle bg-primary-subtle text-primary fw-semibold d-flex align-items-center justify-content-center avatar-sm"
-                    title="Laura Morales">
-                    U
-                </div>
             </div>
         </div>
     </header>
@@ -42,9 +38,8 @@
                 <div class="card border rounded-4 shadow-none h-100">
                     <div class="card-body p-4">
                         <span class="d-inline-block rounded-circle bg-primary status-dot mb-2"></span>
-                        <div class="h3 fw-bold text-dark mb-1">128</div>
+                        <div class="h3 fw-bold text-dark mb-1">{{ totalActivos() }}</div>
                         <div class="small fw-medium text-secondary">Usuarios activos</div>
-                        <div class="x-small text-muted mt-1">+12 este mes</div>
                     </div>
                 </div>
             </div>
@@ -53,9 +48,8 @@
                 <div class="card border rounded-4 shadow-none h-100">
                     <div class="card-body p-4">
                         <span class="d-inline-block rounded-circle bg-warning status-dot mb-2"></span>
-                        <div class="h3 fw-bold text-dark mb-1">6</div>
-                        <div class="small fw-medium text-secondary">Invitaciones pendientes</div>
-                        <div class="x-small text-muted mt-1">2 caducan esta semana</div>
+                        <div class="h3 fw-bold text-dark mb-1">{{ totalInactivos() }}</div>
+                        <div class="small fw-medium text-secondary">Usuarios inactivos</div>
                     </div>
                 </div>
             </div>
@@ -64,9 +58,8 @@
                 <div class="card border rounded-4 shadow-none h-100">
                     <div class="card-body p-4">
                         <span class="d-inline-block rounded-circle bg-success status-dot mb-2"></span>
-                        <div class="h3 fw-bold text-dark mb-1">12</div>
-                        <div class="small fw-medium text-secondary">Grupos de estudio</div>
-                        <div class="x-small text-muted mt-1">3 convocatorias activas</div>
+                        <div class="h3 fw-bold text-dark mb-1">{{ totalTutores() }}</div>
+                        <div class="small fw-medium text-secondary">Tutores</div>
                     </div>
                 </div>
             </div>
@@ -84,7 +77,6 @@
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <!-- Se elimina px-3 para respetar el padding-end nativo de .form-select y evitar solapamiento -->
                         <select class="form-select rounded-3 fw-medium text-dark w-auto py-2 ps-3 pe-5"
                             aria-label="Filtrar por rol" [ngModel]="rolSeleccionado()"
                             (ngModelChange)="cambiarFiltroRol($event)">
@@ -96,9 +88,9 @@
                         <select class="form-select rounded-3 fw-medium text-dark w-auto py-2 ps-3 pe-5"
                             aria-label="Filtrar por estado" [ngModel]="estadoSeleccionado()"
                             (ngModelChange)="cambiarFiltroEstado($event)">
-                            <option value="ACTIVO">Estado: activo</option>
-                            <option value="PENDIENTE">Estado: pendiente</option>
                             <option value="TODOS">Estado: todos</option>
+                            <option value="ACTIVO">Estado: activo</option>
+                            <option value="PENDIENTE">Estado: inactivo</option>
                         </select>
                     </div>
                 </div>
@@ -116,6 +108,24 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @if (cargando()) {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-secondary small">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                    Cargando usuarios...
+                                </td>
+                            </tr>
+                            } @else if (error()) {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-danger small mb-2">{{ error() }}</div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3"
+                                        (click)="cargarUsuarios()">
+                                        Reintentar
+                                    </button>
+                                </td>
+                            </tr>
+                            } @else {
                             @for (usuario of usuariosPaginados(); track usuario.id) {
                             <tr>
                                 <td class="py-3 ps-3">
@@ -154,6 +164,7 @@
                                     No se encontraron usuarios que coincidan con los filtros aplicados.
                                 </td>
                             </tr>
+                            }
                             }
                         </tbody>
                     </table>

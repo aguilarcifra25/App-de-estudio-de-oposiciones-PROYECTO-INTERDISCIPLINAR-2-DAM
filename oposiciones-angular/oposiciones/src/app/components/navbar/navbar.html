@@ -1,4 +1,4 @@
-<aside class="sidebar bg-white border-end d-flex flex-column justify-content-between sticky-top vh-100 p-3">
+<aside class="sidebar bg-white border-end d-flex flex-column justify-content-between min-vh-100 p-3">
     <!-- Bloque superior: Marca + Navegación -->
     <div>
         <!-- Cabecera OpoBase -->
@@ -15,6 +15,9 @@
 
         <!-- Sección: TU ESPACIO -->
         <div class="mb-4">
+            <div class="text-uppercase text-secondary fw-semibold section-title px-3 mb-2">
+                Tu espacio
+            </div>
             <nav class="nav flex-column gap-1" aria-label="Tu espacio">
                 @for (item of tuEspacioItems; track item.route) {
                 <a [routerLink]="item.route" routerLinkActive="active-nav"
@@ -23,20 +26,42 @@
                 </a>
                 }
             </nav>
+        </div>
 
+        <!-- Sección: GESTIÓN -->
+        <div>
+            <div class="text-uppercase text-secondary fw-semibold section-title px-3 mb-2">
+                Gestión
+            </div>
+            <nav class="nav flex-column gap-1" aria-label="Gestión">
+                @for (item of gestionItems; track item.route) {
+                <a [routerLink]="item.route" routerLinkActive="active-nav"
+                    class="nav-link nav-item-link rounded-3 fw-medium py-2 px-4">
+                    {{ item.label }}
+                </a>
+                }
+            </nav>
         </div>
     </div>
 
-    <!-- Bloque inferior: Perfil de sesión -->
+    <!-- Bloque inferior: Centro de ayuda + Perfil de sesión -->
     <div class="pt-3">
+        <a href="javascript:void(0)" class="d-block text-decoration-none text-secondary small px-4 py-2 mb-3 help-link">
+            Centro de ayuda
+        </a>
 
         <div class="border rounded-3 p-2 d-flex align-items-center gap-3 bg-white">
             <div
                 class="avatar-sm rounded-circle bg-primary-subtle text-primary fw-semibold d-flex align-items-center justify-content-center flex-shrink-0">
-                U
+                {{ iniciales() }}
             </div>
             <div class="min-w-0 flex-grow-1">
-                <div class="fw-semibold text-dark small text-truncate">Usuario</div>
+                <div class="fw-semibold text-dark small text-truncate">
+                    {{ usuarioActivo()?.nombre ?? 'Usuario' }}
+                </div>
+                <div class="text-secondary x-small text-truncate">
+                    {{ usuarioActivo()?.rol === 'ADMIN' ? 'Tutor / Admin' : 'Opositor' }}
+                </div>
             </div>
             <button type="button" class="btn btn-sm btn-link text-secondary p-1 logout-btn" (click)="cerrarSesion()"
                 title="Cerrar sesión" aria-label="Cerrar sesión">
