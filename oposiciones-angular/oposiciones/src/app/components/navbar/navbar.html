@@ -27,21 +27,6 @@
                 }
             </nav>
         </div>
-
-        <!-- Sección: GESTIÓN -->
-        <div>
-            <div class="text-uppercase text-secondary fw-semibold section-title px-3 mb-2">
-                Gestión
-            </div>
-            <nav class="nav flex-column gap-1" aria-label="Gestión">
-                @for (item of gestionItems; track item.route) {
-                <a [routerLink]="item.route" routerLinkActive="active-nav"
-                    class="nav-link nav-item-link rounded-3 fw-medium py-2 px-4">
-                    {{ item.label }}
-                </a>
-                }
-            </nav>
-        </div>
     </div>
 
     <!-- Bloque inferior: Centro de ayuda + Perfil de sesión -->
@@ -60,7 +45,7 @@
                     {{ usuarioActivo()?.nombre ?? 'Usuario' }}
                 </div>
                 <div class="text-secondary x-small text-truncate">
-                    {{ usuarioActivo()?.rol === 'ADMIN' ? 'Tutor / Admin' : 'Opositor' }}
+                    {{ usuarioActivo()?.rol === 'ADMIN' ? 'Administradora' : 'Opositor' }}
                 </div>
             </div>
             <button type="button" class="btn btn-sm btn-link text-secondary p-1 logout-btn" (click)="cerrarSesion()"

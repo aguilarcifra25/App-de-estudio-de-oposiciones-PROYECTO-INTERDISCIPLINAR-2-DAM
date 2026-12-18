@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth/login';
 import { UsuarioService } from '../../services/usuario';
@@ -31,14 +31,12 @@ export class Navbar implements OnInit {
   });
 
   readonly tuEspacioItems: NavItem[] = [
-    { label: 'Resumen', route: '/resumen' },
-    { label: 'Temario', route: '/temario' },
-    { label: 'Tests', route: '/tests' },
-    { label: 'Etiquetas', route: '/etiquetas' },
-  ];
-
-  readonly gestionItems: NavItem[] = [
     { label: 'Usuarios', route: '/usuarios' },
+    { label: 'Etiquetas', route: '/etiquetas' },
+    { label: 'Test', route: '/test' },
+    { label: 'Estadisticas', route: '/realizaciones' },
+    { label: 'Preguntas', route: '/preguntas' },
+    { label: 'Examen', route: '/examen/1' },
   ];
 
   ngOnInit(): void {
