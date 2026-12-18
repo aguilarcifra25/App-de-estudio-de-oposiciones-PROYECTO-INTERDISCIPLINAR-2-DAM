@@ -16,7 +16,13 @@ export const routes: Routes = [
     { path: 'etiquetas/nueva', component: NuevaEtiquetaComponent },
     { path: 'test', component: TestsPage },
     { path: 'test/nuevo', component: TestForm},
-    {path: 'test/:id', component: TestDetailPage},
+    {
+        path: 'test/:id',
+        loadComponent: () =>
+            import('./components/test/test-detail-page/test-detail-page').then(
+            (m) => m.TestDetailPage
+            ),
+    },
     {
         path: 'test/:id/editar',
         loadComponent: () =>

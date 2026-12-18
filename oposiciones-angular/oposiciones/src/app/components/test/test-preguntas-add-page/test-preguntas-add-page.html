@@ -10,7 +10,7 @@
           </li>
           @if (testId()) {
             <li class="breadcrumb-item">
-              <a [routerLink]="['/test/:id', testId()]" class="text-decoration-none text-secondary">
+              <a [routerLink]="['/test', testId()]" class="text-decoration-none text-secondary">
                 {{ test()?.nombre || 'Detalle del test' }}
               </a>
             </li>
