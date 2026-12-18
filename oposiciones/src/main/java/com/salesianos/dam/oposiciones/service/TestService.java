@@ -33,7 +33,7 @@ public class TestService {
     @Transactional
     public TestResponse crearTest(CreateTestRequest req) {
         // Usuario creador por defecto (cargado en DataSeed)
-        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu")
+        Usuario creador = usuarioRepository.findByEmailIgnoreCase("admin@salesianos.edu")
                 .orElseGet(() -> usuarioRepository.findById(1L)
                         .orElseThrow(() -> new EntityNotFoundException("Usuario creador no encontrado")));
 

@@ -21,7 +21,7 @@ export class App {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
         const url = event.urlAfterRedirects;
-        this.mostrarNavbar.set(!url.startsWith('/login'));
+        this.mostrarNavbar.set(!url.startsWith('/login') && !url.startsWith('/register'));
       });
   }
 }
