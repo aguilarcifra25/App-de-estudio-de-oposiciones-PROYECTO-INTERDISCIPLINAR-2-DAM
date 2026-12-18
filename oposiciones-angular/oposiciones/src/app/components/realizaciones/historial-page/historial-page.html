@@ -42,6 +42,14 @@
           >
             Ver detalle
           </a>
+
+          <button
+            type="button"
+            class="btn btn-outline-danger rounded-3 ms-2"
+            (click)="abrirConfirmacion(realizacion.id)"
+          >
+            Borrar
+          </button>
         </div>
       </div>
     }
@@ -73,3 +81,53 @@
     }
   }
 </div>
+
+<dialog
+  #confirmacion
+  class="confirmacion"
+  aria-labelledby="titulo-confirmacion"
+  (close)="alCerrarConfirmacion()"
+  (cancel)="$event.preventDefault(); cerrarConfirmacion()"
+>
+  <div class="p-4">
+    <div class="icono-aviso mb-3">
+      !
+    </div>
+
+    <h2 id="titulo-confirmacion" class="h5 fw-bold text-dark mb-2">
+      Borrar realización
+    </h2>
+
+    <p class="text-secondary mb-4">
+      ¿Seguro que quieres borrar esta realización?
+      Esta acción no se puede deshacer.
+    </p>
+
+    @if (errorBorrado()) {
+      <div class="alert alert-danger">
+        {{ errorBorrado() }}
+      </div>
+    }
+
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-3"
+        [disabled]="borrando()"
+        (click)="cerrarConfirmacion()"
+        autofocus
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-danger rounded-3"
+        [disabled]="borrando()"
+        (click)="borrar()"
+      >
+        {{ borrando() ? 'Borrando...' : 'Borrar' }}
+      </button>
+    </div>
+  </div>
+</dialog>
