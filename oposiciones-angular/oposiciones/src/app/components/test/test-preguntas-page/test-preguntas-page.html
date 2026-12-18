@@ -1,0 +1,125 @@
+<div class="min-vh-100 bg-page-light">
+  <!-- Barra superior -->
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          @if (testId()) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/test', testId()]" class="text-decoration-none text-secondary">
+                Detalle del test
+              </a>
+            </li>
+          }
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Preguntas del test
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="container-fluid py-4 px-4 px-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      @if (testId()) {
+        <a [routerLink]="['/test', testId()]" class="btn btn-outline-secondary btn-sm">
+          ← Volver al detalle del test
+        </a>
+        <a
+          [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
+          class="btn btn-primary btn-sm"
+        >
+          Añadir preguntas
+        </a>
+      } @else {
+        <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+          ← Volver al catálogo
+        </a>
+      }
+    </div>
+
+    @if (cargando()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <div class="text-secondary small">Cargando preguntas del test...</div>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <div class="alert alert-danger mb-3" role="alert">
+            {{ error() }}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            @if (testId()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="cargarPreguntas()"
+              >
+                Reintentar
+              </button>
+            }
+            <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+              Volver al catálogo de tests
+            </a>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h1 class="h5 fw-semibold text-dark mb-0">
+              Preguntas del test ({{ preguntasOrdenadas().length }})
+            </h1>
+          </div>
+
+          @if (preguntasOrdenadas().length === 0) {
+            <div class="text-center py-5">
+              <p class="text-secondary mb-3">Este test no tiene preguntas</p>
+              <a
+                [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
+                class="btn btn-primary btn-sm"
+              >
+                Añadir preguntas
+              </a>
+            </div>
+          } @else {
+            <ol class="list-group list-group-flush">
+              @for (pregunta of preguntasOrdenadas(); track pregunta.id ?? pregunta.preguntaId) {
+                <li
+                  class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3"
+                >
+                  <div class="d-flex gap-2">
+                    <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
+                    <span class="text-dark">{{ pregunta.enunciado }}</span>
+                  </div>
+
+                  <span class="badge bg-light text-dark border text-nowrap">
+                    {{ pregunta.puntuacion | number: '1.0-2' }} pts
+                  </span>
+                </li>
+              }
+            </ol>
+
+            <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-2">
+              <span class="text-secondary small me-2">Total de puntos:</span>
+              <span class="fw-bold text-dark fs-6">
+                {{ totalPuntos() | number: '1.0-2' }} pts
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>

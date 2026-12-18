@@ -55,6 +55,17 @@
                   : 'Guardar respuesta'
               }}
             </button>
+
+            @if (respuestasGuardadas().includes(pregunta.id)) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary rounded-3 px-4 mt-3 ms-2"
+                [disabled]="guardando()"
+                (click)="borrarRespuesta(pregunta.id)"
+              >
+                Dejar en blanco
+              </button>
+            }
           }
 
           @if (mensajesExito()[pregunta.id]; as mensaje) {

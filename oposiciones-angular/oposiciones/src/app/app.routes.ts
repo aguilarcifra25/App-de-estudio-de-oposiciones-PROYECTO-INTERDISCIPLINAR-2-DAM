@@ -42,6 +42,13 @@ export const routes: Routes = [
         path: 'test/:id',
         component: TestDetailPage,
         canActivate: [authGuard],
+    {
+        path: 'test/:id',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./components/test/test-detail-page/test-detail-page').then(
+            (m) => m.TestDetailPage
+            ),
     },
     {
         path: 'test/:id/editar',

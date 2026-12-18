@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/tests")
@@ -70,5 +71,10 @@ public class TestController {
                 .toUri();
 
         return ResponseEntity.created(location).body(creada);
+    }
+
+    @GetMapping("/{id}/preguntas")
+    public List<PreguntaTestResponse> preguntasDelTest(@PathVariable Long id) {
+        return testService.preguntasDelTest(id);
     }
 }
