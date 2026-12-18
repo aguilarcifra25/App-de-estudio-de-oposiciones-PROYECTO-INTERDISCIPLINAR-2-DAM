@@ -37,6 +37,14 @@ class RespuestaServiceTest {
     @InjectMocks
     private RespuestaService respuestaService;
 
+    private Pregunta preguntaConRespuestas(Respuesta... respuestas) {
+        Pregunta pregunta = Pregunta.builder().id(1L).enunciado("¿Clave primaria?").build();
+        for (Respuesta r : respuestas) {
+            pregunta.addRespuesta(r);
+        }
+        return pregunta;
+    }
+
     @Test
     void listarDevuelveLasRespuestasDeLaPregunta() {
         when(preguntaRepository.existsById(1L)).thenReturn(true);
@@ -179,5 +187,74 @@ class RespuestaServiceTest {
                 .isInstanceOf(PreguntaNoEncontradaException.class);
 
         verifyNoInteractions(respuestaRepository);
+    }
+
+    @Test
+    void borrarQuitaLaRespuestaDeLaPregunta() {
+        Pregunta pregunta = preguntaConRespuestas(
+                Respuesta.builder().id(10L).texto("@Id").correcta(true).build(),
+                Respuesta.builder().id(11L).texto("@Key").correcta(false).build(),
+                Respuesta.builder().id(12L).texto("@PrimaryKey").correcta(false).build()
+        );
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+
+        respuestaService.borrar(1L, 12L);
+
+        assertThat(pregunta.getRespuestas()).hasSize(2);
+        assertThat(pregunta.getRespuestas()).extracting(Respuesta::getId).containsExactly(10L, 11L);
+    }
+
+    @Test
+    void borrarDejandoUnaSolaLanzaExcepcion() {
+        Pregunta pregunta = preguntaConRespuestas(
+                Respuesta.builder().id(10L).texto("@Id").correcta(true).build(),
+                Respuesta.builder().id(11L).texto("@Key").correcta(false).build()
+        );
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+
+        assertThatThrownBy(() -> respuestaService.borrar(1L, 11L))
+                .isInstanceOf(RespuestasNoValidasException.class)
+                .hasMessage("No se puede borrar: la pregunta debe conservar al menos 2 respuestas");
+
+        assertThat(pregunta.getRespuestas()).hasSize(2);
+    }
+
+    @Test
+    void borrarLaUnicaCorrectaLanzaExcepcion() {
+        Pregunta pregunta = preguntaConRespuestas(
+                Respuesta.builder().id(10L).texto("@Id").correcta(true).build(),
+                Respuesta.builder().id(11L).texto("@Key").correcta(false).build(),
+                Respuesta.builder().id(12L).texto("@PrimaryKey").correcta(false).build()
+        );
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+
+        assertThatThrownBy(() -> respuestaService.borrar(1L, 10L))
+                .isInstanceOf(RespuestasNoValidasException.class)
+                .hasMessage("No se puede borrar la única respuesta correcta de la pregunta");
+
+        assertThat(pregunta.getRespuestas()).hasSize(3);
+    }
+
+    @Test
+    void borrarRespuestaInexistenteLanzaExcepcion() {
+        Pregunta pregunta = preguntaConRespuestas(
+                Respuesta.builder().id(10L).texto("@Id").correcta(true).build(),
+                Respuesta.builder().id(11L).texto("@Key").correcta(false).build(),
+                Respuesta.builder().id(12L).texto("@PrimaryKey").correcta(false).build()
+        );
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+
+        assertThatThrownBy(() -> respuestaService.borrar(1L, 99L))
+                .isInstanceOf(RespuestaNoEncontradaException.class)
+                .hasMessage("No existe la respuesta 99 en la pregunta 1");
+    }
+
+    @Test
+    void borrarEnPreguntaInexistenteLanzaExcepcion() {
+        when(preguntaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> respuestaService.borrar(99L, 10L))
+                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .hasMessage("No existe la pregunta con id 99");
     }
 }

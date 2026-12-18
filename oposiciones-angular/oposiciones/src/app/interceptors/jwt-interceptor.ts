@@ -19,8 +19,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
     return next(authReq).pipe(
         catchError((error: HttpErrorResponse) => {
-            // Si el backend responde 401 y NO es la petición de login, el token caducó o no es válido
-            if (error.status === 403 && !req.url.includes('/auth/login')) {
+            if (error.status === 401 && !req.url.includes('/auth/login')) {
                 authService.logout();
                 router.navigate(['/login']);
             }

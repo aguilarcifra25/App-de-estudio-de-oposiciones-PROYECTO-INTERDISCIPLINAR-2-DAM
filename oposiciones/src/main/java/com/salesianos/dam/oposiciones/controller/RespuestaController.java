@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,5 +55,12 @@ public class RespuestaController {
                                                         @PathVariable Long respuestaId,
                                                         @Valid @RequestBody ActualizarRespuestaRequest request) {
         return ResponseEntity.ok(respuestaService.actualizar(preguntaId, respuestaId, request));
+    }
+
+    @DeleteMapping("/{respuestaId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> borrar(@PathVariable Long preguntaId, @PathVariable Long respuestaId) {
+        respuestaService.borrar(preguntaId, respuestaId);
+        return ResponseEntity.noContent().build();
     }
 }
