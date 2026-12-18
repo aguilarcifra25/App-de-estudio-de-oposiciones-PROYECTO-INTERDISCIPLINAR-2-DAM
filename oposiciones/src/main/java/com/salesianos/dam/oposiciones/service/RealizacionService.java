@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
 import com.salesianos.dam.oposiciones.model.*;
@@ -9,6 +10,10 @@ import com.salesianos.dam.oposiciones.repo.RespuestaUsuarioRepository;
 import com.salesianos.dam.oposiciones.repo.TestRepository;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -129,5 +134,39 @@ public class RealizacionService {
         realizacionRepository.save(realizacion);
 
         return RealizacionDto.from(realizacion);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<RealizacionDto> listar(
+            Long usuarioId,
+            int page,
+            int size
+    ) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "fechaInicio")
+        );
+
+        Page<RealizacionDto> realizaciones = realizacionRepository
+                .findByUsuarioId(usuarioId, pageable)
+                .map(RealizacionDto::from);
+
+        return PageResponse.of(realizaciones);
+    }
+
+    @Transactional(readOnly = true)
+    public RealizacionDetalleDto detalle(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Realización no encontrada"
+                ));
+
+        List<PreguntaTest> preguntas = preguntaTestRepository
+                .findExamenByTestId(realizacion.getTest().getId());
+
+        return RealizacionDetalleDto.from(realizacion, preguntas);
     }
 }
