@@ -101,4 +101,14 @@ public class TestController {
         testService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/simulacro")
+    public ResponseEntity<TestResponse> crearSimulacro(@Valid @RequestBody SimulacroCrearDto req) {
+        TestResponse creado = testService.crearSimulacro(req, 1L);
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/tests/{id}")
+                .buildAndExpand(creado.id())
+                .toUri();
+        return ResponseEntity.created(location).body(creado);
+    }
 }

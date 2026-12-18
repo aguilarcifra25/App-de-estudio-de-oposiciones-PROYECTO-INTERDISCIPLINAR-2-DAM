@@ -214,8 +214,58 @@ public class TestService {
         testRepository.delete(test);
     }
 
+<<<<<<< HEAD
     @Transactional(readOnly = true)
     public List<EtiquetaNotaMediaDto> notaMediaPorEtiqueta(Long usuarioId){
         return estadisticasTestRepository.calcularNotaMediaPorEtiqueta(usuarioId, Estado.ENVIADA);
+=======
+    @Transactional
+    public TestResponse crearSimulacro(SimulacroCrearDto req, Long usuarioId) {
+        // 1. La etiqueta existe. Si no: 404
+        Etiqueta etiqueta = etiquetaRepository.findById(req.etiquetaId())
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "Etiqueta no encontrada con id: " + req.etiquetaId()));
+
+        Usuario creador = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        "Usuario creador no encontrado con id: " + usuarioId));
+
+        // 2. Preguntas activas disponibles en tests con esa etiqueta (sin repetir)
+        List<Pregunta> disponibles = new java.util.ArrayList<>(
+                preguntaTestRepository.findPreguntasActivasByEtiquetaId(etiqueta.getId()));
+
+        // 3. Comprobar disponibilidad
+        if (req.numeroPreguntas() > disponibles.size()) {
+            throw new IllegalArgumentException(
+                    "Solo hay " + disponibles.size() + " preguntas disponibles para esta etiqueta.");
+        }
+
+        // 4. Elegir N al azar sin repetir
+        java.util.Collections.shuffle(disponibles);
+        List<Pregunta> seleccionadas = disponibles.subList(0, req.numeroPreguntas());
+
+        // 5. Crear el Test y sus PreguntaTest (1 punto, orden 1..N)
+        String nombre = "Simulacro " + etiqueta.getNombre() + " " + java.time.LocalDate.now();
+        Test simulacro = Test.builder()
+                .nombre(nombre)
+                .descripcion("Simulacro generado automáticamente para la etiqueta " + etiqueta.getNombre())
+                .activo(true)
+                .creador(creador)
+                .etiquetas(new HashSet<>(Set.of(etiqueta)))
+                .build();
+
+        int orden = 1;
+        for (Pregunta pregunta : seleccionadas) {
+            PreguntaTest linea = PreguntaTest.builder()
+                    .pregunta(pregunta)
+                    .puntuacion(java.math.BigDecimal.ONE)
+                    .orden(orden++)
+                    .build();
+            simulacro.addPregunta(linea);
+        }
+
+        Test guardado = testRepository.save(simulacro);
+        return TestResponse.of(guardado);
+>>>>>>> dd92a59 (Simalacro)
     }
 }
