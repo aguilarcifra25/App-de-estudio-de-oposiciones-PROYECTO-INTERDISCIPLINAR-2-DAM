@@ -54,3 +54,7 @@ Trabajar en la seguridad
 17:30 - 18:30
 
 Trabajar en la seguridad
+
+21:30 - 22:45
+
+Terminar la seguridad
