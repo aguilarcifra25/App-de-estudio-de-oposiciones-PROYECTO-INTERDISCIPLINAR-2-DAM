@@ -50,9 +50,18 @@
             <div class="card-body p-4">
                 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
                     <h1 class="h3 fw-bold text-dark mb-0">{{ detalle.nombre }}</h1>
-                    <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
-                        Editar
-                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (preguntasOrdenadas().length > 0) {
+                        <a [routerLink]="['/examen', detalle.id]" class="btn btn-primary btn-sm">
+                            Realizar test
+                        </a>
+                        }
+                        @if (esAdmin()) {
+                        <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
+                            Editar
+                        </a>
+                        }
+                    </div>
                 </div>
 
                 <p class="text-secondary mb-3">
@@ -79,6 +88,7 @@
                     <h2 class="h5 fw-semibold text-dark mb-0">
                         Preguntas ({{ preguntasOrdenadas().length }})
                     </h2>
+                    @if (esAdmin()) {
                     <div class="d-flex flex-wrap gap-2">
                         <a [routerLink]="['/test', detalle.id, 'preguntas']" class="btn btn-outline-secondary btn-sm">
                             Ver lista de preguntas
@@ -87,14 +97,18 @@
                             + Añadir pregunta
                         </a>
                     </div>
+                    }
                 </div>
 
                 @if (preguntasOrdenadas().length === 0) {
                 <div class="text-center py-4 text-secondary small">
                     <p class="mb-3">Este test todavía no tiene preguntas asignadas.</p>
-                    <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']" class="btn btn-outline-primary btn-sm">
+                    @if (esAdmin()) {
+                    <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']"
+                        class="btn btn-outline-primary btn-sm">
                         + Añadir la primera pregunta
                     </a>
+                    }
                 </div>
                 } @else {
                 <ol class="list-group list-group-flush">

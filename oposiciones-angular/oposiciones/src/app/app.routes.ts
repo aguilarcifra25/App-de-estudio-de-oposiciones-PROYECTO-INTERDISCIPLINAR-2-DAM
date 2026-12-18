@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { roleGuard } from './guards/role.guard';
 import { LoginPage } from './components/auth/login-page/login-page';
 import { UsuarioPage } from './components/usuario/usuario-page/usuario-page';
 import { EtiquetaPage } from './components/etiqueta/etiquetas-page/etiquetas-page';
@@ -9,38 +10,43 @@ import { TestForm } from './components/test/test-form/test-form';
 import { PanelEstadisticasPage } from './components/realizaciones/panel-estadisticas-page/panel-estadisticas-page';
 import { ExamenPage } from './components/realizaciones/examen-page/examen-page';
 import { TestDetailPage } from './components/test/test-detail-page/test-detail-page';
+import { UsuarioPerfilPage } from './components/usuario/usuario-perfil-page/usuario-perfil-page';
 
 export const routes: Routes = [
+    // Públicas
     { path: 'login', component: LoginPage },
-    { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
+    {
+        path: 'register',
+        loadComponent: () =>
+            import('./components/auth/register-page/register-page').then((m) => m.RegisterPage),
+    },
+
+    { path: '', redirectTo: 'test', pathMatch: 'full' },
+
+    // Solo ADMIN
     {
         path: 'usuarios',
         component: UsuarioPage,
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
     },
     {
         path: 'etiquetas',
         component: EtiquetaPage,
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
     },
     {
         path: 'etiquetas/nueva',
         component: NuevaEtiquetaComponent,
-        canActivate: [authGuard],
-    },
-  {
-        path: 'test',
-        component: TestsPage,
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
     },
     {
         path: 'test/nuevo',
         component: TestForm,
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
     },
     {
         path: 'test/:id/preguntas/anadir',
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>
             import('./components/test/test-preguntas-add-page/test-preguntas-add-page').then(
                 (m) => m.TestPreguntasAddPage,
@@ -48,7 +54,7 @@ export const routes: Routes = [
     },
     {
         path: 'test/:id/preguntas',
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>
             import('./components/test/test-preguntas-page/test-preguntas-page').then(
                 (m) => m.TestPreguntasPage,
@@ -56,9 +62,42 @@ export const routes: Routes = [
     },
     {
         path: 'test/:id/editar',
-        canActivate: [authGuard],
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
         loadComponent: () =>
             import('./components/test/test-edit-page/test-edit-page').then((m) => m.TestEditPage),
+    },
+    {
+        path: 'preguntas/nueva',
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
+    },
+    {
+        path: 'preguntas/:id/editar',
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
+    },
+    {
+        path: 'preguntas/:id',
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
+        loadComponent: () =>
+            import('./components/pregunta/pregunta-detalle/pregunta-detalle').then(
+                (m) => m.PreguntaDetalle,
+            ),
+    },
+    {
+        path: 'preguntas',
+        canActivate: [authGuard, roleGuard(['ADMIN'])],
+        loadComponent: () =>
+            import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
+    },
+
+    // Accesibles para ADMIN y USER
+    {
+        path: 'test',
+        component: TestsPage,
+        canActivate: [authGuard],
     },
     {
         path: 'test/:id',
@@ -76,33 +115,10 @@ export const routes: Routes = [
         canActivate: [authGuard],
     },
     {
-        path: 'preguntas/nueva',
+        path: 'perfil',
+        component: UsuarioPerfilPage,
         canActivate: [authGuard],
-        loadComponent: () =>
-            import('./components/pregunta/pregunta-form/pregunta-form').then((m) => m.PreguntaForm),
     },
-    {
-        path: 'preguntas/:id/editar',
-        canActivate: [authGuard],
-        loadComponent: () =>
-            import('./components/pregunta/pregunta-editar/pregunta-editar').then((m) => m.PreguntaEditar),
-    },
-    {
-        path: 'preguntas/:id',
-        canActivate: [authGuard],
-        loadComponent: () =>
-            import('./components/pregunta/pregunta-detalle/pregunta-detalle').then((m) => m.PreguntaDetalle),
-    },
-    {
-        path: 'preguntas',
-        canActivate: [authGuard],
-        loadComponent: () =>
-            import('./components/pregunta/preguntas-page/preguntas-page').then((m) => m.PreguntasPage),
-    },
-    {
-        path: 'register',
-        loadComponent: () =>
-            import('./components/auth/register-page/register-page').then((m) => m.RegisterPage),
-    },
-    { path: '**', redirectTo: 'usuarios' },
+
+    { path: '**', redirectTo: 'test' },
 ];

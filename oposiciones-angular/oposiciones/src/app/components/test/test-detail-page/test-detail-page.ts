@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TestDetalle } from '../../../interfaces/test';
 import { TestService } from '../../../services/tests';
+import { UsuarioService } from '../../../services/usuario';
 
 @Component({
   selector: 'app-test-detail-page',
@@ -13,11 +14,13 @@ import { TestService } from '../../../services/tests';
 export class TestDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly testService = inject(TestService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly test = signal<TestDetalle | null>(null);
   readonly cargando = signal<boolean>(true);
   readonly error = signal<string | null>(null);
+  readonly esAdmin = signal<boolean>(false);
 
   // Preguntas ordenadas ascendentemente por el campo 'orden'
   readonly preguntasOrdenadas = computed(() => {
@@ -29,6 +32,14 @@ export class TestDetailPage implements OnInit {
   });
 
   ngOnInit(): void {
+    this.usuarioService
+      .getMe()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (usuario) => this.esAdmin.set(usuario.rol === 'ADMIN'),
+        error: () => this.esAdmin.set(false),
+      });
+
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
