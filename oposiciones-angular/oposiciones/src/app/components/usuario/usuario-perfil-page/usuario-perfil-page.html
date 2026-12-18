@@ -1,0 +1,46 @@
+<div class="container py-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center"
+            style="width: 52px; height: 52px;">
+            {{ (usuario()?.nombre ?? 'U').slice(0, 2).toUpperCase() }}
+        </div>
+        <div>
+            <h1 class="h4 fw-bold text-dark mb-0">{{ usuario()?.nombre ?? 'Mi perfil' }}</h1>
+            <p class="text-secondary small mb-0">{{ usuario()?.email }}</p>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'ESTADISTICAS'"
+                (click)="pestanaActiva.set('ESTADISTICAS')">
+                Estadísticas
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'DATOS'"
+                (click)="pestanaActiva.set('DATOS')">
+                Mis datos
+            </button>
+        </li>
+    </ul>
+
+    @if (pestanaActiva() === 'ESTADISTICAS') {
+    <app-panel-estadisticas-page />
+    } @else {
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="text-secondary small">Nombre</label>
+                    <div class="fw-semibold text-dark">{{ usuario()?.nombre }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-secondary small">Correo electrónico</label>
+                    <div class="fw-semibold text-dark">{{ usuario()?.email }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

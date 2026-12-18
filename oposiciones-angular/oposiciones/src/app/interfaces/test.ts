@@ -22,6 +22,7 @@ export interface PreguntaTest {
   enunciado: string;
   puntuacion: number;
   orden: number;
+  activa?: boolean;
 }
 
 /**
@@ -59,3 +60,15 @@ export interface TestFiltro {
 }
 
 export type PaginaTest = PageResponse<Test>;
+
+export interface EtiquetaNotaMedia {
+  etiquetaId: number;
+  etiqueta: string;
+  notaMedia: number;
+  numRealizaciones: number;
+}
+
+export interface SimulacroCreateRequest {
+  etiquetaId: number;
+  numeroPreguntas: number;
+}

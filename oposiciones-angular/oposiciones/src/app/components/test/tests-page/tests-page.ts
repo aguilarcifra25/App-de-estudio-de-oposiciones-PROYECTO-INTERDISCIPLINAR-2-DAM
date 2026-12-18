@@ -4,6 +4,7 @@ import { Etiqueta } from '../../../interfaces/etiqueta';
 import { Test } from '../../../interfaces/test';
 import { EtiquetaService } from '../../../services/etiquetas';
 import { TestService } from '../../../services/tests';
+import { UsuarioService } from '../../../services/usuario';
 
 @Component({
   selector: 'app-tests-page',
@@ -16,7 +17,8 @@ export class TestsPage implements OnInit {
   private readonly testService = inject(TestService);
   private readonly etiquetaService = inject(EtiquetaService);
 
-  private readonly btnCancelarBorrar = viewChild<ElementRef<HTMLButtonElement>>('btnCancelarBorrar');
+  private readonly usuarioService = inject(UsuarioService);
+  readonly esAdmin = signal(false);
 
   readonly tests = signal<Test[]>([]);
   readonly etiquetas = signal<Etiqueta[]>([]);
@@ -32,6 +34,10 @@ export class TestsPage implements OnInit {
   ngOnInit(): void {
     this.cargarEtiquetas();
     this.cargarTests();
+    this.usuarioService.getMe().subscribe({
+      next: (u) => this.esAdmin.set(u.rol === 'ADMIN'),
+      error: () => this.esAdmin.set(false),
+    });
   }
 
   private cargarEtiquetas(): void {
@@ -80,11 +86,6 @@ export class TestsPage implements OnInit {
   abrirConfirmacionBorrar(test: Test): void {
     this.mensajeExito.set(null);
     this.testABorrar.set(test);
-
-    // Foco inicial en el botón "Cancelar"
-    setTimeout(() => {
-      this.btnCancelarBorrar()?.nativeElement.focus();
-    }, 0);
   }
 
   cancelarBorrar(): void {

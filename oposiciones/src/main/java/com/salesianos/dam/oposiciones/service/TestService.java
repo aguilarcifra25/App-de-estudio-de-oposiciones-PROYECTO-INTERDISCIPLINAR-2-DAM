@@ -5,8 +5,6 @@ import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
-
-
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,10 +12,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,11 +26,12 @@ public class TestService {
     private final EtiquetaRepository etiquetaRepository;
     private final PreguntaRepository preguntaRepository;
     private final PreguntaTestRepository preguntaTestRepository;
-    private final RealizacionRepository realizacionRepository;
+    private final EstadisticasTestRepository estadisticasTestRepository;
+
     @Transactional
     public TestResponse crearTest(CreateTestRequest req) {
         // Usuario creador por defecto (cargado en DataSeed)
-        Usuario creador = usuarioRepository.findByEmailIgnoreCase("admin@salesianos.edu")
+        Usuario creador = usuarioRepository.findByEmail("admin@salesianos.edu")
                 .orElseGet(() -> usuarioRepository.findById(1L)
                         .orElseThrow(() -> new EntityNotFoundException("Usuario creador no encontrado")));
 
@@ -108,8 +106,6 @@ public class TestService {
             }
         }
 
-        // Solo se actualizan nombre, descripcion y etiquetas
-        // NO se tocan id, creador, fechaCreacion, activo ni preguntas
         test.setNombre(req.nombre().trim());
         test.setDescripcion(req.descripcion());
         test.setEtiquetas(etiquetas);
@@ -123,7 +119,10 @@ public class TestService {
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new TestNoEncontradoException(testId));
 
-      
+        // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new TestConflictoException("No se pueden añadir preguntas a un test que ya tiene realizaciones");
+        // }
 
         Pregunta pregunta = preguntaRepository.findById(req.preguntaId())
                 .orElseThrow(() -> new TestNoEncontradoException(
@@ -166,9 +165,10 @@ public class TestService {
                 .orElseThrow(() -> new TestNoEncontradoException(
                         "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
 
-        if (realizacionRepository.existsByTestId(testId)) {
-             throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
-        }
+        // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
+        // if (realizacionRepository.existsByTestId(testId)) {
+        //     throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
+        // }
 
         if (preguntaTestRepository.existsByTestIdAndOrdenAndPreguntaIdNot(testId, req.orden(), preguntaId)) {
             throw new TestConflictoException("Ya existe otra pregunta en el test con el orden " + req.orden());
@@ -190,9 +190,7 @@ public class TestService {
                 .orElseThrow(() -> new TestNoEncontradoException(
                         "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
 
-        // 3. El test no tiene realizaciones (si las tiene: 409)
-        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
-        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
+        // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
         // if (realizacionRepository.existsByTestId(testId)) {
         //     throw new TestConflictoException("No se pueden quitar preguntas de un test que ya tiene realizaciones");
         // }
@@ -201,18 +199,25 @@ public class TestService {
     }
 
     @Transactional
-    public void eliminar(Long id){
+    public void eliminar(Long id) {
         Test test = testRepository.findById(id)
                 .orElseThrow(() -> new TestNoEncontradoException(id));
 
-         if (realizacionRepository.existsByTestId(id)) {
-             if (test.isActivo()) {
-                 test.setActivo(false);
-                 testRepository.save(test);
-             }
-             return;
-         }
+        // TODO (Carril D): Cuando añadan existsByTestId(Long testId) en RealizacionRepository, descomentar:
+        // if (realizacionRepository.existsByTestId(id)) {
+        //     if (test.isActivo()) {
+        //         test.setActivo(false);
+        //         testRepository.save(test);
+        //     }
+        //     return;
+        // }
+
         testRepository.delete(test);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EtiquetaNotaMediaDto> notaMediaPorEtiqueta(Long usuarioId) {
+        return estadisticasTestRepository.calcularNotaMediaPorEtiqueta(usuarioId, Estado.ENVIADA);
     }
 
     @Transactional
@@ -227,21 +232,21 @@ public class TestService {
                         "Usuario creador no encontrado con id: " + usuarioId));
 
         // 2. Preguntas activas disponibles en tests con esa etiqueta (sin repetir)
-        List<Pregunta> disponibles = new java.util.ArrayList<>(
+        List<Pregunta> disponibles = new ArrayList<>(
                 preguntaTestRepository.findPreguntasActivasByEtiquetaId(etiqueta.getId()));
 
-        // 3. Comprobar disponibilidad
+        // 3. Si numeroPreguntas > disponibles -> 400
         if (req.numeroPreguntas() > disponibles.size()) {
             throw new IllegalArgumentException(
                     "Solo hay " + disponibles.size() + " preguntas disponibles para esta etiqueta.");
         }
 
         // 4. Elegir N al azar sin repetir
-        java.util.Collections.shuffle(disponibles);
+        Collections.shuffle(disponibles);
         List<Pregunta> seleccionadas = disponibles.subList(0, req.numeroPreguntas());
 
         // 5. Crear el Test y sus PreguntaTest (1 punto, orden 1..N)
-        String nombre = "Simulacro " + etiqueta.getNombre() + " " + java.time.LocalDate.now();
+        String nombre = "Simulacro " + etiqueta.getNombre() + " " + LocalDate.now();
         Test simulacro = Test.builder()
                 .nombre(nombre)
                 .descripcion("Simulacro generado automáticamente para la etiqueta " + etiqueta.getNombre())
@@ -254,7 +259,7 @@ public class TestService {
         for (Pregunta pregunta : seleccionadas) {
             PreguntaTest linea = PreguntaTest.builder()
                     .pregunta(pregunta)
-                    .puntuacion(java.math.BigDecimal.ONE)
+                    .puntuacion(BigDecimal.ONE)
                     .orden(orden++)
                     .build();
             simulacro.addPregunta(linea);

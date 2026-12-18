@@ -55,25 +55,21 @@
         <div class="card border rounded-4 shadow-none mb-4">
             <div class="card-body p-4">
                 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <h1 class="h3 fw-bold text-dark mb-0">{{ detalle.nombre }}</h1>
-                        @if (detalle.activo === false) {
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle text-nowrap">
-                            <span aria-hidden="true">⊘</span> Inactivo
-                        </span>
-                        }
-                    </div>
+                    <h1 class="h3 fw-bold text-dark mb-0">{{ detalle.nombre }}</h1>
                     <div class="d-flex flex-wrap gap-2">
+                        @if (preguntasOrdenadas().length > 0) {
+                        <a [routerLink]="['/examen', detalle.id]" class="btn btn-primary btn-sm">
+                            Realizar test
+                        </a>
+                        }
+                        @if (esAdmin()) {
                         <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
                             Editar
                         </a>
-                        <button
-                            type="button"
-                            class="btn btn-outline-danger btn-sm"
-                            (click)="abrirConfirmacionBorrar()"
-                        >
+                        <button type="button" class="btn btn-outline-danger btn-sm" (click)="abrirConfirmacionBorrar()">
                             Borrar test
                         </button>
+                        }
                     </div>
                 </div>
 
@@ -101,6 +97,7 @@
                     <h2 class="h5 fw-semibold text-dark mb-0">
                         Preguntas ({{ preguntasOrdenadas().length }})
                     </h2>
+                    @if (esAdmin()) {
                     <div class="d-flex flex-wrap gap-2">
                         <a [routerLink]="['/test', detalle.id, 'preguntas']" class="btn btn-outline-secondary btn-sm">
                             Ver lista de preguntas
@@ -109,22 +106,32 @@
                             + Añadir pregunta
                         </a>
                     </div>
+                    }
                 </div>
 
                 @if (preguntasOrdenadas().length === 0) {
                 <div class="text-center py-4 text-secondary small">
                     <p class="mb-3">Este test todavía no tiene preguntas asignadas.</p>
-                    <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']" class="btn btn-outline-primary btn-sm">
+                    @if (esAdmin()) {
+                    <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']"
+                        class="btn btn-outline-primary btn-sm">
                         + Añadir la primera pregunta
                     </a>
+                    }
                 </div>
                 } @else {
                 <ol class="list-group list-group-flush">
                     @for (pregunta of preguntasOrdenadas(); track pregunta.preguntaId) {
-                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3">
-                        <div class="d-flex gap-2">
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3"
+                        [class.opacity-50]="pregunta.activa === false">
+                        <div class="d-flex gap-2 align-items-start">
                             <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
-                            <span class="text-dark">{{ pregunta.enunciado }}</span>
+                            <div>
+                                <span class="text-dark">{{ pregunta.enunciado }}</span>
+                                @if (pregunta.activa === false) {
+                                <span class="badge bg-secondary-subtle text-secondary border ms-2">Inactiva</span>
+                                }
+                            </div>
                         </div>
 
                         <span class="badge bg-light text-dark border text-nowrap">
@@ -141,63 +148,42 @@
 </div>
 
 <!-- Diálogo de confirmación de borrado (HU-26) -->
-@if (mostrarConfirmacionBorrar() && test(); as detalle) {
-    <div
-        class="modal fade show d-block"
-        tabindex="-1"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-borrar-test-detalle"
-        style="background-color: rgba(0, 0, 0, 0.5);"
-        (keydown.escape)="cancelarBorrar()"
-    >
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header border-bottom">
-                    <h2 id="titulo-borrar-test-detalle" class="modal-title h5 fw-semibold text-dark mb-0">
-                        Borrar test
-                    </h2>
-                    <button
-                        type="button"
-                        class="btn-close"
-                        aria-label="Cerrar"
-                        [disabled]="borrando()"
-                        (click)="cancelarBorrar()"
-                    ></button>
-                </div>
+@if (esAdmin() && mostrarConfirmacionBorrar() && test(); as detalle) {
+<div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+    aria-labelledby="titulo-borrar-test-detalle" style="background-color: rgba(0, 0, 0, 0.5);"
+    (keydown.escape)="cancelarBorrar()">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h2 id="titulo-borrar-test-detalle" class="modal-title h5 fw-semibold text-dark mb-0">
+                    Borrar test
+                </h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="borrando()"
+                    (click)="cancelarBorrar()"></button>
+            </div>
 
-                <div class="modal-body">
-                    <p class="fw-medium text-dark mb-2">{{ detalle.nombre }}</p>
-                    <p class="text-secondary small mb-0">
-                        Si el test ya se ha realizado, se desactivará en lugar de borrarse.
-                        Los resultados de los usuarios se conservan.
-                    </p>
-                </div>
+            <div class="modal-body">
+                <p class="fw-medium text-dark mb-2">{{ detalle.nombre }}</p>
+                <p class="text-secondary small mb-0">
+                    Si el test ya se ha realizado, se desactivará en lugar de borrarse.
+                    Los resultados de los usuarios se conservan.
+                </p>
+            </div>
 
-                <div class="modal-footer border-top">
-                    <button
-                        #btnCancelarBorrar
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        [disabled]="borrando()"
-                        (click)="cancelarBorrar()"
-                    >
-                        Cancelar
-                    </button>
-                    <button
-                        type="button"
-                        class="btn btn-danger btn-sm"
-                        [disabled]="borrando()"
-                        (click)="confirmarBorrar()"
-                    >
-                        @if (borrando()) {
-                            Borrando...
-                        } @else {
-                            Borrar test
-                        }
-                    </button>
-                </div>
+            <div class="modal-footer border-top">
+                <button #btnCancelarBorrar type="button" class="btn btn-outline-secondary btn-sm"
+                    [disabled]="borrando()" (click)="cancelarBorrar()">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="borrando()" (click)="confirmarBorrar()">
+                    @if (borrando()) {
+                    Borrando...
+                    } @else {
+                    Borrar test
+                    }
+                </button>
             </div>
         </div>
     </div>
+</div>
 }

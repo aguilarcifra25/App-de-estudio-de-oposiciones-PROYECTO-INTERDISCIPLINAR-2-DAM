@@ -4,11 +4,13 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PageResponse } from '../interfaces/page-response'; // Ajusta la ruta si es necesario
 import {
+  EtiquetaNotaMedia,
   Test,
   TestCreateRequest,
   TestDetalle,
   TestFiltro,
   TestUpdateRequest,
+  SimulacroCreateRequest
 } from '../interfaces/test';
 
 @Injectable({
@@ -46,5 +48,13 @@ export class TestService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getNotasMediasPorEtiqueta(): Observable<EtiquetaNotaMedia[]>{
+    return this.http.get<EtiquetaNotaMedia[]>(`${environment.apiUrl}/estadisticas/etiquetas`);
+  }
+
+  crearSimulacro(payload: SimulacroCreateRequest): Observable<Test> {
+      return this.http.post<Test>(`${this.apiUrl}/simulacro`, payload);
   }
 }

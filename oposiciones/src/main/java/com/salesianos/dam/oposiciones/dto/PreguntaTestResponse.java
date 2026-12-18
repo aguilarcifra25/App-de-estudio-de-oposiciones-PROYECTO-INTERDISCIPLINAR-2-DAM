@@ -9,7 +9,8 @@ public record PreguntaTestResponse(
         Long preguntaId,
         String enunciado,
         BigDecimal puntuacion,
-        Integer orden
+        Integer orden,
+        boolean activa
 ) {
     public static PreguntaTestResponse of(PreguntaTest pt) {
         return new PreguntaTestResponse(
@@ -17,7 +18,8 @@ public record PreguntaTestResponse(
                 pt.getPregunta().getId(),
                 pt.getPregunta().getEnunciado(),
                 pt.getPuntuacion(),
-                pt.getOrden()
+                pt.getOrden(),
+                pt.getPregunta().isActiva()
         );
     }
 }

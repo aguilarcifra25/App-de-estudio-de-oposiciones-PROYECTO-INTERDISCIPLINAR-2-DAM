@@ -68,3 +68,7 @@ Revisar PR y fixes
 9:00 - 11:00
 
 Capacidad de registrar un usuario y leerlos dinámicamente
+
+11:30 - 14:30
+
+Separacion de roles en Front y Back

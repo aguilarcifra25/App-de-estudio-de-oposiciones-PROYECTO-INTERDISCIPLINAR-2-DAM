@@ -1,0 +1,41 @@
+.chart-bars {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.aprobado-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  border-left: 2px dashed #212529;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bar-track {
+  height: 1.25rem;
+  background-color: #e9ecef;
+  overflow: hidden;
+}
+
+.bar-fill {
+  transition: width 0.25s ease;
+  min-width: 2px;
+}
+
+.bar-aprobado {
+  background-color: #198754;
+}
+
+.bar-suspenso {
+  background-color: #dc3545;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
