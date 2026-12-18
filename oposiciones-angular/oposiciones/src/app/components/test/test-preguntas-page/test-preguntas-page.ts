@@ -1,5 +1,14 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -19,6 +28,8 @@ export class TestPreguntasPage implements OnInit {
   private readonly preguntaTestService = inject(PreguntaTestService);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly btnCancelarQuitar = viewChild<ElementRef<HTMLButtonElement>>('btnCancelarQuitar');
+
   readonly testId = signal<number | null>(null);
   readonly preguntas = signal<PreguntaTest[]>([]);
   readonly cargando = signal<boolean>(true);
@@ -28,6 +39,10 @@ export class TestPreguntasPage implements OnInit {
   readonly editandoPreguntaId = signal<number | null>(null);
   readonly guardandoId = signal<number | null>(null);
   readonly mensajeExito = signal<string | null>(null);
+
+  // Estado de confirmación para quitar pregunta (HU-30)
+  readonly preguntaAQuitar = signal<PreguntaTest | null>(null);
+  readonly quitandoId = signal<number | null>(null);
 
   readonly preguntasOrdenadas = computed(() =>
     [...this.preguntas()].sort((a, b) => a.orden - b.orden)
@@ -103,8 +118,11 @@ export class TestPreguntasPage implements OnInit {
     });
   }
 
+  // --- HU-29: Edición en línea ---
+
   abrirEdicion(pregunta: PreguntaTest): void {
     this.mensajeExito.set(null);
+    this.preguntaAQuitar.set(null);
     this.editandoPreguntaId.set(pregunta.preguntaId);
     this.form.reset({
       puntuacion: String(pregunta.puntuacion),
@@ -169,8 +187,52 @@ export class TestPreguntasPage implements OnInit {
       },
       error: () => {
         // El interceptor de errores ya muestra el único aviso con el "detail" de la API.
-        // Aquí solo reactivamos el formulario para que el usuario pueda corregir los valores.
         this.guardandoId.set(null);
+      },
+    });
+  }
+
+  // --- HU-30: Quitar pregunta del test ---
+
+  abrirConfirmacionQuitar(pregunta: PreguntaTest): void {
+    this.mensajeExito.set(null);
+    this.editandoPreguntaId.set(null);
+    this.preguntaAQuitar.set(pregunta);
+
+    // Foco inicial en el botón "Cancelar"
+    setTimeout(() => {
+      this.btnCancelarQuitar()?.nativeElement.focus();
+    }, 0);
+  }
+
+  cancelarQuitar(): void {
+    if (this.quitandoId() !== null) {
+      return;
+    }
+    this.preguntaAQuitar.set(null);
+  }
+
+  confirmarQuitar(): void {
+    const idTest = this.testId();
+    const pregunta = this.preguntaAQuitar();
+    if (!idTest || !pregunta || this.quitandoId() !== null) {
+      return;
+    }
+
+    this.quitandoId.set(pregunta.preguntaId);
+    this.mensajeExito.set(null);
+
+    this.preguntaTestService.delete(idTest, pregunta.preguntaId).subscribe({
+      next: () => {
+        this.quitandoId.set(null);
+        this.preguntaAQuitar.set(null);
+        this.mensajeExito.set('Pregunta quitada del test.');
+        this.cargarPreguntas(idTest);
+      },
+      error: () => {
+        // El interceptor de errores ya muestra el único aviso con el "detail" de la API (409, 404, etc.).
+        this.quitandoId.set(null);
+        this.preguntaAQuitar.set(null);
       },
     });
   }

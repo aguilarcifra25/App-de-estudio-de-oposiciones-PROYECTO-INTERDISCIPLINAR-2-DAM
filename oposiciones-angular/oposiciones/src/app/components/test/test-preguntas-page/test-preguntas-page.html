@@ -122,6 +122,13 @@
                         >
                           Editar
                         </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="abrirConfirmacionQuitar(pregunta)"
+                        >
+                          Quitar
+                        </button>
                       }
                     </div>
                   </div>
@@ -235,3 +242,64 @@
     }
   </main>
 </div>
+
+<!-- Diálogo de confirmación para quitar pregunta (HU-30) -->
+@if (preguntaAQuitar(); as pregunta) {
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-quitar-pregunta"
+    style="background-color: rgba(0, 0, 0, 0.5);"
+    (keydown.escape)="cancelarQuitar()"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h2 id="titulo-quitar-pregunta" class="modal-title h5 fw-semibold text-dark mb-0">
+            ¿Quitar esta pregunta del test?
+          </h2>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar"
+            [disabled]="quitandoId() !== null"
+            (click)="cancelarQuitar()"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="text-dark mb-3">{{ pregunta.enunciado }}</p>
+          <div class="alert alert-info mb-0 small" role="note">
+            La pregunta seguirá en el banco de preguntas.
+          </div>
+        </div>
+
+        <div class="modal-footer border-top">
+          <button
+            #btnCancelarQuitar
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="quitandoId() !== null"
+            (click)="cancelarQuitar()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="quitandoId() !== null"
+            (click)="confirmarQuitar()"
+          >
+            @if (quitandoId() === pregunta.preguntaId) {
+              Quitando...
+            } @else {
+              Quitar del test
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
