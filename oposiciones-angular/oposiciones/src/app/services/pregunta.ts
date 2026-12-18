@@ -9,6 +9,7 @@ import {
   PreguntaUpdateRequest,
   Respuesta,
   RespuestaRequest,
+  ResultadoImportacion,
 } from '../interfaces/pregunta';
 import { PageResponse } from '../interfaces/page-response';
 import { environment } from '../../environments/environment';
@@ -49,6 +50,12 @@ export class PreguntaService {
 
   delete(id: number, context?: HttpContext): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { context });
+  }
+
+  importar(fichero: File, context?: HttpContext): Observable<ResultadoImportacion> {
+    const formData = new FormData();
+    formData.append('fichero', fichero);
+    return this.http.post<ResultadoImportacion>(`${this.apiUrl}/importacion`, formData, { context });
   }
 
   getRespuestas(preguntaId: number, context?: HttpContext): Observable<Respuesta[]> {

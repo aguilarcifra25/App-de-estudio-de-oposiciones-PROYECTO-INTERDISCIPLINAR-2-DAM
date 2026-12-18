@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PageResponse } from '../interfaces/page-response'; // Ajusta la ruta si es necesario
 import {
+  EtiquetaNotaMedia,
   Test,
   TestCreateRequest,
   TestDetalle,
@@ -46,5 +47,9 @@ export class TestService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getNotasMediasPorEtiqueta(): Observable<EtiquetaNotaMedia[]>{
+    return this.http.get<EtiquetaNotaMedia[]>(`${environment.apiUrl}/estadisticas/etiquetas`);
   }
 }
