@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -68,5 +69,12 @@ public class PreguntaController {
     public ResponseEntity<PreguntaResponse> actualizar(@PathVariable Long id,
                                                        @Valid @RequestBody ActualizarPreguntaRequest request) {
         return ResponseEntity.ok(preguntaService.actualizar(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> borrar(@PathVariable Long id) {
+        preguntaService.borrar(id);
+        return ResponseEntity.noContent().build();
     }
 }

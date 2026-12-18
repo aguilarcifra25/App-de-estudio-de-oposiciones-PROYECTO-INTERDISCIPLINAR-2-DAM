@@ -20,3 +20,7 @@
 .explicacion {
     white-space: pre-line;
 }
+
+.confirmar-borrado {
+    background-color: #fff5f5;
+}
