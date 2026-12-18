@@ -16,6 +16,8 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
 
     Optional<Pregunta> findByEnunciado(String enunciado);
 
+    boolean existsByEnunciadoIgnoreCase(String enunciado);
+
     @EntityGraph(attributePaths = "creador")
     @Query("""
             select p from Pregunta p
