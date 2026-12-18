@@ -66,6 +66,9 @@
                         <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
                             Editar
                         </a>
+                        <button type="button" class="btn btn-outline-danger btn-sm" (click)="abrirConfirmacionBorrar()">
+                            Borrar test
+                        </button>
                         }
                     </div>
                 </div>
@@ -119,10 +122,16 @@
                 } @else {
                 <ol class="list-group list-group-flush">
                     @for (pregunta of preguntasOrdenadas(); track pregunta.preguntaId) {
-                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3">
-                        <div class="d-flex gap-2">
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start gap-3"
+                        [class.opacity-50]="pregunta.activa === false">
+                        <div class="d-flex gap-2 align-items-start">
                             <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
-                            <span class="text-dark">{{ pregunta.enunciado }}</span>
+                            <div>
+                                <span class="text-dark">{{ pregunta.enunciado }}</span>
+                                @if (pregunta.activa === false) {
+                                <span class="badge bg-secondary-subtle text-secondary border ms-2">Inactiva</span>
+                                }
+                            </div>
                         </div>
 
                         <span class="badge bg-light text-dark border text-nowrap">
@@ -139,7 +148,7 @@
 </div>
 
 <!-- Diálogo de confirmación de borrado (HU-26) -->
-@if (mostrarConfirmacionBorrar() && test(); as detalle) {
+@if (esAdmin() && mostrarConfirmacionBorrar() && test(); as detalle) {
 <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
     aria-labelledby="titulo-borrar-test-detalle" style="background-color: rgba(0, 0, 0, 0.5);"
     (keydown.escape)="cancelarBorrar()">
@@ -162,8 +171,8 @@
             </div>
 
             <div class="modal-footer border-top">
-                <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="borrando()"
-                    (click)="cancelarBorrar()">
+                <button #btnCancelarBorrar type="button" class="btn btn-outline-secondary btn-sm"
+                    [disabled]="borrando()" (click)="cancelarBorrar()">
                     Cancelar
                 </button>
                 <button type="button" class="btn btn-danger btn-sm" [disabled]="borrando()" (click)="confirmarBorrar()">

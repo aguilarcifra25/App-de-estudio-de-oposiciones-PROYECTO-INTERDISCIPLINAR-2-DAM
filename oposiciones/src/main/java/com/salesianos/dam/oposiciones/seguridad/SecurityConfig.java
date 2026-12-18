@@ -55,6 +55,7 @@ public class SecurityConfig {
 
                         // Solo ADMIN: gestión de usuarios, etiquetas y banco de preguntas
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/etiquetas").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/etiquetas/**").hasRole("ADMIN")
                         .requestMatchers("/preguntas/**").hasRole("ADMIN")
 

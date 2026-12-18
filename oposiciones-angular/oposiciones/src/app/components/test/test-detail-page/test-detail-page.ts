@@ -7,7 +7,6 @@ import { UsuarioService } from '../../../services/usuario';
 
 @Component({
   selector: 'app-test-detail-page',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './test-detail-page.html',
   styleUrl: './test-detail-page.css',
@@ -19,17 +18,16 @@ export class TestDetailPage implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly btnCancelarBorrar = viewChild<ElementRef<HTMLButtonElement>>('btnCancelarBorrar');
+  readonly btnCancelarBorrar = viewChild<ElementRef<HTMLButtonElement>>('btnCancelarBorrar');
 
   readonly test = signal<TestDetalle | null>(null);
   readonly cargando = signal<boolean>(true);
   readonly error = signal<string | null>(null);
+  readonly mensajeExito = signal<string | null>(null);
   readonly esAdmin = signal<boolean>(false);
 
-  // Estado de confirmación de borrado (HU-26)
   readonly mostrarConfirmacionBorrar = signal<boolean>(false);
   readonly borrando = signal<boolean>(false);
-  readonly mensajeExito = signal<string | null>(null);
 
   // Preguntas ordenadas ascendentemente por el campo 'orden'
   readonly preguntasOrdenadas = computed(() => {
@@ -37,7 +35,9 @@ export class TestDetailPage implements OnInit {
     if (!detalle?.preguntas) {
       return [];
     }
-    return [...detalle.preguntas].sort((a, b) => a.orden - b.orden);
+    return [...detalle.preguntas]
+      .filter((p) => this.esAdmin() || p.activa !== false)
+      .sort((a, b) => a.orden - b.orden);
   });
 
   ngOnInit(): void {
@@ -66,36 +66,13 @@ export class TestDetailPage implements OnInit {
       });
   }
 
-  private cargarDetalle(id: number): void {
-    this.cargando.set(true);
-    this.error.set(null);
-    this.test.set(null);
-
-    this.testService.getById(id).subscribe({
-      next: (detalle) => {
-        this.test.set(detalle);
-        this.cargando.set(false);
-      },
-      error: (err) => {
-        this.test.set(null);
-        this.cargando.set(false);
-        this.error.set(
-          err?.mensaje ??
-            (err?.status === 404
-              ? 'No se ha encontrado el test solicitado.'
-              : 'No se pudo cargar el detalle del test. Inténtalo de nuevo más tarde.')
-        );
-      },
-    });
-  }
-
-  // --- HU-26: Confirmación de borrado ---
-
   abrirConfirmacionBorrar(): void {
+    if (!this.esAdmin() || !this.test()) {
+      return;
+    }
     this.mensajeExito.set(null);
     this.mostrarConfirmacionBorrar.set(true);
 
-    // Foco inicial en el botón "Cancelar"
     setTimeout(() => {
       this.btnCancelarBorrar()?.nativeElement.focus();
     }, 0);
@@ -110,12 +87,12 @@ export class TestDetailPage implements OnInit {
 
   confirmarBorrar(): void {
     const detalle = this.test();
-    if (!detalle || this.borrando()) {
+    if (!this.esAdmin() || !detalle || this.borrando()) {
       return;
     }
 
     this.borrando.set(true);
-    this.mensajeExito.set(null);
+    this.error.set(null);
 
     this.testService.delete(detalle.id).subscribe({
       next: () => {
@@ -123,10 +100,36 @@ export class TestDetailPage implements OnInit {
         this.mostrarConfirmacionBorrar.set(false);
         this.router.navigate(['/test']);
       },
-      error: () => {
-        // El interceptor de errores ya muestra el único aviso con el "detail" de la API.
+      error: (err) => {
         this.borrando.set(false);
         this.mostrarConfirmacionBorrar.set(false);
+        this.error.set(
+          err?.error?.message ?? 'No se pudo borrar el test. Inténtalo de nuevo más tarde.'
+        );
+      },
+    });
+  }
+
+  private cargarDetalle(id: number): void {
+    this.cargando.set(true);
+    this.error.set(null);
+    this.test.set(null);
+
+    this.testService.getById(id).subscribe({
+      next: (detalle) => {
+        this.test.set(detalle);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.test.set(null);
+        this.cargando.set(false);
+        if (err?.status === 404) {
+          this.error.set('No se ha encontrado el test solicitado.');
+        } else {
+          this.error.set(
+            err?.error?.message ?? 'No se pudo cargar el detalle del test. Inténtalo de nuevo más tarde.'
+          );
+        }
       },
     });
   }
