@@ -26,4 +26,18 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
 
     @EntityGraph(attributePaths = {"creador", "respuestas"})
     Optional<Pregunta> findConDetalleById(Long id);
+
+    @Query("""
+            select case when count(pt) > 0 then true else false end
+            from PreguntaTest pt
+            where pt.pregunta.id = :id
+            """)
+    boolean estaEnAlgunTest(@Param("id") Long id);
+
+    @Query("""
+            select case when count(ru) > 0 then true else false end
+            from RespuestaUsuario ru
+            where ru.pregunta.id = :id
+            """)
+    boolean tieneRespuestasDeUsuarios(@Param("id") Long id);
 }

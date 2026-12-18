@@ -6,6 +6,7 @@ import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResumenResponse;
+import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.error.UsuarioNoEncontradoException;
@@ -75,6 +76,18 @@ public class PreguntaService {
         pregunta.setExplicacion(limpiar(request.explicacion()));
 
         return PreguntaResponse.of(pregunta);
+    }
+
+    @Transactional
+    public void borrar(Long id) {
+        Pregunta pregunta = preguntaRepository.findById(id)
+                .orElseThrow(() -> new PreguntaNoEncontradaException(id));
+
+        if (preguntaRepository.estaEnAlgunTest(id) || preguntaRepository.tieneRespuestasDeUsuarios(id)) {
+            throw new PreguntaEnUsoException(id);
+        }
+
+        preguntaRepository.delete(pregunta);
     }
 
     private void validarRespuestas(List<CrearRespuestaRequest> respuestas) {
