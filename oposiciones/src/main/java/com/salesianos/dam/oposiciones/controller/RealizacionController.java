@@ -4,9 +4,11 @@ import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
+import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class RealizacionController {
 
     private final RealizacionService realizacionService;
+    private final UsuarioService usuarioService;
 
     @PostMapping("/tests/{testId}/realizaciones")
     public ResponseEntity<RealizacionDetalleDto> crear(
@@ -62,8 +65,11 @@ public class RealizacionController {
         return ResponseEntity.noContent().build();
     }
 
-    // PROVISIONAL
     private Long usuarioActualId() {
-        return 1L;
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return usuarioService.buscarPorEmail(email).id();
     }
 }
