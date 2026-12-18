@@ -24,6 +24,12 @@
             </a>
         </div>
 
+        @if (mensajeExito()) {
+        <div class="alert alert-success" role="status">
+            {{ mensajeExito() }}
+        </div>
+        }
+
         @if (cargando()) {
         <div class="card border rounded-4 shadow-none">
             <div class="card-body text-center py-5">
@@ -131,3 +137,44 @@
         }
     </main>
 </div>
+
+<!-- Diálogo de confirmación de borrado (HU-26) -->
+@if (mostrarConfirmacionBorrar() && test(); as detalle) {
+<div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+    aria-labelledby="titulo-borrar-test-detalle" style="background-color: rgba(0, 0, 0, 0.5);"
+    (keydown.escape)="cancelarBorrar()">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h2 id="titulo-borrar-test-detalle" class="modal-title h5 fw-semibold text-dark mb-0">
+                    Borrar test
+                </h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="borrando()"
+                    (click)="cancelarBorrar()"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="fw-medium text-dark mb-2">{{ detalle.nombre }}</p>
+                <p class="text-secondary small mb-0">
+                    Si el test ya se ha realizado, se desactivará en lugar de borrarse.
+                    Los resultados de los usuarios se conservan.
+                </p>
+            </div>
+
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="borrando()"
+                    (click)="cancelarBorrar()">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="borrando()" (click)="confirmarBorrar()">
+                    @if (borrando()) {
+                    Borrando...
+                    } @else {
+                    Borrar test
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

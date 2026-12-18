@@ -1,24 +1,16 @@
-<aside class="sidebar bg-white border-end d-flex flex-column justify-content-between min-vh-100 p-3">
+<aside class="sidebar bg-white border-end d-flex flex-column justify-content-between sticky-top vh-100 p-3">
     <!-- Bloque superior: Marca + Navegación -->
     <div>
-        <!-- Cabecera OpoBase -->
         <a [routerLink]="esAdmin() ? '/usuarios' : '/test'"
             class="d-flex align-items-center gap-3 text-decoration-none px-2 py-2 mb-4">
-            <div
-                class="brand-logo rounded-4 bg-primary text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0">
-                O
-            </div>
+            <img src="logo-icono.png" alt="Logo de OpoBase" class="brand-logo flex-shrink-0">
             <div>
                 <div class="fw-bold text-dark lh-sm fs-6">OpoBase</div>
                 <div class="text-secondary x-small">Estudio y preparación</div>
             </div>
         </a>
 
-        <!-- Sección: TU ESPACIO -->
         <div class="mb-4">
-            <div class="text-uppercase text-secondary fw-semibold section-title px-3 mb-2">
-                Tu espacio
-            </div>
             <nav class="nav flex-column gap-1" aria-label="Tu espacio">
                 @for (item of tuEspacioItems(); track item.route) {
                 <a [routerLink]="item.route" routerLinkActive="active-nav"
@@ -47,12 +39,8 @@
         }
     </div>
 
-    <!-- Bloque inferior: Centro de ayuda + Perfil de sesión -->
+    <!-- Bloque inferior: Perfil y cierre de sesión -->
     <div class="pt-3">
-        <a href="javascript:void(0)" class="d-block text-decoration-none text-secondary small px-4 py-2 mb-3 help-link">
-            Centro de ayuda
-        </a>
-
         <div class="border rounded-3 p-2 d-flex align-items-center gap-2 bg-white">
             <a routerLink="/perfil" class="d-flex align-items-center gap-3 text-decoration-none min-w-0 flex-grow-1">
                 <div

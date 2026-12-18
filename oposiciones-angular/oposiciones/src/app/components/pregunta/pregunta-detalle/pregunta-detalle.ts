@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Pregunta, Respuesta } from '../../../interfaces/pregunta';
 import { ApiError } from '../../../interfaces/problem-detail';
 import { PreguntaService } from '../../../services/pregunta';
+import { NotificacionService } from '../../../services/notificacion';
 import { SIN_AVISO_ERROR } from '../../../interceptors/error-interceptor';
 import { RespuestasLista } from '../respuestas-lista/respuestas-lista';
 
@@ -17,11 +18,17 @@ import { RespuestasLista } from '../respuestas-lista/respuestas-lista';
 })
 export class PreguntaDetalle {
   private readonly preguntaService = inject(PreguntaService);
+  private readonly notificaciones = inject(NotificacionService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly pregunta = signal<Pregunta | null>(null);
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
+
+  readonly confirmandoBorrado = signal(false);
+  readonly borrando = signal(false);
+  readonly errorBorrado = signal<string | null>(null);
 
   readonly respuestas = computed(() => this.pregunta()?.respuestas ?? []);
   readonly numCorrectas = computed(() => this.respuestas().filter((r) => r.correcta).length);
@@ -49,5 +56,37 @@ export class PreguntaDetalle {
 
   actualizarRespuestas(respuestas: Respuesta[]): void {
     this.pregunta.update((p) => (p ? { ...p, respuestas } : p));
+  }
+
+  pedirBorrado(): void {
+    this.errorBorrado.set(null);
+    this.confirmandoBorrado.set(true);
+  }
+
+  cancelarBorrado(): void {
+    if (this.borrando()) return;
+    this.confirmandoBorrado.set(false);
+    this.errorBorrado.set(null);
+  }
+
+  confirmarBorrado(): void {
+    const pregunta = this.pregunta();
+    if (!pregunta || this.borrando()) return;
+
+    this.borrando.set(true);
+    this.errorBorrado.set(null);
+
+    this.preguntaService.delete(pregunta.id, new HttpContext().set(SIN_AVISO_ERROR, true)).subscribe({
+      next: () => {
+        this.borrando.set(false);
+        this.confirmandoBorrado.set(false);
+        this.notificaciones.exito('Pregunta borrada', `La pregunta #${pregunta.id} se ha borrado correctamente`);
+        this.router.navigate(['/preguntas']);
+      },
+      error: (err: ApiError) => {
+        this.borrando.set(false);
+        this.errorBorrado.set(err.mensaje);
+      },
+    });
   }
 }

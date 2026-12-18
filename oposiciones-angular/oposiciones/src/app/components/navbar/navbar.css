@@ -4,9 +4,9 @@
 }
 
 .brand-logo {
-    width: 40px;
-    height: 40px;
-    font-size: 1.25rem;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
 }
 
 .section-title {
@@ -35,7 +35,6 @@
     color: #0f172a;
 }
 
-/* Estado activo idéntico al resaltado azul suave de la captura */
 .nav-item-link.active-nav {
     background-color: #eef4ff;
     color: #2563eb;

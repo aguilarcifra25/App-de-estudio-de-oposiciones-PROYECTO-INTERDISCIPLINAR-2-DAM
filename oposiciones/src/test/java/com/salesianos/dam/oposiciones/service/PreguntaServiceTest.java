@@ -6,6 +6,7 @@ import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
 import com.salesianos.dam.oposiciones.dto.PreguntaResumenResponse;
+import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
@@ -208,5 +209,54 @@ class PreguntaServiceTest {
                 new ActualizarPreguntaRequest("Enunciado", null)))
                 .isInstanceOf(PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
+    }
+
+    @Test
+    void borrarPreguntaSinUsarLaElimina() {
+        Pregunta pregunta = pregunta(1L, "Pregunta sin usar");
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+        when(preguntaRepository.estaEnAlgunTest(1L)).thenReturn(false);
+        when(preguntaRepository.tieneRespuestasDeUsuarios(1L)).thenReturn(false);
+
+        preguntaService.borrar(1L);
+
+        verify(preguntaRepository).delete(pregunta);
+    }
+
+    @Test
+    void borrarPreguntaUsadaEnUnTestLanzaExcepcion() {
+        Pregunta pregunta = pregunta(1L, "Pregunta en un test");
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+        when(preguntaRepository.estaEnAlgunTest(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> preguntaService.borrar(1L))
+                .isInstanceOf(PreguntaEnUsoException.class)
+                .hasMessage("La pregunta 1 está incluida en al menos un test y no se puede borrar");
+
+        verify(preguntaRepository, never()).delete(any());
+    }
+
+    @Test
+    void borrarPreguntaYaRespondidaLanzaExcepcion() {
+        Pregunta pregunta = pregunta(1L, "Pregunta ya respondida");
+        when(preguntaRepository.findById(1L)).thenReturn(Optional.of(pregunta));
+        when(preguntaRepository.estaEnAlgunTest(1L)).thenReturn(false);
+        when(preguntaRepository.tieneRespuestasDeUsuarios(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> preguntaService.borrar(1L))
+                .isInstanceOf(PreguntaEnUsoException.class);
+
+        verify(preguntaRepository, never()).delete(any());
+    }
+
+    @Test
+    void borrarPreguntaInexistenteLanzaExcepcion() {
+        when(preguntaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> preguntaService.borrar(99L))
+                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .hasMessage("No existe la pregunta con id 99");
+
+        verify(preguntaRepository, never()).delete(any());
     }
 }

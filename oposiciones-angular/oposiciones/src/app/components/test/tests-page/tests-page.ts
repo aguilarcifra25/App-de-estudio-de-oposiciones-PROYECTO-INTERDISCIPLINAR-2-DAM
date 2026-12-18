@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Etiqueta } from '../../../interfaces/etiqueta';
 import { Test } from '../../../interfaces/test';
@@ -25,6 +25,11 @@ export class TestsPage implements OnInit {
   readonly etiquetaSeleccionada = signal<number | null>(null);
   readonly cargando = signal<boolean>(true);
   readonly error = signal<string | null>(null);
+
+  // Estado de confirmación de borrado (HU-26)
+  readonly testABorrar = signal<Test | null>(null);
+  readonly borrandoId = signal<number | null>(null);
+  readonly mensajeExito = signal<string | null>(null);
 
   ngOnInit(): void {
     this.cargarEtiquetas();
@@ -74,5 +79,43 @@ export class TestsPage implements OnInit {
 
   obtenerColorEtiqueta(etiqueta: Etiqueta | string): string | null {
     return typeof etiqueta === 'string' ? null : (etiqueta.color ?? null);
+  }
+
+  // --- HU-26: Confirmación de borrado ---
+
+  abrirConfirmacionBorrar(test: Test): void {
+    this.mensajeExito.set(null);
+    this.testABorrar.set(test);
+  }
+
+  cancelarBorrar(): void {
+    if (this.borrandoId() !== null) {
+      return;
+    }
+    this.testABorrar.set(null);
+  }
+
+  confirmarBorrar(): void {
+    const test = this.testABorrar();
+    if (!test || this.borrandoId() !== null) {
+      return;
+    }
+
+    this.borrandoId.set(test.id);
+    this.mensajeExito.set(null);
+
+    this.testService.delete(test.id).subscribe({
+      next: () => {
+        this.borrandoId.set(null);
+        this.testABorrar.set(null);
+        this.mensajeExito.set('Operación realizada.');
+        this.cargarTests();
+      },
+      error: () => {
+        // El interceptor de errores ya muestra el único aviso con el "detail" de la API.
+        this.borrandoId.set(null);
+        this.testABorrar.set(null);
+      },
+    });
   }
 }

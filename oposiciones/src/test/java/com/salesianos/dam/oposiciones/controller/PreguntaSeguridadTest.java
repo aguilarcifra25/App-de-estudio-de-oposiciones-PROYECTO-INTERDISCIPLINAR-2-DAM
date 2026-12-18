@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -55,6 +56,13 @@ class PreguntaSeguridadTest {
                         .content("""
                                 { "enunciado": "Cambio", "explicacion": null }
                                 """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "carlos.perez@email.com", roles = "USER")
+    void usuarioUserNoPuedeBorrarPreguntas() throws Exception {
+        mockMvc.perform(delete("/preguntas/1"))
                 .andExpect(status().isForbidden());
     }
 }

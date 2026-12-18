@@ -334,3 +334,53 @@ Authorization: Bearer {{token}}
 ### Pregunta que no está en el test -> 404 Not Found
 DELETE http://localhost:8080/tests/1/preguntas/999
 Authorization: Bearer {{token}}
+
+### =========================================================
+### HU-26: Eliminar o desactivar test (DELETE /tests/{id})
+### =========================================================
+
+### 1. Crear un test sin realizaciones para borrarlo -> 201 Created
+POST http://localhost:8080/tests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Test para borrar HU-26",
+  "descripcion": "Sin realizaciones, debe borrarse físicamente",
+  "creadorId": 1,
+  "etiquetaIds": [1],
+  "preguntas": [
+    {
+      "preguntaId": 1,
+      "puntuacion": 1.00,
+      "orden": 1
+    }
+  ]
+}
+
+> {% client.global.set("testBorrarId", response.body.id); %}
+
+### 2. Eliminar test sin realizaciones -> 204 No Content
+DELETE http://localhost:8080/tests/{{testBorrarId}}
+Authorization: Bearer {{token}}
+
+### 3. Comprobar que el test ya no existe -> 404 Not Found
+GET http://localhost:8080/tests/{{testBorrarId}}
+Authorization: Bearer {{token}}
+
+### 4. Comprobar que sus PreguntaTest ya no existen -> 404 Not Found
+GET http://localhost:8080/tests/{{testBorrarId}}/preguntas
+Authorization: Bearer {{token}}
+
+### 5. Comprobación clave: la Pregunta 1 del banco SIGUE existiendo -> 200 OK
+GET http://localhost:8080/preguntas/1
+Authorization: Bearer {{token}}
+
+### 6. Test inexistente -> 404 Not Found
+DELETE http://localhost:8080/tests/999
+Authorization: Bearer {{token}}
+
+### 7. Repetir DELETE sobre test ya inactivo (id=3 en DataSeed) -> 204 No Content
+# (Nota: cuando Carril D añada existsByTestId, si el test 3 tiene realizaciones seguirá activo=false y devolverá 204)
+DELETE http://localhost:8080/tests/3
+Authorization: Bearer {{token}}

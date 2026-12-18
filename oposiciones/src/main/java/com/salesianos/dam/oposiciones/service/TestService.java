@@ -29,7 +29,7 @@ public class TestService {
     private final EtiquetaRepository etiquetaRepository;
     private final PreguntaRepository preguntaRepository;
     private final PreguntaTestRepository preguntaTestRepository;
-
+    private final RealizacionRepository realizacionRepository;
     @Transactional
     public TestResponse crearTest(CreateTestRequest req) {
         // Usuario creador por defecto (cargado en DataSeed)
@@ -123,12 +123,7 @@ public class TestService {
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new TestNoEncontradoException(testId));
 
-        // Regla 4: si el test ya tiene realizaciones, no se pueden cambiar sus preguntas ni puntuaciones (409)
-        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
-        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
-        // if (realizacionRepository.existsByTestId(testId)) {
-        //     throw new ConflictoException("No se pueden añadir preguntas a un test que ya tiene realizaciones");
-        // }
+      
 
         Pregunta pregunta = preguntaRepository.findById(req.preguntaId())
                 .orElseThrow(() -> new TestNoEncontradoException(
@@ -167,17 +162,13 @@ public class TestService {
             throw new TestNoEncontradoException(testId);
         }
 
-        // 2. La pregunta está en ese test (si no: 404)
         PreguntaTest preguntaTest = preguntaTestRepository.findByTestIdAndPreguntaId(testId, preguntaId)
                 .orElseThrow(() -> new TestNoEncontradoException(
                         "La pregunta con id " + preguntaId + " no pertenece al test con id " + testId));
 
-        // 3. El test no tiene realizaciones (si las tiene: 409)
-        // TODO (Carril D): RealizacionRepository no expone ningún método por test todavía.
-        // Cuando añadan existsByTestId(Long testId), inyectar RealizacionRepository y descomentar:
-        // if (realizacionRepository.existsByTestId(testId)) {
-        //     throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
-        // }
+        if (realizacionRepository.existsByTestId(testId)) {
+             throw new TestConflictoException("No se pueden modificar preguntas de un test que ya tiene realizaciones");
+        }
 
         if (preguntaTestRepository.existsByTestIdAndOrdenAndPreguntaIdNot(testId, req.orden(), preguntaId)) {
             throw new TestConflictoException("Ya existe otra pregunta en el test con el orden " + req.orden());
@@ -207,5 +198,20 @@ public class TestService {
         // }
 
         test.removePregunta(preguntaTest);
+    }
+
+    @Transactional
+    public void eliminar(Long id){
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new TestNoEncontradoException(id));
+
+         if (realizacionRepository.existsByTestId(id)) {
+             if (test.isActivo()) {
+                 test.setActivo(false);
+                 testRepository.save(test);
+             }
+             return;
+         }
+        testRepository.delete(test);
     }
 }
