@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.usuario.CambiarPasswordRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
 import com.salesianos.dam.oposiciones.model.Rol;
@@ -73,5 +74,31 @@ public class UsuarioService {
                         HttpStatus.NOT_FOUND,
                         "No se ha encontrado el usuario autenticado: " + email
                 ));
+    }
+
+    @Transactional
+    public void cambiarPassword(String emailUsuarioAutenticado, CambiarPasswordRequest request) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailUsuarioAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        if (!passwordEncoder.matches(request.passwordActual(), usuario.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La contraseña actual no es correcta"
+            );
+        }
+
+        if (passwordEncoder.matches(request.passwordNueva(), usuario.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La nueva contraseña debe ser diferente de la actual"
+            );
+        }
+
+        usuario.setPassword(passwordEncoder.encode(request.passwordNueva()));
+        usuarioRepository.save(usuario);
     }
 }
