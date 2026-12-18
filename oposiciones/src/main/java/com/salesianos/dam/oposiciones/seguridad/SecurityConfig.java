@@ -59,8 +59,9 @@ public class SecurityConfig {
                         .requestMatchers("/etiquetas/**").hasRole("ADMIN")
                         .requestMatchers("/preguntas/**").hasRole("ADMIN")
 
-                        // Tests: lectura de catálogo y detalle para USER y ADMIN; resto solo ADMIN
-                        .requestMatchers(HttpMethod.GET, "/tests", "/tests/*").hasAnyRole("USER", "ADMIN")
+                        // Tests: lectura de catálogo, detalle y preguntas del test para USER y ADMIN; resto solo ADMIN
+                        .requestMatchers(HttpMethod.GET, "/tests", "/tests/*", "/tests/*/preguntas").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/tests/*/realizaciones").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/tests/**").hasRole("ADMIN")
 
                         // Realizaciones / exámenes: accesibles para USER y ADMIN
