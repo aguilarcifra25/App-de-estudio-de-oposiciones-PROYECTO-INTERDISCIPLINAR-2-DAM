@@ -104,5 +104,17 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./components/auth/register-page/register-page').then((m) => m.RegisterPage),
     },
+    {
+        path: 'historial',
+        loadComponent: () =>
+          import('./components/realizaciones/historial-page/historial-page')
+            .then((m) => m.HistorialPage),
+    },  
+    {   
+        path: 'historial/:id',
+        loadComponent: () =>
+          import('./components/realizaciones/historial-detalle-page/historial-detalle-page')
+            .then((m) => m.HistorialDetallePage),
+    },  
     { path: '**', redirectTo: 'usuarios' },
 ];

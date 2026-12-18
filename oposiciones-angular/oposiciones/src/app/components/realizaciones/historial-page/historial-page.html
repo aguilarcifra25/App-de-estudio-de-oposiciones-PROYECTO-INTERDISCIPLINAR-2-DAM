@@ -1,0 +1,75 @@
+<div class="container-fluid py-4 px-4 px-lg-5">
+  <h1 class="h3 fw-bold text-dark mb-1">Mi historial</h1>
+
+  <p class="text-secondary small mb-4">
+    Consulta tus realizaciones y resultados.
+  </p>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="text-secondary">Cargando historial...</p>
+  } @else if (pagina(); as p) {
+    @if (p.content.length === 0) {
+      <p class="text-secondary">Todavía no tienes realizaciones.</p>
+    }
+
+    @for (realizacion of p.content; track realizacion.id) {
+      <div class="card border rounded-4 shadow-none mb-3">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-semibold text-dark mb-2">
+            {{ realizacion.test.nombre }}
+          </h2>
+
+          <p class="text-secondary small mb-2">
+            Fecha de inicio: {{ realizacion.fechaInicio | date:'short' }}
+          </p>
+
+          <p class="mb-3">
+            Estado: {{ realizacion.estado }}
+
+            @if (realizacion.estado === 'ENVIADA') {
+              · Nota: {{ realizacion.puntuacionObtenida }} /
+              {{ realizacion.puntuacionMaxima }}
+            }
+          </p>
+
+          <a
+            class="btn btn-outline-primary rounded-3"
+            [routerLink]="['/historial', realizacion.id]"
+          >
+            Ver detalle
+          </a>
+        </div>
+      </div>
+    }
+
+    @if (p.totalPages > 0) {
+      <div class="d-flex align-items-center gap-2 mt-3">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="paginaActual() === 0"
+          (click)="anterior()"
+        >
+          Anterior
+        </button>
+
+        <span class="text-secondary small">
+          Página {{ paginaActual() + 1 }} de {{ p.totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="paginaActual() + 1 >= p.totalPages"
+          (click)="siguiente()"
+        >
+          Siguiente
+        </button>
+      </div>
+    }
+  }
+</div>

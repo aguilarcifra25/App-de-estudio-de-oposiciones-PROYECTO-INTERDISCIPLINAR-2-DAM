@@ -35,6 +35,7 @@ export class Navbar implements OnInit {
     { label: 'Etiquetas', route: '/etiquetas' },
     { label: 'Test', route: '/test' },
     { label: 'Estadisticas', route: '/realizaciones' },
+    { label: 'Historial', route: '/historial' },
     { label: 'Preguntas', route: '/preguntas' },
     { label: 'Examen', route: '/examen/1' },
   ];
