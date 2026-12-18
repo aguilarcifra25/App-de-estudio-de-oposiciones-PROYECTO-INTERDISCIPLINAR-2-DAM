@@ -130,4 +130,16 @@ public class RealizacionService {
 
         return RealizacionDto.from(realizacion);
     }
+
+    @Transactional
+    public void borrar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Realización no encontrada"
+                ));
+
+        realizacionRepository.delete(realizacion);
+    }
 }
