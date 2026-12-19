@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
+    PerfilUpdateRequest,
+    PerfilUpdateResponse,
     Usuario,
     UsuarioCreateRequest,
     UsuarioUpdateRequest,
@@ -46,4 +48,9 @@ export class UsuarioService {
     getMe(): Observable<Usuario> {
         return this.http.get<Usuario>(`${this.apiUrl}/me`);
     }
+
+    updateMe(payload: PerfilUpdateRequest): Observable<PerfilUpdateResponse> {
+        return this.http.put<PerfilUpdateResponse>(`${this.apiUrl}/me`, payload);
+    }
+
 }

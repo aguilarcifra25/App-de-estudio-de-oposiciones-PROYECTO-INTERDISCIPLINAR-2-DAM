@@ -79,6 +79,6 @@ El usuario puede cambiar su contraseña
 
 ## 19 / 12 / 2026
 
-14:00 - 
+14:00 - 14:40 & 16:45 - 17:25
 
-El usuario puede actualizar sus datos
+El usuario puede actualizar sus datos y el admin puede actualizar los datos de cualquiera

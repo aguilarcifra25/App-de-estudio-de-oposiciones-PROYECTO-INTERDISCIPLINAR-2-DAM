@@ -34,3 +34,13 @@ export interface UsuarioUpdateRequest {
     rol?: RolUsuario;
     activo?: boolean;
 }
+
+export interface PerfilUpdateRequest {
+    nombre: string;
+    email: string;
+}
+
+export interface PerfilUpdateResponse {
+    usuario: Usuario;
+    token: string;
+}
