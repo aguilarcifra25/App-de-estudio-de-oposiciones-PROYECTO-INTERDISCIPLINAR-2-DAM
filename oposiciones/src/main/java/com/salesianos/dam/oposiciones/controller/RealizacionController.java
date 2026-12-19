@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.controller;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -65,7 +68,6 @@ public class RealizacionController {
         return ResponseEntity.noContent().build();
     }
 
-    // PROVISIONAL
     private Long usuarioActualId() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
@@ -73,4 +75,12 @@ public class RealizacionController {
 
         return usuarioService.buscarPorEmail(email).id();
     }
+
+    @PostMapping("/realizaciones/repaso")
+    public ResponseEntity<List<RepasoPreguntaDto>> repasar() {
+        return ResponseEntity.ok(
+                realizacionService.repasar(usuarioActualId())
+        );
+    }
+
 }
