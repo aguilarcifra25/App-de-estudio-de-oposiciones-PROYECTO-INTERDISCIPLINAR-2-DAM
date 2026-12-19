@@ -44,19 +44,19 @@
 /* Bloqueo de geometría de tabla para evitar desplazamientos al filtrar */
 .tabla-fija {
     table-layout: fixed;
-    min-width: 760px;
+    min-width: 780px;
 }
 
 .col-usuario {
-    width: 28%;
+    width: 24%;
 }
 
 .col-correo {
-    width: 25%;
+    width: 24%;
 }
 
 .col-convocatoria {
-    width: 23%;
+    width: 13%;
 }
 
 .col-rol {
@@ -65,4 +65,9 @@
 
 .col-estado {
     width: 12%;
+}
+
+.col-acciones {
+    width: 15%;
+    white-space: nowrap;
 }

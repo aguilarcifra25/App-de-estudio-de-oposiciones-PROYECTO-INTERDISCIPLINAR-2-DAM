@@ -1,15 +1,21 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario';
-import { Usuario, RolUsuario } from '../../../interfaces/usuario';
+import { RolUsuario, Usuario } from '../../../interfaces/usuario';
 
 export interface UsuarioVista extends Usuario {
   iniciales: string;
   ultimoAcceso: string;
   convocatoria: string;
-  rolEtiqueta: 'Opositor' | 'Tutor';
-  estadoEtiqueta: 'Activo' | 'Inactivo';
+  rolEtiqueta: 'Opositor' | 'Opositora' | 'Tutor';
+  estadoEtiqueta: 'Activa' | 'Activo' | 'Pendiente';
   avatarBgClass: string;
   avatarTextClass: string;
   rolBadgeClass: string;
@@ -19,95 +25,59 @@ export interface UsuarioVista extends Usuario {
 @Component({
   selector: 'app-usuario-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './usuario-page.html',
   styleUrl: './usuario-page.css',
 })
 export class UsuarioPage implements OnInit {
+  private readonly fb = inject(FormBuilder);
   private readonly usuarioService = inject(UsuarioService);
 
-  // Estado reactivo con Signals
-  readonly usuarios = signal<UsuarioVista[]>([]);
-  readonly cargando = signal<boolean>(false);
+  // Estado de carga y error
+  readonly cargando = signal<boolean>(true);
   readonly error = signal<string | null>(null);
 
-  // Filtros
+  // Usuario autenticado para comprobar rol ADMIN
+  readonly esAdmin = signal<boolean>(false);
+
+  // Listado de usuarios desde el backend
+  readonly usuarios = signal<UsuarioVista[]>([]);
+
+  // Filtros reactivos con Signals
   readonly busqueda = signal<string>('');
   readonly rolSeleccionado = signal<string>('TODOS');
   readonly estadoSeleccionado = signal<string>('TODOS');
 
   // Paginación
   readonly paginaActual = signal<number>(1);
-  readonly itemsPorPagina = 4;
+  readonly itemsPorPagina = 6;
 
-  // Modal Invitar
-  readonly mostrarModalInvitar = signal<boolean>(false);
-  nuevoNombre = '';
-  nuevoEmail = '';
-  nuevaConvocatoria = 'Auxiliar Administrativo';
-  nuevoRol: RolUsuario = 'USER';
+  // Estado del modal de edición (ADMIN)
+  readonly mostrarModalEditar = signal<boolean>(false);
+  readonly usuarioSeleccionado = signal<UsuarioVista | null>(null);
+  readonly guardandoUsuario = signal<boolean>(false);
+  readonly errorEdicion = signal<string | null>(null);
+  readonly exitoEdicion = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.cargarUsuarios();
-  }
-
-  cargarUsuarios(): void {
-    this.cargando.set(true);
-    this.error.set(null);
-
-    this.usuarioService.getAll().subscribe({
-      next: (data) => {
-        this.usuarios.set(data.map((u) => this.mapearAVista(u)));
-        this.cargando.set(false);
-      },
-      error: (err) => {
-        console.error('Error al cargar usuarios:', err);
-        this.error.set('No se pudieron cargar los usuarios. Comprueba la conexión con el servidor.');
-        this.cargando.set(false);
-      },
-    });
-  }
-
-  private mapearAVista(u: Usuario): UsuarioVista {
-    const partes = (u.nombre ?? '').trim().split(/\s+/);
-    const iniciales = (
-      (partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')
-    ).toUpperCase();
-
-    const esAdmin = u.rol === 'ADMIN';
-
-    return {
-      ...u,
-      iniciales: iniciales || 'U',
-      ultimoAcceso: u.fechaAlta
-        ? `Alta: ${new Date(u.fechaAlta).toLocaleDateString('es-ES')}`
-        : '—',
-      convocatoria: 'Sin asignar',
-      rolEtiqueta: esAdmin ? 'Tutor' : 'Opositor',
-      estadoEtiqueta: u.activo ? 'Activo' : 'Inactivo',
-      avatarBgClass: esAdmin ? 'bg-success-subtle' : 'bg-primary-subtle',
-      avatarTextClass: esAdmin ? 'text-success' : 'text-primary',
-      rolBadgeClass: esAdmin ? 'badge-tutor' : 'bg-body-secondary text-secondary',
-      estadoBadgeClass: u.activo
-        ? 'bg-success-subtle text-success'
-        : 'bg-warning-subtle text-warning-emphasis',
-    };
-  }
+  readonly usuarioEditForm = this.fb.nonNullable.group({
+    nombre: ['', [Validators.required, Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    rol: ['USER' as RolUsuario, [Validators.required]],
+    activo: [true, [Validators.required]],
+  });
 
   // KPIs dinámicos
-  readonly totalActivos = computed(() =>
-    this.usuarios().filter((u) => u.activo).length
+  readonly totalActivos = computed(
+    () => this.usuarios().filter((u) => u.activo).length
+  );
+  readonly totalInactivos = computed(
+    () => this.usuarios().filter((u) => !u.activo).length
+  );
+  readonly totalTutores = computed(
+    () => this.usuarios().filter((u) => u.rol === 'ADMIN').length
   );
 
-  readonly totalInactivos = computed(() =>
-    this.usuarios().filter((u) => !u.activo).length
-  );
-
-  readonly totalTutores = computed(() =>
-    this.usuarios().filter((u) => u.rol === 'ADMIN').length
-  );
-
-  // Filtrado combinado
+  // Filtrado dinámico combinado
   readonly usuariosFiltrados = computed(() => {
     const termino = this.busqueda().toLowerCase().trim();
     const rol = this.rolSeleccionado();
@@ -133,6 +103,7 @@ export class UsuarioPage implements OnInit {
     });
   });
 
+  // Usuarios visibles en la página actual
   readonly usuariosPaginados = computed(() => {
     const inicio = (this.paginaActual() - 1) * this.itemsPorPagina;
     return this.usuariosFiltrados().slice(inicio, inicio + this.itemsPorPagina);
@@ -145,6 +116,31 @@ export class UsuarioPage implements OnInit {
   readonly paginasArray = computed(() =>
     Array.from({ length: this.totalPaginas() }, (_, i) => i + 1)
   );
+
+  ngOnInit(): void {
+    this.usuarioService.getMe().subscribe({
+      next: (u) => this.esAdmin.set(u.rol === 'ADMIN'),
+      error: () => this.esAdmin.set(false),
+    });
+    this.cargarUsuarios();
+  }
+
+  cargarUsuarios(): void {
+    this.cargando.set(true);
+    this.error.set(null);
+
+    this.usuarioService.getAll().subscribe({
+      next: (lista) => {
+        this.usuarios.set(lista.map((u) => this.mapearAUsuarioVista(u)));
+        this.cargando.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        console.error('Error al cargar usuarios:', err);
+        this.error.set('No se pudieron cargar los usuarios. Inténtalo de nuevo.');
+        this.cargando.set(false);
+      },
+    });
+  }
 
   actualizarBusqueda(valor: string): void {
     this.busqueda.set(valor);
@@ -167,21 +163,86 @@ export class UsuarioPage implements OnInit {
     }
   }
 
-  // Modal
-  abrirModal(): void {
-    this.mostrarModalInvitar.set(true);
+  abrirModalEditar(usuario: UsuarioVista): void {
+    this.usuarioSeleccionado.set(usuario);
+    this.errorEdicion.set(null);
+    this.exitoEdicion.set(null);
+    this.usuarioEditForm.reset({
+      nombre: usuario.nombre,
+      email: usuario.email,
+      rol: usuario.rol,
+      activo: usuario.activo,
+    });
+    this.mostrarModalEditar.set(true);
   }
 
-  cerrarModal(): void {
-    this.mostrarModalInvitar.set(false);
-    this.nuevoNombre = '';
-    this.nuevoEmail = '';
-    this.nuevaConvocatoria = 'Auxiliar Administrativo';
-    this.nuevoRol = 'USER';
+  cerrarModalEditar(): void {
+    this.mostrarModalEditar.set(false);
+    this.usuarioSeleccionado.set(null);
+    this.errorEdicion.set(null);
   }
 
-  invitarUsuario(): void {
-    // Aquí podrás conectar POST /usuarios cuando lo tengas listo
-    this.cerrarModal();
+  guardarCambiosUsuario(): void {
+    const actual = this.usuarioSeleccionado();
+    if (!actual || this.usuarioEditForm.invalid) {
+      this.usuarioEditForm.markAllAsTouched();
+      return;
+    }
+
+    this.guardandoUsuario.set(true);
+    this.errorEdicion.set(null);
+    this.exitoEdicion.set(null);
+
+    const payload = this.usuarioEditForm.getRawValue();
+
+    this.usuarioService.update(actual.id, payload).subscribe({
+      next: (actualizado) => {
+        this.usuarios.update((lista) =>
+          lista.map((u) =>
+            u.id === actualizado.id ? this.mapearAUsuarioVista(actualizado) : u
+          )
+        );
+        this.guardandoUsuario.set(false);
+        this.exitoEdicion.set('Los datos del usuario se han actualizado correctamente.');
+        this.cerrarModalEditar();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardandoUsuario.set(false);
+        if (err.status === 409) {
+          this.errorEdicion.set(
+            err.error?.message ?? 'Ya existe otro usuario con ese correo electrónico.'
+          );
+        } else {
+          this.errorEdicion.set(
+            'No se pudo actualizar el usuario. Inténtalo de nuevo.'
+          );
+        }
+      },
+    });
+  }
+
+  private mapearAUsuarioVista(u: Usuario): UsuarioVista {
+    const partes = u.nombre.trim().split(/\s+/);
+    const iniciales = (
+      (partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')
+    ).toUpperCase();
+
+    return {
+      ...u,
+      iniciales,
+      ultimoAcceso: u.fechaAlta
+        ? `Alta: ${new Date(u.fechaAlta).toLocaleDateString('es-ES')}`
+        : '—',
+      convocatoria: 'General',
+      rolEtiqueta: u.rol === 'ADMIN' ? 'Tutor' : 'Opositor',
+      estadoEtiqueta: u.activo ? 'Activo' : 'Pendiente',
+      avatarBgClass: u.rol === 'ADMIN' ? 'bg-success-subtle' : 'bg-primary-subtle',
+      avatarTextClass: u.rol === 'ADMIN' ? 'text-success' : 'text-primary',
+      rolBadgeClass:
+        u.rol === 'ADMIN' ? 'badge-tutor' : 'bg-body-secondary text-secondary',
+      estadoBadgeClass: u.activo
+        ? 'bg-success-subtle text-success'
+        : 'bg-warning-subtle text-warning-emphasis',
+    };
   }
 }

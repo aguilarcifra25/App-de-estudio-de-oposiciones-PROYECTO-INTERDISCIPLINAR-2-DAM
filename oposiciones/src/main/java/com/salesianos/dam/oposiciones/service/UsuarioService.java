@@ -1,7 +1,9 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.usuario.PerfilUpdateRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
+import com.salesianos.dam.oposiciones.dto.usuario.UsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
@@ -73,5 +75,50 @@ public class UsuarioService {
                         HttpStatus.NOT_FOUND,
                         "No se ha encontrado el usuario autenticado: " + email
                 ));
+    }
+
+    @Transactional
+    public UsuarioResponse actualizarPerfil(String emailAutenticado, PerfilUpdateRequest request) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        String emailNormalizado = validarYNormalizarEmail(request.email(), usuario.getId());
+
+        usuario.setNombre(request.nombre().trim());
+        usuario.setEmail(emailNormalizado);
+
+        return UsuarioResponse.fromEntity(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponse actualizarUsuario(Long id, UsuarioUpdateRequest request) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ningún usuario con el id " + id
+                ));
+
+        String emailNormalizado = validarYNormalizarEmail(request.email(), id);
+
+        usuario.setNombre(request.nombre().trim());
+        usuario.setEmail(emailNormalizado);
+        usuario.setRol(request.rol());
+        usuario.setActivo(request.activo());
+
+        return UsuarioResponse.fromEntity(usuarioRepository.save(usuario));
+    }
+
+    private String validarYNormalizarEmail(String email, Long idActual) {
+        String emailNormalizado = email.trim().toLowerCase();
+        if (usuarioRepository.existsByEmailIgnoreCaseAndIdNot(emailNormalizado, idActual)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ya existe otro usuario registrado con el email '" + emailNormalizado + "'"
+            );
+        }
+        return emailNormalizado;
     }
 }
