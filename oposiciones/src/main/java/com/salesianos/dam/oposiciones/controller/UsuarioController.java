@@ -1,7 +1,9 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.usuario.PerfilUpdateRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
+import com.salesianos.dam.oposiciones.dto.usuario.UsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,5 +40,21 @@ public class UsuarioController {
     @GetMapping("/usuarios/{id}")
     public ResponseEntity<UsuarioResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
+    }
+
+    @PutMapping("/usuarios/me")
+    public ResponseEntity<UsuarioResponse> actualizarPerfil(
+            Authentication authentication,
+            @Valid @RequestBody PerfilUpdateRequest request) {
+        return ResponseEntity.ok(
+                usuarioService.actualizarPerfil(authentication.getName(), request)
+        );
+    }
+
+    @PutMapping("/usuarios/{id}")
+    public ResponseEntity<UsuarioResponse> actualizarUsuario(
+            @PathVariable Long id,
+            @Valid @RequestBody UsuarioUpdateRequest request) {
+        return ResponseEntity.ok(usuarioService.actualizarUsuario(id, request));
     }
 }

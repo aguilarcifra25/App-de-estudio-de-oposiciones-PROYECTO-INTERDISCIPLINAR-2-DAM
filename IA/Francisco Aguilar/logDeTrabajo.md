@@ -72,3 +72,13 @@ Capacidad de registrar un usuario y leerlos dinámicamente
 11:30 - 14:30
 
 Separacion de roles en Front y Back
+
+18:20 - 19:00
+
+El usuario puede cambiar su contraseña
+
+## 19 / 12 / 2026
+
+14:00 - 
+
+El usuario puede actualizar sus datos
