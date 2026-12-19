@@ -155,6 +155,13 @@ export const routes: Routes = [
         component: UsuarioPerfilPage,
         canActivate: [authGuard],
     },
-
+    {
+      path: 'repaso',
+      canActivate: [authGuard],
+      loadComponent: () =>
+        import('./components/realizaciones/repaso-page/repaso-page')
+          .then((m) => m.RepasoPage),
+    },
+    
     { path: '**', redirectTo: 'test' },
 ];
