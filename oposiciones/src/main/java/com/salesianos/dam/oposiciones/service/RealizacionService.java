@@ -3,6 +3,7 @@ package com.salesianos.dam.oposiciones.service;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
@@ -183,5 +184,14 @@ public class RealizacionService {
                 ));
 
         realizacionRepository.delete(realizacion);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RepasoPreguntaDto> repasar(Long usuarioId) {
+        return respuestaUsuarioRepository
+                .buscarFalladas(usuarioId, Estado.ENVIADA)
+                .stream()
+                .map(RepasoPreguntaDto::from)
+                .toList();
     }
 }

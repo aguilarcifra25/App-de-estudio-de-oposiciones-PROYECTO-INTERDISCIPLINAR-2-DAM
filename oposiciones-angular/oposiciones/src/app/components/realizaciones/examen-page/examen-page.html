@@ -66,12 +66,12 @@
                 Dejar en blanco
               </button>
             }
-          }
 
-          @if (mensajesExito()[pregunta.id]; as mensaje) {
-            <p class="text-success small mt-2 mb-0" role="status">
-              {{ mensaje }}
-            </p>
+            @if (mensajesExito()[pregunta.id]; as mensaje) {
+              <p class="text-success small mt-2 mb-0" role="status">
+                {{ mensaje }}
+              </p>
+            }
           }
         </div>
       </div>
@@ -88,10 +88,28 @@
       </button>
     }
 
-    @if (mensajeEnvio()) {
-      <p class="text-success mt-3" role="status">
-        {{ mensajeEnvio() }}
-      </p>
+    @if (r.estado === 'ENVIADA') {
+      <div class="card border rounded-4 shadow-none mt-4">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold text-success mb-2">
+            Examen completado
+          </h2>
+
+          <p class="text-dark mb-3" role="status">
+            Tu nota es
+            <strong>
+              {{ r.puntuacionObtenida }} / {{ r.puntuacionMaxima }}
+            </strong>
+          </p>
+
+          <a
+            routerLink="/test"
+            class="btn btn-primary rounded-3 px-4"
+          >
+            Salir al listado de tests
+          </a>
+        </div>
+      </div>
     }
   } @else if (!error()) {
     <p class="text-secondary">Cargando examen...</p>
