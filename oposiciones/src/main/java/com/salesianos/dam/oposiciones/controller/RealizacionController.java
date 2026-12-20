@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -73,4 +76,12 @@ public class RealizacionController {
 
         return usuarioService.buscarPorEmail(email).id();
     }
+
+    @GetMapping("/estadisticas/evolucion")
+    public ResponseEntity<List<EvolucionNotaDto>> evolucion() {
+        return ResponseEntity.ok(
+                realizacionService.evolucion(usuarioActualId())
+        );
+    }
+
 }
