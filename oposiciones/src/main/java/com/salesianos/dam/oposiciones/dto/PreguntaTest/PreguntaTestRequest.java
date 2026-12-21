@@ -1,4 +1,4 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.dto.PreguntaTest;
 
 import jakarta.validation.constraints.*;
 

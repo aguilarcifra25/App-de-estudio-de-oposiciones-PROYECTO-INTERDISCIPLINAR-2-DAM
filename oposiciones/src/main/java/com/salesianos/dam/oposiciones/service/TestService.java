@@ -1,6 +1,9 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestActualizarDto;
+import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestCreateRequest;
+import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestResponse;
 import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;

@@ -1,4 +1,4 @@
-package com.salesianos.dam.oposiciones.controller;
+package com.salesianos.dam.oposiciones.controller.test;
 
 import com.salesianos.dam.oposiciones.dto.EtiquetaNotaMediaDto;
 import com.salesianos.dam.oposiciones.service.TestService;
