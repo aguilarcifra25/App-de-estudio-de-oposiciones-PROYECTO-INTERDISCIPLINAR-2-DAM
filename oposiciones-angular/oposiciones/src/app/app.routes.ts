@@ -156,7 +156,7 @@ export const routes: Routes = [
         canActivate: [authGuard],
     },
     {
-      path: 'repaso',
+      path: 'repaso/:realizacionId',
       canActivate: [authGuard],
       loadComponent: () =>
         import('./components/realizaciones/repaso-page/repaso-page')

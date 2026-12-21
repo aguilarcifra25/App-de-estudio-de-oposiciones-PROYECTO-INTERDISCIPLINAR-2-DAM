@@ -102,12 +102,23 @@
             </strong>
           </p>
 
-          <a
-            routerLink="/test"
-            class="btn btn-primary rounded-3 px-4"
-          >
-            Salir al listado de tests
-          </a>
+          <div class="d-flex flex-wrap gap-2">
+            @if ((r.puntuacionObtenida ?? 0) < r.puntuacionMaxima) {
+              <a
+                [routerLink]="['/repaso', r.id]"
+                class="btn btn-outline-primary rounded-3 px-4"
+              >
+                Repasar preguntas falladas
+              </a>
+            }
+
+            <a
+              routerLink="/test"
+              class="btn btn-primary rounded-3 px-4"
+            >
+              Salir al listado de tests
+            </a>
+          </div>
         </div>
       </div>
     }

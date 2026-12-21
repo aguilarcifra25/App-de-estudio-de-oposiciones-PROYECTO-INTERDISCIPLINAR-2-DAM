@@ -1,9 +1,9 @@
 <div class="container-fluid py-4 px-4 px-lg-5">
   <a
-    routerLink="/realizaciones"
+    routerLink="/test"
     class="btn btn-outline-primary rounded-3 mb-4"
   >
-    ← Volver al panel
+    ← Volver a los tests
   </a>
 
   <h1 class="h3 fw-bold text-dark mb-1">
@@ -11,7 +11,7 @@
   </h1>
 
   <p class="text-secondary small mb-4">
-    Revisa las preguntas que fallaste en tus exámenes.
+    Revisa las preguntas que has fallado o dejado en blanco en este examen.
   </p>
 
   @if (error()) {
@@ -20,7 +20,7 @@
     <p class="text-secondary">Cargando preguntas...</p>
   } @else if (preguntas().length === 0) {
     <p class="text-secondary">
-      Todavía no tienes preguntas falladas.
+      No has fallado ninguna pregunta en este examen.
     </p>
   } @else {
     @for (pregunta of preguntas(); track pregunta.id) {

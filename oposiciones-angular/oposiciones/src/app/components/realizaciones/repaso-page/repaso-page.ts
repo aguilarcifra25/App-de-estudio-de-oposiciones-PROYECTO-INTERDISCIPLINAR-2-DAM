@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RepasoService } from '../../../services/repaso';
 import { PreguntaRepaso } from '../../../interfaces/repaso';
 import { ApiError } from '../../../interfaces/problem-detail';
@@ -10,6 +10,7 @@ import { ApiError } from '../../../interfaces/problem-detail';
   templateUrl: './repaso-page.html',
 })
 export class RepasoPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   private readonly repasoService = inject(RepasoService);
 
   readonly preguntas = signal<PreguntaRepaso[]>([]);
@@ -18,7 +19,9 @@ export class RepasoPage implements OnInit {
   readonly cargando = signal(true);
 
   ngOnInit(): void {
-    this.repasoService.obtener().subscribe({
+    const realizacionId = Number(this.route.snapshot.paramMap.get('realizacionId'));
+
+    this.repasoService.obtener(realizacionId).subscribe({
       next: (preguntas) => {
         this.preguntas.set(preguntas);
         this.cargando.set(false);

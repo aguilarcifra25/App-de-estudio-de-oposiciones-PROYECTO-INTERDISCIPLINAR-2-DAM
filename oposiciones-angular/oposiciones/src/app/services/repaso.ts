@@ -10,10 +10,9 @@ import { PreguntaRepaso } from '../interfaces/repaso';
 export class RepasoService {
   private readonly http = inject(HttpClient);
 
-  obtener(): Observable<PreguntaRepaso[]> {
-    return this.http.post<PreguntaRepaso[]>(
-      `${environment.apiUrl}/realizaciones/repaso`,
-      {},
+  obtener(realizacionId: number): Observable<PreguntaRepaso[]> {
+    return this.http.get<PreguntaRepaso[]>(
+      `${environment.apiUrl}/realizaciones/${realizacionId}/repaso`,
     );
   }
 }
