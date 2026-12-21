@@ -76,11 +76,9 @@ public class RealizacionController {
         return usuarioService.buscarPorEmail(email).id();
     }
 
-    @PostMapping("/realizaciones/repaso")
-    public ResponseEntity<List<RepasoPreguntaDto>> repasar() {
-        return ResponseEntity.ok(
-                realizacionService.repasar(usuarioActualId())
-        );
+    @GetMapping("/realizaciones/{id}/repaso")
+    public ResponseEntity<List<RepasoPreguntaDto>> repasar(@PathVariable Long id) {
+        return ResponseEntity.ok(realizacionService.repasar(id, usuarioActualId()));
     }
 
 }

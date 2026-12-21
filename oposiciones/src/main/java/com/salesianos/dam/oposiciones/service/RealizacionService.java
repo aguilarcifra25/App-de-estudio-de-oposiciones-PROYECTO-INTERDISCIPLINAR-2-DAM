@@ -187,10 +187,28 @@ public class RealizacionService {
     }
 
     @Transactional(readOnly = true)
-    public List<RepasoPreguntaDto> repasar(Long usuarioId) {
-        return respuestaUsuarioRepository
-                .buscarFalladas(usuarioId, Estado.ENVIADA)
+    public List<RepasoPreguntaDto> repasar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+
+        if (realizacion.getEstado() != Estado.ENVIADA) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Envía el examen para poder repasar las preguntas falladas");
+        }
+
+        Set<Long> acertadas = respuestaUsuarioRepository.findByRealizacionId(realizacionId)
                 .stream()
+                .filter(r -> Boolean.TRUE.equals(r.getAcertada()))
+                .map(r -> r.getPregunta().getId())
+                .collect(Collectors.toSet());
+
+        return preguntaTestRepository.findExamenByTestId(realizacion.getTest().getId())
+                .stream()
+                .map(PreguntaTest::getPregunta)
+                .filter(Pregunta::isActiva)
+                .filter(pregunta -> !acertadas.contains(pregunta.getId()))
                 .map(RepasoPreguntaDto::from)
                 .toList();
     }
