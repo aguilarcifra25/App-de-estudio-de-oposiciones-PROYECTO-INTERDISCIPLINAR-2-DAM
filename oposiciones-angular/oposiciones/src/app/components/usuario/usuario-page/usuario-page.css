@@ -71,3 +71,10 @@
     width: 15%;
     white-space: nowrap;
 }
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+}
