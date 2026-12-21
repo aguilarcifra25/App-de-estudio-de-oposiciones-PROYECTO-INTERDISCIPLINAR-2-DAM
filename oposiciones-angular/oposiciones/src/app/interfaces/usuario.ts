@@ -34,3 +34,8 @@ export interface UsuarioUpdateRequest {
     rol?: RolUsuario;
     activo?: boolean;
 }
+
+export interface CambiarPasswordRequest {
+    passwordActual: string;
+    passwordNueva: string;
+}

@@ -72,3 +72,7 @@ Capacidad de registrar un usuario y leerlos dinámicamente
 11:30 - 14:30
 
 Separacion de roles en Front y Back
+
+17:20-18:45
+
+Revision de Prs, funcion de cambiar de contraseña
