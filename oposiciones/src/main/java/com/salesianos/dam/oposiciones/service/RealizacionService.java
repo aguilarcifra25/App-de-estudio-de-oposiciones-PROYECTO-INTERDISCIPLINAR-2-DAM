@@ -173,54 +173,36 @@ public class RealizacionService {
             int page,
             int size
     ) {
-
         Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.DESC, "fechaInicio")
         );
 
-        PredicateSpecification<Realizacion> spec =
-                (from, cb) -> cb.equal(
-                        from.get("usuario").get("id"),
-                        usuarioId
-                );
+        Page<Realizacion> pagina;
+        if (estado == null && testId == null && desde == null && hasta == null) {
+            pagina = realizacionRepository.findByUsuarioId(usuarioId, pageable);
+        } else {
+            PredicateSpecification<Realizacion> spec =
+                    (from, cb) -> cb.equal(from.get("usuario").get("id"), usuarioId);
 
-        if (estado != null) {
-            spec = spec.and((from, cb) ->
-                    cb.equal(from.get("estado"), estado)
-            );
+            if (estado != null) {
+                spec = spec.and((from, cb) -> cb.equal(from.get("estado"), estado));
+            }
+            if (testId != null) {
+                spec = spec.and((from, cb) -> cb.equal(from.get("test").get("id"), testId));
+            }
+            if (desde != null) {
+                spec = spec.and((from, cb) -> cb.greaterThanOrEqualTo(from.get("fechaInicio"), desde));
+            }
+            if (hasta != null) {
+                spec = spec.and((from, cb) -> cb.lessThanOrEqualTo(from.get("fechaInicio"), hasta));
+            }
+
+            pagina = realizacionRepository.findBy(spec, pageable);
         }
 
-        if (testId != null) {
-            spec = spec.and((from, cb) ->
-                    cb.equal(from.get("test").get("id"), testId)
-            );
-        }
-
-        if (desde != null) {
-            spec = spec.and((from, cb) ->
-                    cb.greaterThanOrEqualTo(
-                            from.get("fechaInicio"),
-                            desde
-                    )
-            );
-        }
-
-        if (hasta != null) {
-            spec = spec.and((from, cb) ->
-                    cb.lessThanOrEqualTo(
-                            from.get("fechaInicio"),
-                            hasta
-                    )
-            );
-        }
-
-        Page<RealizacionDto> realizaciones =
-                realizacionRepository.findBy(spec, pageable)
-                        .map(RealizacionDto::from);
-
-        return PageResponse.of(realizaciones);
+        return PageResponse.of(pagina.map(RealizacionDto::from));
     }
 
     @Transactional(readOnly = true)
