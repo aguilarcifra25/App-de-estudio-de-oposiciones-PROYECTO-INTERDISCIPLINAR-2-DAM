@@ -46,7 +46,7 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
     boolean tieneRespuestasDeUsuarios(@Param("id") Long id);
 
     @Query("""
-            select new com.salesianos.dam.oposiciones.dto.PreguntaFalladaResponse(
+            select new com.salesianos.dam.oposiciones.dto.pregunta.PreguntaFalladaResponse(
                 p.id,
                 p.enunciado,
                 count(ru),

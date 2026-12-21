@@ -22,20 +22,19 @@ public class Usuario {
     @GeneratedValue
     private Long id;
 
-
-    @NotBlank(message = "El nombre es obligatorio")
-    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+    @NotBlank(message = "{usuario.nombre.obligatorio}")
+    @Size(max = 100, message = "{usuario.nombre.tamano}")
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El email no tiene un formato válido")
-    @Size(max = 150, message = "El email no puede superar los 150 caracteres")
+    @NotBlank(message = "{usuario.email.obligatorio}")
+    @Email(message = "{usuario.email.formato}")
+    @Size(max = 150, message = "{usuario.email.tamano}")
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
     @ToString.Exclude
-    @NotBlank(message = "La contraseña es obligatoria")
+    @NotBlank(message = "{usuario.password.obligatorio}")
     @Column(nullable = false, length = 100)
     private String password;
 

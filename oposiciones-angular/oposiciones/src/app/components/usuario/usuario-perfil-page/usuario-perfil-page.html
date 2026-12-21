@@ -114,7 +114,15 @@
 </div>
 }
 
-<!-- Modal para cambiar contraseña -->
+<!-- Modal cambiar contraseña -->
 @if (mostrarModalPassword()) {
-<app-cambiar-password (cerrar)="cerrarModalPassword()" />
+<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content position-relative rounded-4 border-0 shadow">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3"
+                (click)="cerrarModalPassword()" aria-label="Cerrar"></button>
+            <app-cambiar-password (cerrar)="cerrarModalPassword()" />
+        </div>
+    </div>
+</div>
 }

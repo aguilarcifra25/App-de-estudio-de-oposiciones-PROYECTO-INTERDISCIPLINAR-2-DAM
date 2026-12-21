@@ -5,12 +5,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record PerfilUpdateRequest(
-        @NotBlank(message = "El nombre es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{usuario.nombre.obligatorio}")
+        @Size(max = 100, message = "{usuario.nombre.tamano}")
         String nombre,
 
-        @NotBlank(message = "El email es obligatorio")
-        @Email(message = "El formato del email no es válido")
-        @Size(max = 150, message = "El email no puede superar los 150 caracteres")
+        @NotBlank(message = "{usuario.email.obligatorio}")
+        @Email(message = "{usuario.email.formato}")
+        @Size(max = 150, message = "{usuario.email.tamano}")
         String email
-) {}
+) {
+}
