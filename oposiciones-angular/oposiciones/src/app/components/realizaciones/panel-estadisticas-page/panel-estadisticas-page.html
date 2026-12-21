@@ -3,15 +3,82 @@
   <p class="text-secondary small mb-4">Tu progreso en los tests realizados.</p>
 
   <div class="row g-3">
+    <!-- 1. Actividad semanal (arriba a la izquierda) -->
     <div class="col-12 col-lg-6">
       <div class="card border rounded-4 shadow-none h-100">
         <div class="card-body p-4">
-          <h2 class="h6 fw-semibold text-dark">Actividad semanal</h2>
-          <p class="text-secondary small mb-0">Próximamente.</p>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-semibold text-dark mb-0">Actividad semanal</h2>
+              <small class="text-secondary">
+                Últimas {{ semanasSeleccionadas() }} semanas
+              </small>
+            </div>
+
+            <div class="btn-group btn-group-sm" role="group" aria-label="Rango de semanas">
+              @for (rango of [4, 8, 12]; track rango) {
+              <button type="button" class="btn" [class.btn-primary]="semanasSeleccionadas() === rango"
+                [class.btn-outline-primary]="semanasSeleccionadas() !== rango" (click)="cambiarRangoSemanas(rango)">
+                {{ rango }} sem.
+              </button>
+              }
+            </div>
+          </div>
+
+          @if (cargandoActividad()) {
+          <div class="text-center py-4 text-secondary small">
+            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+            Cargando actividad semanal...
+          </div>
+          } @else if (errorActividad()) {
+          <div class="alert alert-danger mb-0 small" role="alert">
+            {{ errorActividad() }}
+          </div>
+          } @else if (actividadSemanal().length === 0) {
+          <div class="text-center py-4 text-secondary small">
+            Aún no hay tests completados en este periodo.
+          </div>
+          } @else {
+          <!-- Resumen rápido del periodo -->
+          <div class="d-flex gap-4 mb-3 small">
+            <div>
+              <span class="text-secondary d-block">Total tests</span>
+              <strong class="fs-5 text-dark">{{ totalTestsPeriodo() }}</strong>
+            </div>
+            <div>
+              <span class="text-secondary d-block">Nota media</span>
+              <strong class="fs-5 text-dark">{{ notaMediaPeriodo() | number: '1.1-2' }}</strong>
+            </div>
+          </div>
+
+          <!-- Gráfica de barras -->
+          <div class="d-flex align-items-end justify-content-around gap-2" style="height: 150px;">
+            @for (item of actividadSemanal(); track item.anio + '-' + item.semana) {
+            <div class="d-flex flex-column align-items-center h-100 flex-grow-1" style="max-width: 60px;">
+              <small class="text-secondary mb-1">{{ item.totalTests }}</small>
+              <div class="w-100 flex-grow-1 d-flex align-items-end">
+                <div class="w-100 rounded-top bg-primary" [style.height.%]="calcularAlturaBarra(item.totalTests)"
+                  [title]="
+                        'Semana ' +
+                        item.semana +
+                        '/' +
+                        item.anio +
+                        ' — ' +
+                        item.totalTests +
+                        ' tests · Nota media: ' +
+                        (item.notaMedia | number: '1.1-2')
+                      "></div>
+              </div>
+              <small class="text-secondary mt-2">{{ formatearFechaSemana(item.anio, item.semana) }}</small>
+            </div>
+            }
+          </div>
+          }
         </div>
       </div>
     </div>
 
+    <!-- 2. Preguntas más falladas (arriba a la derecha) -->
     <div class="col-12 col-lg-6">
       <div class="card border rounded-4 shadow-none h-100">
         <div class="card-body p-4">
@@ -21,6 +88,7 @@
       </div>
     </div>
 
+    <!-- 3. Mi nota media por etiqueta (abajo a la izquierda) -->
     <div class="col-12 col-lg-6">
       <div class="card border rounded-4 shadow-none h-100">
         <div class="card-body p-4">
@@ -29,11 +97,12 @@
       </div>
     </div>
 
+    <!-- 4. Evolución de tus notas (abajo a la derecha) -->
     <div class="col-12 col-lg-6">
       <div class="card border rounded-4 shadow-none h-100">
         <div class="card-body p-4">
           <h2 class="h6 fw-semibold text-dark">Evolución de tus notas</h2>
-          <app-evolucion-notas></app-evolucion-notas>
+          <app-evolucion-notas />
         </div>
       </div>
     </div>

@@ -213,4 +213,17 @@ public class RealizacionService {
                 .map(RepasoPreguntaDto::from)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<EvolucionNotaDto> evolucion(Long usuarioId) {
+        return realizacionRepository
+                .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
+                        usuarioId,
+                        Estado.ENVIADA
+                )
+                .stream()
+                .map(EvolucionNotaDto::from)
+                .toList();
+    }
+
 }

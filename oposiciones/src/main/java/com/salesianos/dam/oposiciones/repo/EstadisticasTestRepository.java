@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 public interface EstadisticasTestRepository extends JpaRepository<Test, Long> {
@@ -35,25 +35,24 @@ public interface EstadisticasTestRepository extends JpaRepository<Test, Long> {
             @Param("estado") Estado estado
     );
 
-    @Query("""
-            SELECT new com.salesianos.dam.oposiciones.dto.estadistica.TestsPorSemanaDto(
-                CAST(EXTRACT(YEAR FROM r.fechaFin) AS integer),
-                CAST(EXTRACT(WEEK FROM r.fechaFin) AS integer),
-                COUNT(r.id),
-                AVG((CAST(r.puntuacionObtenida AS double) / CAST(r.puntuacionMaxima AS double)) * 10.0)
-            )
-            FROM Realizacion r
-            WHERE r.usuario.id = :usuarioId
-              AND r.estado = :estado
-              AND r.fechaFin >= :desde
-              AND r.puntuacionMaxima > 0
-              AND r.puntuacionObtenida IS NOT NULL
-            GROUP BY EXTRACT(YEAR FROM r.fechaFin), EXTRACT(WEEK FROM r.fechaFin)
-            ORDER BY EXTRACT(YEAR FROM r.fechaFin) ASC, EXTRACT(WEEK FROM r.fechaFin) ASC
-            """)
+    @Query(value = """
+        SELECT
+            CAST(EXTRACT(YEAR FROM r.fecha_envio) AS INT) AS anio,
+            CAST(EXTRACT(WEEK FROM r.fecha_envio) AS INT) AS semana,
+            COUNT(r.id) AS totalTests,
+            CAST(AVG((CAST(r.puntuacion_obtenida AS DOUBLE PRECISION) / CAST(r.puntuacion_maxima AS DOUBLE PRECISION)) * 10.0) AS DOUBLE PRECISION) AS notaMedia
+        FROM realizacion r
+        WHERE r.usuario_id = :usuarioId
+          AND r.estado = :estado
+          AND r.fecha_envio >= :desde
+          AND r.puntuacion_maxima > 0
+          AND r.puntuacion_obtenida IS NOT NULL
+        GROUP BY CAST(EXTRACT(YEAR FROM r.fecha_envio) AS INT), CAST(EXTRACT(WEEK FROM r.fecha_envio) AS INT)
+        ORDER BY anio ASC, semana ASC
+        """, nativeQuery = true)
     List<TestsPorSemanaDto> obtenerTestsPorSemana(
             @Param("usuarioId") Long usuarioId,
-            @Param("estado") Estado estado,
-            @Param("desde") LocalDateTime desde
+            @Param("estado") String estado,
+            @Param("desde") Instant desde
     );
 }

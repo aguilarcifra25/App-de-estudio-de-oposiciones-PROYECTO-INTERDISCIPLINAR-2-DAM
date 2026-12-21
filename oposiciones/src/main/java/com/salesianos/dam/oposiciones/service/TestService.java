@@ -14,8 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -273,10 +275,10 @@ public class TestService {
 
     @Transactional(readOnly = true)
     public List<TestsPorSemanaDto> obtenerTestsPorSemana(Long usuarioId, int semanas) {
-        LocalDateTime desde = LocalDateTime.now().minusWeeks(semanas);
+        Instant desde = Instant.now().minus(semanas * 7L, ChronoUnit.DAYS);
         return estadisticasTestRepository.obtenerTestsPorSemana(
                 usuarioId,
-                Estado.ENVIADA,
+                Estado.ENVIADA.name(),
                 desde
         );
     }
