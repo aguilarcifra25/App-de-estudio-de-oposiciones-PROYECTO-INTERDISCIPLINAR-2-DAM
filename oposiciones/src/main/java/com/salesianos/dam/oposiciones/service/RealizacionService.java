@@ -1,10 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
-import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
-import com.salesianos.dam.oposiciones.dto.RealizacionDto;
-import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
+import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.error.RealizacionNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.RealizacionYaEnviadaException;
+import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
+import com.salesianos.dam.oposiciones.error.UsuarioIdNoEncontradoException;
+import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
@@ -12,18 +13,19 @@ import com.salesianos.dam.oposiciones.repo.RespuestaUsuarioRepository;
 import com.salesianos.dam.oposiciones.repo.TestRepository;
 import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,18 +38,30 @@ public class RealizacionService {
     private final PreguntaTestRepository preguntaTestRepository;
     private final UsuarioRepository usuarioRepository;
     private final RespuestaUsuarioRepository respuestaUsuarioRepository;
+    private final MessageSource messageSource;
+
+    private String mensaje(String codigo) {
+        return messageSource.getMessage(
+                codigo,
+                null,
+                Locale.getDefault()
+        );
+    }
 
     @Transactional
     public RealizacionDetalleDto crear(Long testId, Long usuarioId) {
+
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+                .orElseThrow(() -> new UsuarioIdNoEncontradoException(
+                        mensaje("usuario.no-encontrado")
+                ));
 
         Test test = testRepository.findById(testId)
                 .filter(Test::isActivo)
                 .filter(t -> TestService.esVisiblePara(t, usuarioId))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Test no encontrado"));
+                .orElseThrow(() -> new TestNoEncontradoException(
+                        mensaje("test.no-encontrado")
+                ));
 
         List<PreguntaTest> preguntas = preguntaTestRepository
                 .findExamenByTestId(testId)
@@ -56,8 +70,9 @@ public class RealizacionService {
                 .toList();
 
         if (preguntas.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "El test no tiene preguntas");
+            throw new TestConflictoException(
+                    mensaje("realizacion.test.sin-preguntas")
+            );
         }
 
         BigDecimal puntuacionMaxima = preguntas.stream()
@@ -77,14 +92,17 @@ public class RealizacionService {
 
     @Transactional
     public RealizacionDto enviar(Long realizacionId, Long usuarioId) {
+
         Realizacion realizacion = realizacionRepository
                 .findByIdAndUsuarioId(realizacionId, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+                .orElseThrow(() -> new RealizacionNoEncontradaException(
+                        mensaje("realizacion.no-encontrada")
+                ));
 
         if (realizacion.getEstado() != Estado.EN_CURSO) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "La realización ya está enviada");
+            throw new RealizacionYaEnviadaException(
+                    mensaje("realizacion.ya-enviada")
+            );
         }
 
         List<PreguntaTest> preguntas = preguntaTestRepository
@@ -96,6 +114,7 @@ public class RealizacionService {
         BigDecimal puntuacionTotal = BigDecimal.ZERO;
 
         for (PreguntaTest preguntaTest : preguntas) {
+
             Long preguntaId = preguntaTest.getPregunta().getId();
 
             Set<Long> opcionesCorrectas = preguntaTest.getPregunta()
@@ -107,7 +126,10 @@ public class RealizacionService {
                     .collect(Collectors.toSet());
 
             var respuestaUsuario = respuestaUsuarioRepository
-                    .findByRealizacionIdAndPreguntaId(realizacionId, preguntaId);
+                    .findByRealizacionIdAndPreguntaId(
+                            realizacionId,
+                            preguntaId
+                    );
 
             Set<Long> opcionesMarcadas = respuestaUsuario
                     .map(respuesta -> respuesta.getOpciones()
@@ -144,29 +166,73 @@ public class RealizacionService {
     @Transactional(readOnly = true)
     public PageResponse<RealizacionDto> listar(
             Long usuarioId,
+            Estado estado,
+            Long testId,
+            Instant desde,
+            Instant hasta,
             int page,
             int size
     ) {
+
         Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.DESC, "fechaInicio")
         );
 
-        Page<RealizacionDto> realizaciones = realizacionRepository
-                .findByUsuarioId(usuarioId, pageable)
-                .map(RealizacionDto::from);
+        PredicateSpecification<Realizacion> spec =
+                (from, cb) -> cb.equal(
+                        from.get("usuario").get("id"),
+                        usuarioId
+                );
+
+        if (estado != null) {
+            spec = spec.and((from, cb) ->
+                    cb.equal(from.get("estado"), estado)
+            );
+        }
+
+        if (testId != null) {
+            spec = spec.and((from, cb) ->
+                    cb.equal(from.get("test").get("id"), testId)
+            );
+        }
+
+        if (desde != null) {
+            spec = spec.and((from, cb) ->
+                    cb.greaterThanOrEqualTo(
+                            from.get("fechaInicio"),
+                            desde
+                    )
+            );
+        }
+
+        if (hasta != null) {
+            spec = spec.and((from, cb) ->
+                    cb.lessThanOrEqualTo(
+                            from.get("fechaInicio"),
+                            hasta
+                    )
+            );
+        }
+
+        Page<RealizacionDto> realizaciones =
+                realizacionRepository.findBy(spec, pageable)
+                        .map(RealizacionDto::from);
 
         return PageResponse.of(realizaciones);
     }
 
     @Transactional(readOnly = true)
-    public RealizacionDetalleDto detalle(Long realizacionId, Long usuarioId) {
+    public RealizacionDetalleDto detalle(
+            Long realizacionId,
+            Long usuarioId
+    ) {
+
         Realizacion realizacion = realizacionRepository
                 .findByIdAndUsuarioId(realizacionId, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Realización no encontrada"
+                .orElseThrow(() -> new RealizacionNoEncontradaException(
+                        mensaje("realizacion.no-encontrada")
                 ));
 
         List<PreguntaTest> preguntas = preguntaTestRepository
@@ -177,35 +243,43 @@ public class RealizacionService {
 
     @Transactional
     public void borrar(Long realizacionId, Long usuarioId) {
+
         Realizacion realizacion = realizacionRepository
                 .findByIdAndUsuarioId(realizacionId, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Realización no encontrada"
+                .orElseThrow(() -> new RealizacionNoEncontradaException(
+                        mensaje("realizacion.no-encontrada")
                 ));
 
         realizacionRepository.delete(realizacion);
     }
 
     @Transactional(readOnly = true)
-    public List<RepasoPreguntaDto> repasar(Long realizacionId, Long usuarioId) {
+    public List<RepasoPreguntaDto> repasar(
+            Long realizacionId,
+            Long usuarioId
+    ) {
+
         Realizacion realizacion = realizacionRepository
                 .findByIdAndUsuarioId(realizacionId, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+                .orElseThrow(() -> new RealizacionNoEncontradaException(
+                        mensaje("realizacion.no-encontrada")
+                ));
 
         if (realizacion.getEstado() != Estado.ENVIADA) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Envía el examen para poder repasar las preguntas falladas");
+            throw new RealizacionYaEnviadaException(
+                    mensaje("realizacion.repaso.no-enviada")
+            );
         }
 
-        Set<Long> acertadas = respuestaUsuarioRepository.findByRealizacionId(realizacionId)
+        Set<Long> acertadas = respuestaUsuarioRepository
+                .findByRealizacionId(realizacionId)
                 .stream()
                 .filter(r -> Boolean.TRUE.equals(r.getAcertada()))
                 .map(r -> r.getPregunta().getId())
                 .collect(Collectors.toSet());
 
-        return preguntaTestRepository.findExamenByTestId(realizacion.getTest().getId())
+        return preguntaTestRepository
+                .findExamenByTestId(realizacion.getTest().getId())
                 .stream()
                 .map(PreguntaTest::getPregunta)
                 .filter(Pregunta::isActiva)
@@ -213,4 +287,18 @@ public class RealizacionService {
                 .map(RepasoPreguntaDto::from)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<EvolucionNotaDto> evolucion(Long usuarioId) {
+
+        return realizacionRepository
+                .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
+                        usuarioId,
+                        Estado.ENVIADA
+                )
+                .stream()
+                .map(EvolucionNotaDto::from)
+                .toList();
+    }
+
 }
