@@ -131,7 +131,13 @@
 
 <!-- Modal cambiar contraseña -->
 @if (mostrarModalPassword()) {
-<app-cambiar-password (cerrar)="cerrarModalPassword()" />
+<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <app-cambiar-password (cerrar)="cerrarModalPassword()" />
+        </div>
+    </div>
+</div>
 }
 
 <!-- Modal eliminar cuenta -->
