@@ -12,7 +12,7 @@ import java.util.List;
 public interface EstadisticasTestRepository extends JpaRepository<Test, Long> {
 
     @Query("""
-            SELECT new com.salesianos.dam.oposiciones.dto.EtiquetaNotaMediaDto(
+            SELECT new com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaNotaMediaDto(
                 e.id,
                 e.nombre,
                 AVG((CAST(r.puntuacionObtenida AS double) / CAST(r.puntuacionMaxima AS double)) * 10.0),
