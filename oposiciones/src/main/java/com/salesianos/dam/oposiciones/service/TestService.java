@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -268,5 +269,15 @@ public class TestService {
 
         Test guardado = testRepository.save(simulacro);
         return TestResponse.of(guardado);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TestsPorSemanaDto> obtenerTestsPorSemana(Long usuarioId, int semanas) {
+        LocalDateTime desde = LocalDateTime.now().minusWeeks(semanas);
+        return estadisticasTestRepository.obtenerTestsPorSemana(
+                usuarioId,
+                Estado.ENVIADA,
+                desde
+        );
     }
 }
