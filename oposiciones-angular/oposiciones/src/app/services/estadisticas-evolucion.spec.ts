@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { EstadisticasEvolucion } from './estadisticas-evolucion';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { EstadisticasEvolucionService } from './estadisticas-evolucion';
 
-describe('EstadisticasEvolucion', () => {
-  let service: EstadisticasEvolucion;
+describe('EstadisticasEvolucionService', () => {
+  let service: EstadisticasEvolucionService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(EstadisticasEvolucion);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(EstadisticasEvolucionService);
   });
 
   it('should be created', () => {
