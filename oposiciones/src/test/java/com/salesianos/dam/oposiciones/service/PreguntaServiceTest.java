@@ -1,11 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.ActualizarPreguntaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarPreguntaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearPreguntaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.PreguntaResponse;
-import com.salesianos.dam.oposiciones.dto.PreguntaResumenResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResumenResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
@@ -13,8 +13,8 @@ import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
-import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 class PreguntaServiceTest {
 
     @Mock
-    private PreguntaRepository preguntaRepository;
+    private RealizacionRepository.PreguntaRepository preguntaRepository;
 
     @Mock
     private UsuarioRepository usuarioRepository;

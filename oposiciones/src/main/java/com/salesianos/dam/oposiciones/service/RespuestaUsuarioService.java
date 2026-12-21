@@ -5,6 +5,8 @@ import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioDto;
 import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.RespuestaUsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

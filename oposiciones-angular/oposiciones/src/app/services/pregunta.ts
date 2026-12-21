@@ -10,6 +10,7 @@ import {
   Respuesta,
   RespuestaRequest,
   ResultadoImportacion,
+  PreguntaFallada,
 } from '../interfaces/pregunta';
 import { PageResponse } from '../interfaces/page-response';
 import { environment } from '../../environments/environment';
@@ -56,6 +57,11 @@ export class PreguntaService {
     const formData = new FormData();
     formData.append('fichero', fichero);
     return this.http.post<ResultadoImportacion>(`${this.apiUrl}/importacion`, formData, { context });
+  }
+
+  getMasFalladas(limite = 5, context?: HttpContext): Observable<PreguntaFallada[]> {
+    const params = new HttpParams().set('limite', limite);
+    return this.http.get<PreguntaFallada[]>(`${environment.apiUrl}/estadisticas/falladas`, { params, context });
   }
 
   getRespuestas(preguntaId: number, context?: HttpContext): Observable<Respuesta[]> {

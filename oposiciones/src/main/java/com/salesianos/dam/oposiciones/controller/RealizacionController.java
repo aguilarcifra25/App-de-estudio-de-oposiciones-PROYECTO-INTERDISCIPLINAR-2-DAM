@@ -2,9 +2,9 @@ package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
+import com.salesianos.dam.oposiciones.dto.test.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
-import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
+import com.salesianos.dam.oposiciones.dto.pregunta.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;

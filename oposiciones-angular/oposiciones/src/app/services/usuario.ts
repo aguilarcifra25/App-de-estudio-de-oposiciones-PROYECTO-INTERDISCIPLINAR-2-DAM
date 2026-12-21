@@ -42,10 +42,6 @@ export class UsuarioService {
         return this.http.patch<Usuario>(`${this.apiUrl}/${id}/estado`, { activo });
     }
 
-    delete(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}`);
-    }
-
     getMe(): Observable<Usuario> {
         return this.http.get<Usuario>(`${this.apiUrl}/me`);
     }
@@ -56,5 +52,13 @@ export class UsuarioService {
 
     cambiarPassword(payload: CambiarPasswordRequest): Observable<void> {
         return this.http.patch<void>(`${this.apiUrl}/me/password`, payload);
+    }
+
+    deleteMe(): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/me`);
+    }
+
+    delete(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 }

@@ -1,14 +1,18 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
-import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestActualizarDto;
-import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestCreateRequest;
-import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestResponse;
+import com.salesianos.dam.oposiciones.dto.PreguntaTest.*;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaNotaMediaDto;
 import com.salesianos.dam.oposiciones.dto.test.*;
-import com.salesianos.dam.oposiciones.error.TestConflictoException;
-import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
+import com.salesianos.dam.oposiciones.error.test.TestConflictoException;
+import com.salesianos.dam.oposiciones.error.test.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.EstadisticasTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.TestRepository;
+import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,7 +32,7 @@ public class TestService {
     private final TestRepository testRepository;
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
-    private final PreguntaRepository preguntaRepository;
+    private final RealizacionRepository.PreguntaRepository preguntaRepository;
     private final PreguntaTestRepository preguntaTestRepository;
     private final EstadisticasTestRepository estadisticasTestRepository;
 

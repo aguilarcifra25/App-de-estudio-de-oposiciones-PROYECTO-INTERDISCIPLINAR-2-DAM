@@ -2,15 +2,15 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
-import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
+import com.salesianos.dam.oposiciones.dto.test.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
-import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
+import com.salesianos.dam.oposiciones.dto.pregunta.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.model.*;
-import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
-import com.salesianos.dam.oposiciones.repo.RespuestaUsuarioRepository;
-import com.salesianos.dam.oposiciones.repo.TestRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.RespuestaUsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.Test.TestRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -211,6 +211,18 @@ public class RealizacionService {
                 .filter(Pregunta::isActiva)
                 .filter(pregunta -> !acertadas.contains(pregunta.getId()))
                 .map(RepasoPreguntaDto::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EvolucionNotaDto> evolucion(Long usuarioId) {
+        return realizacionRepository
+                .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
+                        usuarioId,
+                        Estado.ENVIADA
+                )
+                .stream()
+                .map(EvolucionNotaDto::from)
                 .toList();
     }
 }

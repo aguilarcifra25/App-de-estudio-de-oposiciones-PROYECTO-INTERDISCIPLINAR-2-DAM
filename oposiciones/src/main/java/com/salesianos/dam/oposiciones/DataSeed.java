@@ -2,6 +2,10 @@ package com.salesianos.dam.oposiciones;
 
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.TestRepository;
+import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +30,7 @@ public class DataSeed implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final PasswordEncoder passwordEncoder;
-    private final PreguntaRepository preguntaRepository;
+    private final RealizacionRepository.PreguntaRepository preguntaRepository;
     private final RespuestaRepository respuestaRepository;
     private final RealizacionRepository realizacionRepository;
 

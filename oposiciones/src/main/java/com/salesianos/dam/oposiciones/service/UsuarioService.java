@@ -5,9 +5,11 @@ import com.salesianos.dam.oposiciones.dto.usuario.PerfilUpdateRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioUpdateRequest;
+import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +25,8 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RealizacionRepository.PreguntaRepository preguntaRepository;
+    private final RealizacionRepository realizacionRepository;
 
     private static final String EMAIL_ADMIN_PROTEGIDO = "admin@admin.com";
 
@@ -162,6 +166,43 @@ public class UsuarioService {
                     HttpStatus.FORBIDDEN,
                     "El usuario administrador principal no puede ser modificado."
             );
+        }
+    }
+
+    @Transactional
+    public void eliminarMiCuenta(String emailAutenticado) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        validarUsuarioNoProtegido(usuario);
+        desvincularPreguntas(usuario);
+        realizacionRepository.deleteByUsuarioId(usuario.getId());
+
+        usuarioRepository.delete(usuario);
+    }
+
+    @Transactional
+    public void eliminarUsuario(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ningún usuario con el id " + id
+                ));
+
+        validarUsuarioNoProtegido(usuario);
+        desvincularPreguntas(usuario);
+        realizacionRepository.deleteByUsuarioId(usuario.getId());
+
+        usuarioRepository.delete(usuario);
+    }
+
+    private void desvincularPreguntas(Usuario usuario) {
+        List<Pregunta> preguntas = preguntaRepository.findByCreadorId(usuario.getId());
+        for (Pregunta pregunta : preguntas) {
+            pregunta.setCreador(null);
         }
     }
 }

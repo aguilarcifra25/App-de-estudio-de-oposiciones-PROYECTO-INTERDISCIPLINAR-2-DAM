@@ -1,14 +1,14 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
-import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +32,7 @@ class RespuestaServiceTest {
     private RespuestaRepository respuestaRepository;
 
     @Mock
-    private PreguntaRepository preguntaRepository;
+    private RealizacionRepository.PreguntaRepository preguntaRepository;
 
     @InjectMocks
     private RespuestaService respuestaService;

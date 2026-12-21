@@ -42,9 +42,8 @@ public class Pregunta {
     @Column(nullable = false, updatable = false)
     private Instant fechaCreacion;
 
-    @NotNull(message = "El creador de la pregunta es obligatorio")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "creador_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "creador_id", nullable = true)
     @ToString.Exclude
     private Usuario creador;
 
