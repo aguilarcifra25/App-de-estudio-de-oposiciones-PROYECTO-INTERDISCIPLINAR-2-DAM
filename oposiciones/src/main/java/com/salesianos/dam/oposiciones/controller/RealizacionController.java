@@ -4,6 +4,7 @@ import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -68,7 +69,6 @@ public class RealizacionController {
         return ResponseEntity.noContent().build();
     }
 
-    // PROVISIONAL
     private Long usuarioActualId() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
@@ -77,6 +77,11 @@ public class RealizacionController {
         return usuarioService.buscarPorEmail(email).id();
     }
 
+    @GetMapping("/realizaciones/{id}/repaso")
+    public ResponseEntity<List<RepasoPreguntaDto>> repasar(@PathVariable Long id) {
+        return ResponseEntity.ok(realizacionService.repasar(id, usuarioActualId()));
+    }
+  
     @GetMapping("/estadisticas/evolucion")
     public ResponseEntity<List<EvolucionNotaDto>> evolucion() {
         return ResponseEntity.ok(

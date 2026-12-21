@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RealizacionService } from '../../../services/realizacion';
 import { RespuestaUsuarioService } from '../../../services/respuesta-usuario';
 import { Realizacion, RealizacionDetalle } from '../../../interfaces/realizacion';
@@ -7,7 +7,7 @@ import { ApiError } from '../../../interfaces/problem-detail';
 
 @Component({
   selector: 'app-examen-page',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './examen-page.html',
 })
 export class ExamenPage implements OnInit {

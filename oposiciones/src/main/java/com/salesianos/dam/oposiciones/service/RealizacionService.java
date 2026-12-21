@@ -4,6 +4,7 @@ import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
@@ -187,15 +188,29 @@ public class RealizacionService {
     }
 
     @Transactional(readOnly = true)
-    public List<EvolucionNotaDto> evolucion(Long usuarioId) {
-        return realizacionRepository
-                .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
-                        usuarioId,
-                        Estado.ENVIADA
-                )
+    public List<RepasoPreguntaDto> repasar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+
+        if (realizacion.getEstado() != Estado.ENVIADA) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Envía el examen para poder repasar las preguntas falladas");
+        }
+
+        Set<Long> acertadas = respuestaUsuarioRepository.findByRealizacionId(realizacionId)
                 .stream()
-                .map(EvolucionNotaDto::from)
+                .filter(r -> Boolean.TRUE.equals(r.getAcertada()))
+                .map(r -> r.getPregunta().getId())
+                .collect(Collectors.toSet());
+
+        return preguntaTestRepository.findExamenByTestId(realizacion.getTest().getId())
+                .stream()
+                .map(PreguntaTest::getPregunta)
+                .filter(Pregunta::isActiva)
+                .filter(pregunta -> !acertadas.contains(pregunta.getId()))
+                .map(RepasoPreguntaDto::from)
                 .toList();
     }
-
 }
