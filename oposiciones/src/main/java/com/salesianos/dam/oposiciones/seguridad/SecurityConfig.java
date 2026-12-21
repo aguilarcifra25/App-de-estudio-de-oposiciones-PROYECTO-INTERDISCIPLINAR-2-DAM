@@ -55,7 +55,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/usuarios/me").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/usuarios/me/password").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/usuarios/me").authenticated()
-                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
 
                         // Solo ADMIN: gestión de usuarios, etiquetas y banco de preguntas
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")

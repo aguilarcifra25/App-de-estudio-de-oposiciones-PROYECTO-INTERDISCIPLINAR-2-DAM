@@ -40,6 +40,12 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegisterRequest request) {
+        UsuarioResponse creado = usuarioService.registrar(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+    }
+
     @PostMapping("/usuarios")
     public ResponseEntity<UsuarioResponse> create(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
