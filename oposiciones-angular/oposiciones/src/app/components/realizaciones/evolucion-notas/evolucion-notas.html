@@ -1,0 +1,14 @@
+@if (error()) {
+  <p class="text-danger small">{{ error() }}</p>
+} @else if (hayDatos()) {
+  <canvas
+    baseChart
+    [type]="'line'"
+    [data]="datos()"
+    [options]="opciones"
+  ></canvas>
+} @else {
+  <p class="text-secondary small mb-0">
+    Todavía no tienes notas disponibles.
+  </p>
+}
