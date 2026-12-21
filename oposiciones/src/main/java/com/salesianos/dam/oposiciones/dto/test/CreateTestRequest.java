@@ -1,4 +1,4 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.dto.test;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;

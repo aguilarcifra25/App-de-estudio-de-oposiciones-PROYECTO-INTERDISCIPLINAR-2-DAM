@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.dto;
 
+import com.salesianos.dam.oposiciones.dto.test.TestResumenDto;
 import com.salesianos.dam.oposiciones.model.Estado;
 import com.salesianos.dam.oposiciones.model.Realizacion;
 

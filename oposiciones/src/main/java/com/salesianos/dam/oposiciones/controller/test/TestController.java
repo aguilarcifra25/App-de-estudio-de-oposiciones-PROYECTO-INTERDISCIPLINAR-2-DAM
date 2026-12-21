@@ -4,6 +4,7 @@ import com.salesianos.dam.oposiciones.dto.*;
 import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestActualizarDto;
 import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestCreateRequest;
 import com.salesianos.dam.oposiciones.dto.PreguntaTest.PreguntaTestResponse;
+import com.salesianos.dam.oposiciones.dto.test.*;
 import com.salesianos.dam.oposiciones.service.TestService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import jakarta.validation.Valid;
