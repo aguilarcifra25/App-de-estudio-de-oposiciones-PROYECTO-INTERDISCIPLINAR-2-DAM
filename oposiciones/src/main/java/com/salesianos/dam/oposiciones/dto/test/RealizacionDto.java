@@ -1,6 +1,5 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.dto.test;
 
-import com.salesianos.dam.oposiciones.dto.test.TestResumenDto;
 import com.salesianos.dam.oposiciones.model.Estado;
 import com.salesianos.dam.oposiciones.model.Realizacion;
 
@@ -19,11 +18,14 @@ public record RealizacionDto(
     public static RealizacionDto from(Realizacion r) {
         return new RealizacionDto(
                 r.getId(),
-                TestResumenDto.from(r.getTest()),
+                r.getTest() != null
+                        ? TestResumenDto.from(r.getTest())
+                        : null,
                 r.getEstado(),
                 r.getFechaInicio(),
                 r.getFechaEnvio(),
                 r.getPuntuacionObtenida(),
-                r.getPuntuacionMaxima());
+                r.getPuntuacionMaxima()
+        );
     }
 }

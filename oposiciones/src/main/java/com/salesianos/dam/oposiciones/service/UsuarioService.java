@@ -8,6 +8,7 @@ import com.salesianos.dam.oposiciones.dto.usuario.UsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final RealizacionRepository.PreguntaRepository preguntaRepository;
+    private final PreguntaRepository preguntaRepository;
     private final RealizacionRepository realizacionRepository;
 
     private static final String EMAIL_ADMIN_PROTEGIDO = "admin@admin.com";

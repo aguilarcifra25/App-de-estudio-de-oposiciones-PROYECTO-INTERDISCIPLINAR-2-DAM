@@ -1,6 +1,5 @@
 package com.salesianos.dam.oposiciones.dto.pregunta;
 
-import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 
 import java.time.Instant;

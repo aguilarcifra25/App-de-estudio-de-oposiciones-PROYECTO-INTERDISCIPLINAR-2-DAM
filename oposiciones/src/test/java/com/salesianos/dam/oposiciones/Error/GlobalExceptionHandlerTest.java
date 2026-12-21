@@ -1,9 +1,9 @@
 package com.salesianos.dam.oposiciones.Error;
 
 import com.salesianos.dam.oposiciones.error.GlobalExceptionHandler;
-import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaEnUsoException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

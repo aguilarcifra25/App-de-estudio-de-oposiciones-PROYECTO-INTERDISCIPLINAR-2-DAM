@@ -1,4 +1,4 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.dto.pregunta;
 
 import com.salesianos.dam.oposiciones.model.Respuesta;
 

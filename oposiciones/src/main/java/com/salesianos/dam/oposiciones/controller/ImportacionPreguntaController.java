@@ -1,6 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.ResultadoImportacionResponse;
+import com.salesianos.dam.oposiciones.dto.importar.ResultadoImportacionResponse;
 import com.salesianos.dam.oposiciones.service.ImportacionPreguntaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

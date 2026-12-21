@@ -1,10 +1,11 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearPreguntaRequest;
-import com.salesianos.dam.oposiciones.dto.ResultadoImportacionResponse;
-import com.salesianos.dam.oposiciones.error.FicheroImportacionNoValidoException;
+import com.salesianos.dam.oposiciones.dto.importar.ResultadoImportacionResponse;
+import com.salesianos.dam.oposiciones.error.pregunta.FicheroImportacionNoValidoException;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import jakarta.validation.Validation;
@@ -45,7 +46,7 @@ class ImportacionPreguntaServiceTest {
     private PreguntaService preguntaService;
 
     @Mock
-    private RealizacionRepository.PreguntaRepository preguntaRepository;
+    private PreguntaRepository preguntaRepository;
 
     @Mock
     private UsuarioRepository usuarioRepository;

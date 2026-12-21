@@ -6,13 +6,14 @@ import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResponse;
 import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResumenResponse;
-import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaEnUsoException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.model.Rol;
 import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ import static org.mockito.Mockito.when;
 class PreguntaServiceTest {
 
     @Mock
-    private RealizacionRepository.PreguntaRepository preguntaRepository;
+    private PreguntaRepository preguntaRepository;
 
     @Mock
     private UsuarioRepository usuarioRepository;
@@ -154,7 +155,7 @@ class PreguntaServiceTest {
         when(preguntaRepository.findConDetalleById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> preguntaService.buscarPorId(99L))
-                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
     }
 
@@ -207,7 +208,7 @@ class PreguntaServiceTest {
 
         assertThatThrownBy(() -> preguntaService.actualizar(99L,
                 new ActualizarPreguntaRequest("Enunciado", null)))
-                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
     }
 
@@ -230,7 +231,7 @@ class PreguntaServiceTest {
         when(preguntaRepository.estaEnAlgunTest(1L)).thenReturn(true);
 
         assertThatThrownBy(() -> preguntaService.borrar(1L))
-                .isInstanceOf(PreguntaEnUsoException.class)
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaEnUsoException.class)
                 .hasMessage("La pregunta 1 está incluida en al menos un test y no se puede borrar");
 
         verify(preguntaRepository, never()).delete(any());

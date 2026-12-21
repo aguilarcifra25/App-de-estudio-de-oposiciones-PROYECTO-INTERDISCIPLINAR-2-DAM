@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ class RespuestaSeguridadTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private RealizacionRepository.PreguntaRepository preguntaRepository;
+    private PreguntaRepository preguntaRepository;
 
     @Test
     @WithMockUser(username = "carlos.perez@email.com", roles = "USER")

@@ -1,4 +1,6 @@
-package com.salesianos.dam.oposiciones.error;
+package com.salesianos.dam.oposiciones.error.pregunta;
+
+import com.salesianos.dam.oposiciones.error.ReglaNegocioException;
 
 public class FicheroImportacionNoValidoException extends ReglaNegocioException {
 

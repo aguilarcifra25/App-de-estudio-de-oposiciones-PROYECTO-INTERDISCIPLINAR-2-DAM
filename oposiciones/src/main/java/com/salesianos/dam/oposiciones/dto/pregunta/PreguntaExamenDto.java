@@ -1,6 +1,6 @@
 package com.salesianos.dam.oposiciones.dto.pregunta;
 
-import com.salesianos.dam.oposiciones.dto.OpcionExamenDto;
+import com.salesianos.dam.oposiciones.dto.test.OpcionExamenDto;
 import com.salesianos.dam.oposiciones.model.PreguntaTest;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 

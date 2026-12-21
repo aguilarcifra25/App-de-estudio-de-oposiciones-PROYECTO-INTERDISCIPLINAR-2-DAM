@@ -1,4 +1,6 @@
-package com.salesianos.dam.oposiciones.error;
+package com.salesianos.dam.oposiciones.error.realizacion;
+
+import com.salesianos.dam.oposiciones.error.EntidadNoEncontradaException;
 
 public class RespuestaNoEncontradaException extends EntidadNoEncontradaException {
 

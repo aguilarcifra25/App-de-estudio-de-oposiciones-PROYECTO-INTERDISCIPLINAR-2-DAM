@@ -1,10 +1,14 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
+import com.salesianos.dam.oposiciones.dto.test.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.test.RealizacionDetalleDto;
-import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.test.RealizacionDto;
+
 import com.salesianos.dam.oposiciones.dto.pregunta.RepasoPreguntaDto;
+
+import com.salesianos.dam.oposiciones.model.Estado;
+
 import com.salesianos.dam.oposiciones.service.RealizacionService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -44,11 +49,36 @@ public class RealizacionController {
 
     @GetMapping("/realizaciones")
     public ResponseEntity<PageResponse<RealizacionDto>> listar(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+
+            @RequestParam(required = false)
+            Estado estado,
+
+            @RequestParam(required = false)
+            Long testId,
+
+            @RequestParam(required = false)
+            Instant desde,
+
+            @RequestParam(required = false)
+            Instant hasta,
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size
     ) {
+
         PageResponse<RealizacionDto> resultado =
-                realizacionService.listar(usuarioActualId(), page, size);
+                realizacionService.listar(
+                        usuarioActualId(),
+                        estado,
+                        testId,
+                        desde,
+                        hasta,
+                        page,
+                        size
+                );
 
         return ResponseEntity.ok(resultado);
     }

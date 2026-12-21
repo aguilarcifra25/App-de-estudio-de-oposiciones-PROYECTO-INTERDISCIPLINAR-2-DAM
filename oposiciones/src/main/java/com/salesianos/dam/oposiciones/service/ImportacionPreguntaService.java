@@ -2,12 +2,13 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.RechazoImportacion;
-import com.salesianos.dam.oposiciones.dto.ResultadoImportacionResponse;
-import com.salesianos.dam.oposiciones.error.FicheroImportacionNoValidoException;
+import com.salesianos.dam.oposiciones.dto.importar.RechazoImportacion;
+import com.salesianos.dam.oposiciones.dto.importar.ResultadoImportacionResponse;
+import com.salesianos.dam.oposiciones.error.pregunta.FicheroImportacionNoValidoException;
 import com.salesianos.dam.oposiciones.error.ReglaNegocioException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
 import com.salesianos.dam.oposiciones.error.usuario.UsuarioNoEncontradoException;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import jakarta.validation.ConstraintViolation;
@@ -39,7 +40,7 @@ public class ImportacionPreguntaService {
     static final int MAXIMO_PREGUNTAS = 500;
 
     private final PreguntaService preguntaService;
-    private final RealizacionRepository.PreguntaRepository preguntaRepository;
+    private final PreguntaRepository preguntaRepository;
     private final UsuarioRepository usuarioRepository;
     private final Validator validator;
     private final ObjectMapper objectMapper;

@@ -1,18 +1,20 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearPreguntaRequest;
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResponse;
 import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaResumenResponse;
-import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaEnUsoException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.error.usuario.UsuarioNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.model.Usuario;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PreguntaService {
 
-    private final RealizacionRepository.PreguntaRepository preguntaRepository;
+    private final PreguntaRepository preguntaRepository;
     private final UsuarioRepository usuarioRepository;
 
     @Transactional(readOnly = true)
@@ -41,7 +43,7 @@ public class PreguntaService {
     public PreguntaResponse buscarPorId(Long id) {
         return preguntaRepository.findConDetalleById(id)
                 .map(PreguntaResponse::of)
-                .orElseThrow(() -> new PreguntaNoEncontradaException(id));
+                .orElseThrow(() -> new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(id));
     }
 
     @Transactional
@@ -70,7 +72,7 @@ public class PreguntaService {
     @Transactional
     public PreguntaResponse actualizar(Long id, ActualizarPreguntaRequest request) {
         Pregunta pregunta = preguntaRepository.findConDetalleById(id)
-                .orElseThrow(() -> new PreguntaNoEncontradaException(id));
+                .orElseThrow(() -> new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(id));
 
         pregunta.setEnunciado(request.enunciado().trim());
         pregunta.setExplicacion(limpiar(request.explicacion()));

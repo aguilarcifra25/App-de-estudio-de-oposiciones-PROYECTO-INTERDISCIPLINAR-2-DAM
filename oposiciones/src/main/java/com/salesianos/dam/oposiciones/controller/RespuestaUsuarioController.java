@@ -1,8 +1,8 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioCreateRequest;
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioDto;
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioUpdateRequest;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioCreateRequest;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioDto;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.service.RespuestaUsuarioService;
 import com.salesianos.dam.oposiciones.service.UsuarioService;
 import jakarta.validation.Valid;

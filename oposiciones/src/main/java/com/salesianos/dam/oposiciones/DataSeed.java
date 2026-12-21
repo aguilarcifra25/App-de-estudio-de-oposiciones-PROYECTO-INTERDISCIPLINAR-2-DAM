@@ -13,9 +13,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
+import com.salesianos.dam.oposiciones.repo.Test.*;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,7 +31,7 @@ public class DataSeed implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
     private final PasswordEncoder passwordEncoder;
-    private final RealizacionRepository.PreguntaRepository preguntaRepository;
+    private final PreguntaRepository preguntaRepository;
     private final RespuestaRepository respuestaRepository;
     private final RealizacionRepository realizacionRepository;
 
@@ -302,7 +303,12 @@ public class DataSeed implements CommandLineRunner {
         responder(r4, p1, idCorrecta, true, "1.00");
         responder(r4, p2, orphanCorrecta, true, "1.00");
 
-        realizacionRepository.saveAll(List.of(r1, r2, r3, r4));
+        Realizacion r5 = nuevaRealizacion(admin, constitucion, Estado.ENVIADA, "3.00", "4.00");
+        r5.setFechaEnvio(Instant.now().minus(1, ChronoUnit.DAYS));
+        responder(r5, p1, idCorrecta, true, "1.00");
+        responder(r5, p2, orphanCorrecta, true, "2.00");
+
+        realizacionRepository.saveAll(List.of(r1, r2, r3, r4, r5));
     }
 
     private Realizacion nuevaRealizacion(Usuario usuario, Test test, Estado estado,

@@ -2,12 +2,13 @@ package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarRespuestaRequest;
 import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.dto.pregunta.RespuestaResponse;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
+import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class RespuestaServiceTest {
     private RespuestaRepository respuestaRepository;
 
     @Mock
-    private RealizacionRepository.PreguntaRepository preguntaRepository;
+    private PreguntaRepository preguntaRepository;
 
     @InjectMocks
     private RespuestaService respuestaService;
@@ -66,7 +67,7 @@ class RespuestaServiceTest {
         when(preguntaRepository.existsById(99L)).thenReturn(false);
 
         assertThatThrownBy(() -> respuestaService.listar(99L))
-                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
 
         verifyNoInteractions(respuestaRepository);
@@ -108,7 +109,7 @@ class RespuestaServiceTest {
         when(preguntaRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> respuestaService.crear(99L, new CrearRespuestaRequest("@Id", true)))
-                .isInstanceOf(PreguntaNoEncontradaException.class)
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException.class)
                 .hasMessage("No existe la pregunta con id 99");
 
         verifyNoInteractions(respuestaRepository);
@@ -184,7 +185,7 @@ class RespuestaServiceTest {
 
         assertThatThrownBy(() -> respuestaService.actualizar(99L, 10L,
                 new ActualizarRespuestaRequest("@Id", true)))
-                .isInstanceOf(PreguntaNoEncontradaException.class);
+                .isInstanceOf(com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException.class);
 
         verifyNoInteractions(respuestaRepository);
     }
