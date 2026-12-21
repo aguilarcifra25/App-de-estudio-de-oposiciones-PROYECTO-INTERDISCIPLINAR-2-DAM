@@ -22,4 +22,6 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
             Estado estado
     );
 
+    void deleteByUsuarioId(Long usuarioId);
+
 }

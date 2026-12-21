@@ -14,12 +14,16 @@ public record PreguntaResumenResponse(
 ) {
 
     public static PreguntaResumenResponse of(Pregunta pregunta) {
+        String creadorNombre = pregunta.getCreador() != null
+                ? pregunta.getCreador().getNombre()
+                : "Usuario eliminado";
+
         return new PreguntaResumenResponse(
                 pregunta.getId(),
                 pregunta.getEnunciado(),
                 pregunta.isActiva(),
                 pregunta.getFechaCreacion(),
-                pregunta.getCreador().getNombre(),
+                creadorNombre,
                 pregunta.getNumRespuestas()
         );
     }

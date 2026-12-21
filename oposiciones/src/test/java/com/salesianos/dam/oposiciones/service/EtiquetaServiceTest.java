@@ -11,8 +11,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.salesianos.dam.oposiciones.controller.EtiquetaMapper;
-import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
+import com.salesianos.dam.oposiciones.controller.etiqueta.EtiquetaMapper;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaCreateRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;

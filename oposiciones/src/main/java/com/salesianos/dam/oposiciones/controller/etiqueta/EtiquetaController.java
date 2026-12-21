@@ -1,8 +1,8 @@
-package com.salesianos.dam.oposiciones.controller;
+package com.salesianos.dam.oposiciones.controller.etiqueta;
 
-import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
-import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
-import com.salesianos.dam.oposiciones.dto.EtiquetaUpdateRequest;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaCreateRequest;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaResponse;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaUpdateRequest;
 import com.salesianos.dam.oposiciones.service.EtiquetaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

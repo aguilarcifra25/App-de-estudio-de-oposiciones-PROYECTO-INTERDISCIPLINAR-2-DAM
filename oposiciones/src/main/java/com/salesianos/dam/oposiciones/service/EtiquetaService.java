@@ -1,9 +1,9 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.controller.EtiquetaMapper;
-import com.salesianos.dam.oposiciones.dto.EtiquetaCreateRequest;
-import com.salesianos.dam.oposiciones.dto.EtiquetaResponse;
-import com.salesianos.dam.oposiciones.dto.EtiquetaUpdateRequest;
+import com.salesianos.dam.oposiciones.controller.etiqueta.EtiquetaMapper;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaCreateRequest;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaResponse;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaUpdateRequest;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import com.salesianos.dam.oposiciones.model.Test;
 import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
