@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
@@ -79,6 +80,13 @@ public class RealizacionController {
     @GetMapping("/realizaciones/{id}/repaso")
     public ResponseEntity<List<RepasoPreguntaDto>> repasar(@PathVariable Long id) {
         return ResponseEntity.ok(realizacionService.repasar(id, usuarioActualId()));
+    }
+  
+    @GetMapping("/estadisticas/evolucion")
+    public ResponseEntity<List<EvolucionNotaDto>> evolucion() {
+        return ResponseEntity.ok(
+                realizacionService.evolucion(usuarioActualId())
+        );
     }
 
 }
