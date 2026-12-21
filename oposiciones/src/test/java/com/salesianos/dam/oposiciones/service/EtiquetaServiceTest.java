@@ -1,7 +1,7 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.model.Etiqueta;
-import com.salesianos.dam.oposiciones.repo.EtiquetaRepository;
+import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

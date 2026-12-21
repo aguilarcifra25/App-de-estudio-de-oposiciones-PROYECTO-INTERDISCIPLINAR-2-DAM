@@ -1,8 +1,8 @@
 package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.error.GlobalExceptionHandler;
-import com.salesianos.dam.oposiciones.error.PreguntaEnUsoException;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaEnUsoException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.service.PreguntaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class PreguntaControllerTest {
 
     @Test
     void actualizarPreguntaInexistenteDevuelve404() throws Exception {
-        when(preguntaService.actualizar(eq(99L), any())).thenThrow(new PreguntaNoEncontradaException(99L));
+        when(preguntaService.actualizar(eq(99L), any())).thenThrow(new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(99L));
 
         mockMvc.perform(put("/preguntas/99")
                         .contentType(MediaType.APPLICATION_JSON)

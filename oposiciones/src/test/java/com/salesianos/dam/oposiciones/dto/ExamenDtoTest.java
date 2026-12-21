@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.dto;
 
+import com.salesianos.dam.oposiciones.dto.test.OpcionExamenDto;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import org.junit.jupiter.api.Test;
 

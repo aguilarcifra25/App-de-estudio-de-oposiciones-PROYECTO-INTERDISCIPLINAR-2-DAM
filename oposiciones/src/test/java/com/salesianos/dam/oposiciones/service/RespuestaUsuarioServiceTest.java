@@ -1,8 +1,10 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioCreateRequest;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioCreateRequest;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.RespuestaUsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

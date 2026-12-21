@@ -1,6 +1,6 @@
 package com.salesianos.dam.oposiciones.seguridad;
 
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

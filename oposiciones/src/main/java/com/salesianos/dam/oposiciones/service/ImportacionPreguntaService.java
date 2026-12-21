@@ -1,15 +1,16 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.CrearPreguntaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.RechazoImportacion;
-import com.salesianos.dam.oposiciones.dto.ResultadoImportacionResponse;
-import com.salesianos.dam.oposiciones.error.FicheroImportacionNoValidoException;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearPreguntaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.importar.RechazoImportacion;
+import com.salesianos.dam.oposiciones.dto.importar.ResultadoImportacionResponse;
+import com.salesianos.dam.oposiciones.error.pregunta.FicheroImportacionNoValidoException;
 import com.salesianos.dam.oposiciones.error.ReglaNegocioException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
-import com.salesianos.dam.oposiciones.error.UsuarioNoEncontradoException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.usuario.UsuarioNoEncontradoException;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;

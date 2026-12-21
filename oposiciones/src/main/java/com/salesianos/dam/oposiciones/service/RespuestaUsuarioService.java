@@ -1,15 +1,17 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioCreateRequest;
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioDto;
-import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioUpdateRequest;
-import com.salesianos.dam.oposiciones.error.RealizacionNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RealizacionYaEnviadaException;
-import com.salesianos.dam.oposiciones.error.RespuestaUsuarioDuplicadaException;
-import com.salesianos.dam.oposiciones.error.RespuestaUsuarioNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestaUsuarioReglaException;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioCreateRequest;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioDto;
+import com.salesianos.dam.oposiciones.dto.usuario.RespuestaUsuarioUpdateRequest;
+import com.salesianos.dam.oposiciones.error.realizacion.RealizacionNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.realizacion.RealizacionYaEnviadaException;
+import com.salesianos.dam.oposiciones.error.usuario.RespuestaUsuarioDuplicadaException;
+import com.salesianos.dam.oposiciones.error.usuario.RespuestaUsuarioNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.usuario.RespuestaUsuarioReglaException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.RespuestaUsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package com.salesianos.dam.oposiciones.repo;
 
-import com.salesianos.dam.oposiciones.dto.PreguntaFalladaResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaFalladaResponse;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

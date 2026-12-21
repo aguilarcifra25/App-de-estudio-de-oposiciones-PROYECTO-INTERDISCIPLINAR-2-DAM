@@ -1,6 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.PreguntaFalladaResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaFalladaResponse;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

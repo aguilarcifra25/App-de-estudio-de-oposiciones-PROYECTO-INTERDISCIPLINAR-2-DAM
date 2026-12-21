@@ -1,6 +1,7 @@
 package com.salesianos.dam.oposiciones.controller;
 
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

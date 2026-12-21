@@ -1,17 +1,16 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
-import com.salesianos.dam.oposiciones.error.RealizacionNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RealizacionYaEnviadaException;
-import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
-import com.salesianos.dam.oposiciones.error.UsuarioIdNoEncontradoException;
-import com.salesianos.dam.oposiciones.error.TestConflictoException;
+import com.salesianos.dam.oposiciones.dto.pregunta.RepasoPreguntaDto;
+import com.salesianos.dam.oposiciones.dto.test.*;
+
+import com.salesianos.dam.oposiciones.error.realizacion.*;
+import com.salesianos.dam.oposiciones.error.test.*;
+import com.salesianos.dam.oposiciones.error.usuario.*;
 import com.salesianos.dam.oposiciones.model.*;
-import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
-import com.salesianos.dam.oposiciones.repo.RespuestaUsuarioRepository;
-import com.salesianos.dam.oposiciones.repo.TestRepository;
-import com.salesianos.dam.oposiciones.repo.UsuarioRepository;
+import com.salesianos.dam.oposiciones.repo.Test.*;
+import com.salesianos.dam.oposiciones.repo.usuario.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
@@ -52,7 +51,7 @@ public class RealizacionService {
     public RealizacionDetalleDto crear(Long testId, Long usuarioId) {
 
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new UsuarioIdNoEncontradoException(
+                .orElseThrow(() -> new RespuestaUsuarioReglaException.UsuarioIdNoEncontradoException(
                         mensaje("usuario.no-encontrado")
                 ));
 

@@ -1,11 +1,18 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.dto.PreguntaTest.*;
 import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaNotaMediaDto;
-import com.salesianos.dam.oposiciones.error.TestConflictoException;
-import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
+import com.salesianos.dam.oposiciones.dto.test.*;
+import com.salesianos.dam.oposiciones.error.test.TestConflictoException;
+import com.salesianos.dam.oposiciones.error.test.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.*;
+import com.salesianos.dam.oposiciones.repo.Test.EstadisticasTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.PreguntaTestRepository;
+import com.salesianos.dam.oposiciones.repo.Test.TestRepository;
+import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
+import com.salesianos.dam.oposiciones.repo.usuario.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -16,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;

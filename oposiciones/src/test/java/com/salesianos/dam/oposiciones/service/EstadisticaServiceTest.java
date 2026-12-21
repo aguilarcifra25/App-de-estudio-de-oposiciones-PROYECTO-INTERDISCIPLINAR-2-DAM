@@ -1,7 +1,8 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.PreguntaFalladaResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.PreguntaFalladaResponse;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

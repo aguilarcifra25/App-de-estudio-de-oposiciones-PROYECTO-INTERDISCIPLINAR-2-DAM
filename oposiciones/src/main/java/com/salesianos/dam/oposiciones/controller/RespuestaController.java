@@ -1,8 +1,8 @@
 package com.salesianos.dam.oposiciones.controller;
 
-import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
+import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.RespuestaResponse;
 import com.salesianos.dam.oposiciones.service.RespuestaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

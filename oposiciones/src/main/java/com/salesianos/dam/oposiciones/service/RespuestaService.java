@@ -1,14 +1,16 @@
 package com.salesianos.dam.oposiciones.service;
 
-import com.salesianos.dam.oposiciones.dto.ActualizarRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.CrearRespuestaRequest;
-import com.salesianos.dam.oposiciones.dto.RespuestaResponse;
-import com.salesianos.dam.oposiciones.error.PreguntaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestaNoEncontradaException;
-import com.salesianos.dam.oposiciones.error.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
+import com.salesianos.dam.oposiciones.dto.pregunta.ActualizarRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.CrearRespuestaRequest;
+import com.salesianos.dam.oposiciones.dto.pregunta.RespuestaResponse;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestaNoEncontradaException;
+import com.salesianos.dam.oposiciones.error.realizacion.RespuestasNoValidasException;
+import com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException;
 import com.salesianos.dam.oposiciones.model.Pregunta;
 import com.salesianos.dam.oposiciones.model.Respuesta;
 import com.salesianos.dam.oposiciones.repo.PreguntaRepository;
+import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
 import com.salesianos.dam.oposiciones.repo.RespuestaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +28,7 @@ public class RespuestaService {
     @Transactional(readOnly = true)
     public List<RespuestaResponse> listar(Long preguntaId) {
         if (!preguntaRepository.existsById(preguntaId)) {
-            throw new PreguntaNoEncontradaException(preguntaId);
+            throw new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(preguntaId);
         }
 
         return respuestaRepository.findByPreguntaIdOrderByIdAsc(preguntaId).stream()
@@ -37,7 +39,7 @@ public class RespuestaService {
     @Transactional
     public RespuestaResponse crear(Long preguntaId, CrearRespuestaRequest request) {
         Pregunta pregunta = preguntaRepository.findById(preguntaId)
-                .orElseThrow(() -> new PreguntaNoEncontradaException(preguntaId));
+                .orElseThrow(() -> new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(preguntaId));
 
         Respuesta respuesta = Respuesta.builder()
                 .texto(request.texto().trim())
@@ -52,7 +54,7 @@ public class RespuestaService {
     @Transactional
     public RespuestaResponse actualizar(Long preguntaId, Long respuestaId, ActualizarRespuestaRequest request) {
         if (!preguntaRepository.existsById(preguntaId)) {
-            throw new PreguntaNoEncontradaException(preguntaId);
+            throw new com.salesianos.dam.oposiciones.error.pregunta.PreguntaNoEncontradaException(preguntaId);
         }
 
         Respuesta respuesta = respuestaRepository.findByIdAndPreguntaId(respuestaId, preguntaId)
