@@ -122,4 +122,30 @@ public class RespuestaUsuarioService {
         respuestaUsuarioRepository.delete(respuestaUsuario);
     }
 
+    @Transactional(readOnly = true)
+    public List<RespuestaUsuarioDto> listar(
+            Long realizacionId,
+            Long usuarioId
+    ) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Realización no encontrada"
+                ));
+
+        if (realizacion.getEstado() != Estado.ENVIADA) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Solo puedes revisar un examen enviado"
+            );
+        }
+
+        return respuestaUsuarioRepository
+                .findByRealizacionId(realizacionId)
+                .stream()
+                .map(RespuestaUsuarioDto::from)
+                .toList();
+    }
+
 }

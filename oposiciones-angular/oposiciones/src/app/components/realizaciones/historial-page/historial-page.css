@@ -1,0 +1,26 @@
+.confirmacion {
+  width: min(420px, 90vw);
+  padding: 0;
+  border: 1px solid #dee2e6;
+  border-radius: 1rem;
+  background-color: white;
+  box-shadow: 0 12px 35px rgb(0 0 0 / 15%);
+  color: #212529;
+}
+
+.confirmacion::backdrop {
+  background-color: rgb(15 23 42 / 45%);
+}
+
+.icono-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #fce8e8;
+  color: #b91c1c;
+  font-size: 1.4rem;
+  font-weight: bold;
+}

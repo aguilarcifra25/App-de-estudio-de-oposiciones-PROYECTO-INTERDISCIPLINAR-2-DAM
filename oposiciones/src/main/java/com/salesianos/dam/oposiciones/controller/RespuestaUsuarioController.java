@@ -4,17 +4,22 @@ import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioCreateRequest;
 import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioDto;
 import com.salesianos.dam.oposiciones.dto.RespuestaUsuarioUpdateRequest;
 import com.salesianos.dam.oposiciones.service.RespuestaUsuarioService;
+import com.salesianos.dam.oposiciones.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 public class RespuestaUsuarioController {
 
     private final RespuestaUsuarioService respuestaUsuarioService;
+    private final UsuarioService usuarioService;
 
     @PostMapping("/realizaciones/{realizacionId}/respuestas")
     public ResponseEntity<RespuestaUsuarioDto> crear(
@@ -54,8 +59,25 @@ public class RespuestaUsuarioController {
         return ResponseEntity.noContent().build();
     }
 
-    // PROVISIONAL: cuando esté el login, sustituir por el usuario autenticado
     private Long usuarioActualId() {
-        return 1L;
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return usuarioService.buscarPorEmail(email).id();
     }
+
+    @GetMapping("/realizaciones/{realizacionId}/respuestas")
+    public ResponseEntity<List<RespuestaUsuarioDto>> listar(
+            @PathVariable Long realizacionId
+    ) {
+        List<RespuestaUsuarioDto> respuestas =
+                respuestaUsuarioService.listar(
+                        realizacionId,
+                        usuarioActualId()
+                );
+
+        return ResponseEntity.ok(respuestas);
+    }
+
 }

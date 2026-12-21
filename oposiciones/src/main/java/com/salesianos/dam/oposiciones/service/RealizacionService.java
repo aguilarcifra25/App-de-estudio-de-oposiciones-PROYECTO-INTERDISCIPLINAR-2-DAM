@@ -1,8 +1,10 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.model.*;
 import com.salesianos.dam.oposiciones.repo.PreguntaTestRepository;
 import com.salesianos.dam.oposiciones.repo.RealizacionRepository;
@@ -43,6 +45,7 @@ public class RealizacionService {
 
         Test test = testRepository.findById(testId)
                 .filter(Test::isActivo)
+                .filter(t -> TestService.esVisiblePara(t, usuarioId))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Test no encontrado"));
 
@@ -113,7 +116,9 @@ public class RealizacionService {
                             .collect(Collectors.toSet()))
                     .orElse(Set.of());
 
-            boolean acertada = opcionesMarcadas.equals(opcionesCorrectas);
+            boolean acertada = respuestaUsuario.isPresent()
+                    && !opcionesCorrectas.isEmpty()
+                    && opcionesMarcadas.equals(opcionesCorrectas);
 
             BigDecimal puntos = acertada
                     ? preguntaTest.getPuntuacion()
@@ -168,5 +173,44 @@ public class RealizacionService {
                 .findExamenByTestId(realizacion.getTest().getId());
 
         return RealizacionDetalleDto.from(realizacion, preguntas);
+    }
+
+    @Transactional
+    public void borrar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Realización no encontrada"
+                ));
+
+        realizacionRepository.delete(realizacion);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RepasoPreguntaDto> repasar(Long realizacionId, Long usuarioId) {
+        Realizacion realizacion = realizacionRepository
+                .findByIdAndUsuarioId(realizacionId, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Realización no encontrada"));
+
+        if (realizacion.getEstado() != Estado.ENVIADA) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Envía el examen para poder repasar las preguntas falladas");
+        }
+
+        Set<Long> acertadas = respuestaUsuarioRepository.findByRealizacionId(realizacionId)
+                .stream()
+                .filter(r -> Boolean.TRUE.equals(r.getAcertada()))
+                .map(r -> r.getPregunta().getId())
+                .collect(Collectors.toSet());
+
+        return preguntaTestRepository.findExamenByTestId(realizacion.getTest().getId())
+                .stream()
+                .map(PreguntaTest::getPregunta)
+                .filter(Pregunta::isActiva)
+                .filter(pregunta -> !acertadas.contains(pregunta.getId()))
+                .map(RepasoPreguntaDto::from)
+                .toList();
     }
 }

@@ -15,7 +15,7 @@ public interface TestRepository extends JpaRepository<Test, Long> {
 
     List<Test> findByEtiquetasId(Long etiquetaId);
 
-    //Lista solo los test activos
+    // Lista solo los tests activos
     List<Test> findByActivoTrue();
 
     @EntityGraph(attributePaths = {"etiquetas"})
@@ -32,6 +32,32 @@ public interface TestRepository extends JpaRepository<Test, Long> {
 
     Page<Test> findByActivoTrueAndEtiquetasId(Long etiquetaId, Pageable pageable);
 
+    // Catálogo de un usuario: tests oficiales + SUS simulacros (nunca los de otros)
+    @Query("""
+            SELECT t FROM Test t
+            WHERE t.activo = true
+              AND (t.simulacro = false OR t.creador.id = :usuarioId)
+            """)
+    Page<Test> findCatalogoVisible(@Param("usuarioId") Long usuarioId, Pageable pageable);
+
+    @Query(value = """
+            SELECT DISTINCT t FROM Test t
+            JOIN t.etiquetas e
+            WHERE t.activo = true
+              AND e.id = :etiquetaId
+              AND (t.simulacro = false OR t.creador.id = :usuarioId)
+            """,
+            countQuery = """
+            SELECT COUNT(DISTINCT t) FROM Test t
+            JOIN t.etiquetas e
+            WHERE t.activo = true
+              AND e.id = :etiquetaId
+              AND (t.simulacro = false OR t.creador.id = :usuarioId)
+            """)
+    Page<Test> findCatalogoVisiblePorEtiqueta(@Param("usuarioId") Long usuarioId,
+                                              @Param("etiquetaId") Long etiquetaId,
+                                              Pageable pageable);
+
     // Detalle de test activo con etiquetas y preguntas (HU-24)
     @Query("""
         SELECT DISTINCT t
@@ -42,6 +68,5 @@ public interface TestRepository extends JpaRepository<Test, Long> {
         WHERE t.id = :id AND t.activo = true
         """)
     Optional<Test> findDetalleActivoById(@Param("id") Long id);
-
 
 }

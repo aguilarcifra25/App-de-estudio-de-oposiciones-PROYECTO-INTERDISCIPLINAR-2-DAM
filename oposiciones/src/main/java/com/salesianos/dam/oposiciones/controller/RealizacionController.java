@@ -1,19 +1,26 @@
 package com.salesianos.dam.oposiciones.controller;
 
+import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
+import com.salesianos.dam.oposiciones.dto.RepasoPreguntaDto;
 import com.salesianos.dam.oposiciones.service.RealizacionService;
+import com.salesianos.dam.oposiciones.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 public class RealizacionController {
 
     private final RealizacionService realizacionService;
+    private final UsuarioService usuarioService;
 
     @PostMapping("/tests/{testId}/realizaciones")
     public ResponseEntity<RealizacionDetalleDto> crear(
@@ -56,8 +63,30 @@ public class RealizacionController {
         return ResponseEntity.ok(resultado);
     }
 
-    // PROVISIONAL
-    private Long usuarioActualId() {
-        return 1L;
+    @DeleteMapping("/realizaciones/{id}")
+    public ResponseEntity<Void> borrar(@PathVariable Long id) {
+        realizacionService.borrar(id, usuarioActualId());
+        return ResponseEntity.noContent().build();
     }
+
+    private Long usuarioActualId() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return usuarioService.buscarPorEmail(email).id();
+    }
+
+    @GetMapping("/realizaciones/{id}/repaso")
+    public ResponseEntity<List<RepasoPreguntaDto>> repasar(@PathVariable Long id) {
+        return ResponseEntity.ok(realizacionService.repasar(id, usuarioActualId()));
+    }
+  
+    @GetMapping("/estadisticas/evolucion")
+    public ResponseEntity<List<EvolucionNotaDto>> evolucion() {
+        return ResponseEntity.ok(
+                realizacionService.evolucion(usuarioActualId())
+        );
+    }
+
 }

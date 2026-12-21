@@ -52,6 +52,10 @@ public class SecurityConfig {
 
                         // Perfil propio: cualquier usuario autenticado (USER o ADMIN)
                         .requestMatchers(HttpMethod.GET, "/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/usuarios/me/password").authenticated()
+                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/usuarios/me/password").authenticated()
 
                         // Solo ADMIN: gestión de usuarios, etiquetas y banco de preguntas
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
@@ -62,6 +66,8 @@ public class SecurityConfig {
                         // Tests: lectura de catálogo, detalle y preguntas del test para USER y ADMIN; resto solo ADMIN
                         .requestMatchers(HttpMethod.GET, "/tests", "/tests/*", "/tests/*/preguntas").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/tests/*/realizaciones").hasAnyRole("USER", "ADMIN")
+                        // Simulacro personal: cualquier usuario autenticado puede generar el suyo
+                        .requestMatchers(HttpMethod.POST, "/tests/simulacro").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/tests/**").hasRole("ADMIN")
 
                         // Realizaciones / exámenes: accesibles para USER y ADMIN
