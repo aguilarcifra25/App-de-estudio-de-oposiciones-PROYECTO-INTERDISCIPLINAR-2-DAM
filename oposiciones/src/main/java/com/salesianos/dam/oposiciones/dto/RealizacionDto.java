@@ -18,11 +18,14 @@ public record RealizacionDto(
     public static RealizacionDto from(Realizacion r) {
         return new RealizacionDto(
                 r.getId(),
-                TestResumenDto.from(r.getTest()),
+                r.getTest() != null
+                        ? TestResumenDto.from(r.getTest())
+                        : null,
                 r.getEstado(),
                 r.getFechaInicio(),
                 r.getFechaEnvio(),
                 r.getPuntuacionObtenida(),
-                r.getPuntuacionMaxima());
+                r.getPuntuacionMaxima()
+        );
     }
 }

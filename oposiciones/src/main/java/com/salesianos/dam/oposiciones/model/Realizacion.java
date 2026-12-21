@@ -16,6 +16,28 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
+@NamedEntityGraph(
+        name = "Realizacion.conRespuestasYOpciones",
+        attributeNodes = {
+                @NamedAttributeNode("test"),
+                @NamedAttributeNode(
+                        value = "respuestas",
+                        subgraph = "respuestas-subgraph"
+                )
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "respuestas-subgraph",
+                        type = RespuestaUsuario.class,
+                        attributeNodes = {
+                                @NamedAttributeNode("pregunta"),
+                                @NamedAttributeNode("opciones")
+                        }
+                )
+        }
+)
+
 @Entity
 public class Realizacion {
 

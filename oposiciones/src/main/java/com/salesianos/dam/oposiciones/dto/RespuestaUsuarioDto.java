@@ -16,9 +16,16 @@ public record RespuestaUsuarioDto(
     public static RespuestaUsuarioDto from(RespuestaUsuario r) {
         return new RespuestaUsuarioDto(
                 r.getId(),
-                r.getPregunta().getId(),
-                r.getOpciones().stream().map(Respuesta::getId).toList(),
+                r.getPregunta() != null
+                        ? r.getPregunta().getId()
+                        : null,
+                r.getOpciones() != null
+                        ? r.getOpciones().stream()
+                        .map(Respuesta::getId)
+                        .toList()
+                        : List.of(),
                 r.getAcertada(),
-                r.getPuntos());
+                r.getPuntos()
+        );
     }
 }
