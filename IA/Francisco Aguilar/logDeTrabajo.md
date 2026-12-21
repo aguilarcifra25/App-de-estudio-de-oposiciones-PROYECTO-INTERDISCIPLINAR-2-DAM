@@ -82,6 +82,10 @@ El usuario puede cambiar su contraseña
 14:00 - 14:40 & 16:45 - 17:25
 
 El usuario puede actualizar sus datos y el admin puede actualizar los datos de cualquiera
+
 17:20-18:45
 
 Revision de Prs, funcion de cambiar de contraseña
+
+## 21 / 12 / 2026
+

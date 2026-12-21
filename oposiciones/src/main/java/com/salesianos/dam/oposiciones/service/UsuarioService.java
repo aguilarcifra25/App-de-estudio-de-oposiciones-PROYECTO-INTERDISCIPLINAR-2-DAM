@@ -164,4 +164,30 @@ public class UsuarioService {
             );
         }
     }
+
+    @Transactional
+    public void eliminarMiCuenta(String emailAutenticado) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        validarUsuarioNoProtegido(usuario);
+
+        usuarioRepository.delete(usuario);
+    }
+
+    @Transactional
+    public void eliminarUsuario(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado ningún usuario con el id " + id
+                ));
+
+        validarUsuarioNoProtegido(usuario);
+
+        usuarioRepository.delete(usuario);
+    }
 }
