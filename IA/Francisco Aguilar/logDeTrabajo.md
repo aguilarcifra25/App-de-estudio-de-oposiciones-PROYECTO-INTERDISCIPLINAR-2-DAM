@@ -89,3 +89,4 @@ Revision de Prs, funcion de cambiar de contraseña
 
 ## 21 / 12 / 2026
 
+Fixes, capacidad de borrar usuarios
