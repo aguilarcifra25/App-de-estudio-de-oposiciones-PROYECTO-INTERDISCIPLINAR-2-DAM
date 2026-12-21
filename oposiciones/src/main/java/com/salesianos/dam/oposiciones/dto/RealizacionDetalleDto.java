@@ -18,15 +18,25 @@ public record RealizacionDetalleDto(
         BigDecimal puntuacionMaxima,
         List<PreguntaExamenDto> preguntas) {
 
-    public static RealizacionDetalleDto from(Realizacion r, List<PreguntaTest> preguntas) {
+    public static RealizacionDetalleDto from(
+            Realizacion r,
+            List<PreguntaTest> preguntas
+    ) {
         return new RealizacionDetalleDto(
                 r.getId(),
-                TestResumenDto.from(r.getTest()),
+                r.getTest() != null
+                        ? TestResumenDto.from(r.getTest())
+                        : null,
                 r.getEstado(),
                 r.getFechaInicio(),
                 r.getFechaEnvio(),
                 r.getPuntuacionObtenida(),
                 r.getPuntuacionMaxima(),
-                preguntas.stream().map(PreguntaExamenDto::from).toList());
+                preguntas != null
+                        ? preguntas.stream()
+                        .map(PreguntaExamenDto::from)
+                        .toList()
+                        : List.of()
+        );
     }
 }
