@@ -290,7 +290,6 @@ public class RealizacionService {
 
     @Transactional(readOnly = true)
     public List<EvolucionNotaDto> evolucion(Long usuarioId) {
-
         return realizacionRepository
                 .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
                         usuarioId,
@@ -300,5 +299,4 @@ public class RealizacionService {
                 .map(EvolucionNotaDto::from)
                 .toList();
     }
-
 }
