@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record RespuestaUsuarioCreateRequest(
-        @NotNull(message = "La pregunta es obligatoria") Long preguntaId,
-        @NotEmpty(message = "Tienes que marcar al menos una opción") List<Long> opcionesIds) {
+        @NotNull(message = "{respuesta.pregunta.notnull}")
+        Long preguntaId,
+        @NotEmpty(message = "{respuesta.opciones.notempty}")
+        List<Long> opcionesIds ) {
 }

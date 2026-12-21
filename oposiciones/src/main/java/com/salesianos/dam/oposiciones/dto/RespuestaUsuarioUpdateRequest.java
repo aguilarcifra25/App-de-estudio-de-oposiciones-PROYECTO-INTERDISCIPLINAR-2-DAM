@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record RespuestaUsuarioUpdateRequest(
-        @NotEmpty(message = "Tienes que marcar al menos una opción")
+        @NotEmpty(message = "{respuesta.opciones.notempty}")
         List<Long> opcionesIds
 ) {
 }
