@@ -43,6 +43,7 @@ export class UsuarioPage implements OnInit {
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
     rol: ['USER' as 'ADMIN' | 'USER', [Validators.required]],
+    activo: [true, [Validators.required]],
   });
 
   // KPIs dinámicos
@@ -145,23 +146,6 @@ export class UsuarioPage implements OnInit {
     this.paginaActual.set(pagina);
   }
 
-  toggleEstado(usuario: Usuario): void {
-    if (this.esAdminProtegido(usuario)) return;
-
-    this.usuarioService.toggleActivo(usuario.id, !usuario.activo).subscribe({
-      next: (actualizado) => {
-        this.usuarios.update((lista) =>
-          lista.map((u) => (u.id === actualizado.id ? actualizado : u))
-        );
-      },
-      error: (err: HttpErrorResponse) => {
-        this.error.set(
-          err.error?.message ?? 'No se pudo cambiar el estado del usuario.'
-        );
-      },
-    });
-  }
-
   // --- Editar usuario ---
   abrirModalEditar(usuario: Usuario): void {
     this.errorEdicion.set(null);
@@ -170,6 +154,7 @@ export class UsuarioPage implements OnInit {
       nombre: usuario.nombre,
       email: usuario.email,
       rol: usuario.rol,
+      activo: usuario.activo,
     });
   }
 

@@ -2,7 +2,9 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { UsuarioService } from '../../../services/usuario';
+import { AuthService } from '../../../services/auth/login';
 import { Usuario } from '../../../interfaces/usuario';
 import { PanelEstadisticasPage } from '../../realizaciones/panel-estadisticas-page/panel-estadisticas-page';
 import { CambiarPassword } from '../cambiar-password';
@@ -16,17 +18,12 @@ import { CambiarPassword } from '../cambiar-password';
 export class UsuarioPerfilPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly usuarioService = inject(UsuarioService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly usuario = signal<Usuario | null>(null);
   readonly pestanaActiva = signal<'ESTADISTICAS' | 'DATOS'>('ESTADISTICAS');
   readonly mostrarModalPassword = signal(false);
-
-  // Como el backend no devuelve la contraseña por seguridad,
-  // mostramos el primer carácter si existe (o '*' por defecto) seguido de asteriscos.
-  readonly passwordEnmascarada = computed(() => {
-    const primeraLetra = this.usuario()?.nombre?.charAt(0) ?? '*';
-    return `${primeraLetra}**********`;
-  });
 
   // Estado del modal de edición de perfil
   readonly mostrarModalEditar = signal(false);
@@ -34,9 +31,19 @@ export class UsuarioPerfilPage implements OnInit {
   readonly errorPerfil = signal<string | null>(null);
   readonly exitoPerfil = signal<string | null>(null);
 
+  // Estado del modal de eliminación de cuenta
+  readonly mostrarModalEliminar = signal(false);
+  readonly eliminando = signal(false);
+  readonly errorEliminar = signal<string | null>(null);
+
   readonly perfilForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+  });
+
+  readonly passwordEnmascarada = computed(() => {
+    const primeraLetra = this.usuario()?.nombre?.charAt(0) ?? '*';
+    return `${primeraLetra}**********`;
   });
 
   readonly esAdminProtegido = computed(
@@ -113,5 +120,40 @@ export class UsuarioPerfilPage implements OnInit {
 
   cerrarModalPassword(): void {
     this.mostrarModalPassword.set(false);
+  }
+
+  abrirModalEliminar(): void {
+    this.errorEliminar.set(null);
+    this.mostrarModalEliminar.set(true);
+  }
+
+  cerrarModalEliminar(): void {
+    if (this.eliminando()) return;
+    this.mostrarModalEliminar.set(false);
+    this.errorEliminar.set(null);
+  }
+
+  confirmarEliminarCuenta(): void {
+    this.eliminando.set(true);
+    this.errorEliminar.set(null);
+
+    this.usuarioService.deleteMe().subscribe({
+      next: () => {
+        this.eliminando.set(false);
+        this.mostrarModalEliminar.set(false);
+        this.authService.logout();
+        this.router.navigate(['/login']);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.eliminando.set(false);
+        if (err.status === 403) {
+          this.errorEliminar.set('Esta cuenta está protegida y no puede eliminarse.');
+        } else {
+          this.errorEliminar.set(
+            err.error?.message ?? 'No se pudo eliminar tu cuenta. Inténtalo de nuevo.'
+          );
+        }
+      },
+    });
   }
 }

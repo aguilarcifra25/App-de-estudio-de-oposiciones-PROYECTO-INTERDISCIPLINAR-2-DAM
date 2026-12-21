@@ -140,10 +140,6 @@
                                     Cambiar datos
                                 </button>
                                 @if (!esAdminProtegido(usuario)) {
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    (click)="toggleEstado(usuario)">
-                                    {{ usuario.activo ? 'Desactivar' : 'Activar' }}
-                                </button>
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                     (click)="abrirModalEliminar(usuario)">
                                     Eliminar
@@ -209,12 +205,20 @@
                         <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
                     </div>
 
-                    <div class="mb-0">
+                    <div class="mb-3">
                         <label for="edit-rol" class="form-label">Rol</label>
                         <select id="edit-rol" class="form-select" formControlName="rol">
                             <option value="USER">Usuario</option>
                             <option value="ADMIN">Administrador</option>
                         </select>
+                    </div>
+
+                    <div class="form-check form-switch mb-0">
+                        <input id="edit-activo" type="checkbox" class="form-check-input" role="switch"
+                            formControlName="activo" />
+                        <label for="edit-activo" class="form-check-label">
+                            {{ editarForm.controls.activo.value ? 'Usuario activo' : 'Usuario inactivo' }}
+                        </label>
                     </div>
                 </div>
                 <div class="modal-footer">
