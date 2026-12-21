@@ -1,6 +1,7 @@
 package com.salesianos.dam.oposiciones.service;
 
 import com.salesianos.dam.oposiciones.dto.*;
+import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaNotaMediaDto;
 import com.salesianos.dam.oposiciones.error.TestConflictoException;
 import com.salesianos.dam.oposiciones.error.TestNoEncontradoException;
 import com.salesianos.dam.oposiciones.model.*;

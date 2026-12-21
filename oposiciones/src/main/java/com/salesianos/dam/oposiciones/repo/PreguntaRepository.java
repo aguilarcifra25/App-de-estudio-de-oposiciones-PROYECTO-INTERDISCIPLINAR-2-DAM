@@ -63,4 +63,6 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
             order by sum(case when ru.acertada = false then 1 else 0 end) desc, p.id asc
             """)
     List<PreguntaFalladaResponse> buscarMasFalladas(@Param("email") String email, Pageable pageable);
+
+    List<Pregunta> findByCreadorId(Long creadorId);
 }

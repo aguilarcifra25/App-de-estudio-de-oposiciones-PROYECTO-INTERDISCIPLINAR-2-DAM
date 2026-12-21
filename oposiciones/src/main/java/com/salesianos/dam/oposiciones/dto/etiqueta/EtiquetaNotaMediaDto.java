@@ -1,4 +1,4 @@
-package com.salesianos.dam.oposiciones.dto;
+package com.salesianos.dam.oposiciones.dto.etiqueta;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
