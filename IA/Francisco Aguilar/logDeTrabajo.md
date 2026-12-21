@@ -73,6 +73,15 @@ Capacidad de registrar un usuario y leerlos dinámicamente
 
 Separacion de roles en Front y Back
 
+18:20 - 19:00
+
+El usuario puede cambiar su contraseña
+
+## 19 / 12 / 2026
+
+14:00 - 14:40 & 16:45 - 17:25
+
+El usuario puede actualizar sus datos y el admin puede actualizar los datos de cualquiera
 17:20-18:45
 
 Revision de Prs, funcion de cambiar de contraseña

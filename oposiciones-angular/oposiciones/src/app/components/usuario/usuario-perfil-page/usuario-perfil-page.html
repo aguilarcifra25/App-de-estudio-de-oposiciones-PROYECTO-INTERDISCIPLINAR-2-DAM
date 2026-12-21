@@ -1,15 +1,15 @@
-<div class="container py-4">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center"
-            style="width: 52px; height: 52px;">
-            {{ (usuario()?.nombre ?? 'U').slice(0, 2).toUpperCase() }}
-        </div>
+<div class="container-fluid py-4 px-3 px-md-4 bg-page-light min-vh-100">
+    <!-- Cabecera del perfil -->
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
-            <h1 class="h4 fw-bold text-dark mb-0">{{ usuario()?.nombre ?? 'Mi perfil' }}</h1>
-            <p class="text-secondary small mb-0">{{ usuario()?.email }}</p>
+            <h1 class="h4 fw-bold text-dark mb-1">Mi perfil</h1>
+            <p class="text-secondary small mb-0">
+                Consulta tus estadísticas de progreso y gestiona los datos de tu cuenta.
+            </p>
         </div>
     </div>
 
+    <!-- Pestañas -->
     <ul class="nav nav-tabs mb-4">
         <li class="nav-item">
             <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'ESTADISTICAS'"
@@ -20,16 +20,23 @@
         <li class="nav-item">
             <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'DATOS'"
                 (click)="pestanaActiva.set('DATOS')">
-                Mis datos
+                Datos de la cuenta
             </button>
         </li>
     </ul>
 
+    <!-- Contenido según pestaña activa -->
     @if (pestanaActiva() === 'ESTADISTICAS') {
     <app-panel-estadisticas-page />
     } @else {
-    <div class="card border-0 shadow-sm rounded-3">
-        <div class="card-body p-4">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-3 p-md-4">
+            @if (exitoPerfil()) {
+            <div class="alert alert-success py-2 small mb-3" role="alert">
+                {{ exitoPerfil() }}
+            </div>
+            }
+
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="text-secondary small">Nombre</label>
@@ -40,7 +47,22 @@
                     <div class="fw-semibold text-dark">{{ usuario()?.email }}</div>
                 </div>
                 <div class="col-12">
-                    <label class="text-secondary small">Contraseña</label>
+                    @if (!esAdminProtegido()) {
+                    <div class="col-12">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-3"
+                            (click)="abrirModalEditar()">
+                            Editar datos
+                        </button>
+                    </div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <hr class="my-1 opacity-10" />
+                </div>
+
+                <div class="col-12">
+                    <label class="text-secondary small d-block mb-1">Contraseña</label>
                     <div class="d-flex align-items-center gap-3">
                         <div class="fw-semibold text-dark font-monospace">
                             {{ passwordEnmascarada() }}
@@ -57,6 +79,64 @@
     }
 </div>
 
+<!-- Modal para editar datos del usuario logueado -->
+@if (mostrarModalEditar()) {
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h2 class="modal-title h5 fw-bold">Editar mis datos</h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="guardandoPerfil()"
+                    (click)="cerrarModalEditar()"></button>
+            </div>
+
+            <form [formGroup]="perfilForm" (ngSubmit)="guardarPerfil()">
+                <div class="modal-body pt-3">
+                    @if (errorPerfil()) {
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        {{ errorPerfil() }}
+                    </div>
+                    }
+
+                    <div class="mb-3">
+                        <label for="perfilNombre" class="form-label small fw-semibold">Nombre</label>
+                        <input id="perfilNombre" type="text" class="form-control" formControlName="nombre"
+                            [class.is-invalid]="perfilForm.controls.nombre.touched && perfilForm.controls.nombre.invalid" />
+                        @if (perfilForm.controls.nombre.touched && perfilForm.controls.nombre.errors?.['required']) {
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                        }
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="perfilEmail" class="form-label small fw-semibold">Correo electrónico</label>
+                        <input id="perfilEmail" type="email" class="form-control" formControlName="email"
+                            [class.is-invalid]="perfilForm.controls.email.touched && perfilForm.controls.email.invalid" />
+                        @if (perfilForm.controls.email.touched && perfilForm.controls.email.errors?.['required']) {
+                        <div class="invalid-feedback">El correo electrónico es obligatorio.</div>
+                        } @else if (perfilForm.controls.email.touched && perfilForm.controls.email.errors?.['email']) {
+                        <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="guardandoPerfil()"
+                        (click)="cerrarModalEditar()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm" [disabled]="guardandoPerfil()">
+                        @if (guardandoPerfil()) {
+                        Guardando...
+                        } @else {
+                        Guardar cambios
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+}
 
 <!-- Modal para cambiar contraseña -->
 @if (mostrarModalPassword()) {

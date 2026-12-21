@@ -35,6 +35,16 @@ export interface UsuarioUpdateRequest {
     activo?: boolean;
 }
 
+export interface PerfilUpdateRequest {
+    nombre: string;
+    email: string;
+}
+
+export interface PerfilUpdateResponse {
+    usuario: Usuario;
+    token: string;
+}
+
 export interface CambiarPasswordRequest {
     passwordActual: string;
     passwordNueva: string;

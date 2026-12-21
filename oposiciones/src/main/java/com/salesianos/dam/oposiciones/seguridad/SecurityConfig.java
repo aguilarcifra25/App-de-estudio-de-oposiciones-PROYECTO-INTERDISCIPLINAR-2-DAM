@@ -52,6 +52,9 @@ public class SecurityConfig {
 
                         // Perfil propio: cualquier usuario autenticado (USER o ADMIN)
                         .requestMatchers(HttpMethod.GET, "/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/usuarios/me/password").authenticated()
+                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/usuarios/me/password").authenticated()
 
                         // Solo ADMIN: gestión de usuarios, etiquetas y banco de preguntas
