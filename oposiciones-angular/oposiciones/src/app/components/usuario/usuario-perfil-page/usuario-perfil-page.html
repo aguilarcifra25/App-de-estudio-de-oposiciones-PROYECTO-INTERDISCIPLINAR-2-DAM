@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <!-- Pestañas -->
+    <!-- Navegación por pestañas -->
     <ul class="nav nav-tabs mb-4">
         <li class="nav-item">
             <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'ESTADISTICAS'"
@@ -27,100 +27,85 @@
         </li>
     </ul>
 
-    <!-- Contenido de pestañas -->
     @if (pestanaActiva() === 'ESTADISTICAS') {
     <app-panel-estadisticas-page />
     } @else {
-    @if (exitoPerfil()) {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ exitoPerfil() }}
-        <button type="button" class="btn-close" (click)="exitoPerfil.set(null)" aria-label="Cerrar"></button>
-    </div>
-    }
-
+    <!-- Pestaña Mis datos -->
     <div class="card border-0 shadow-sm rounded-3">
         <div class="card-body p-4">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="text-secondary small">Nombre</label>
+            @if (exitoPerfil()) {
+            <div class="alert alert-success py-2 small mb-3" role="alert">
+                {{ exitoPerfil() }}
+            </div>
+            }
+
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label class="text-secondary small d-block">Nombre</label>
                     <div class="fw-semibold text-dark">{{ usuario()?.nombre }}</div>
                 </div>
-                <div class="col-md-6">
-                    <label class="text-secondary small">Correo electrónico</label>
+                <div class="col-md-4">
+                    <label class="text-secondary small d-block">Correo electrónico</label>
                     <div class="fw-semibold text-dark">{{ usuario()?.email }}</div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="text-secondary small d-block">Contraseña</label>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="fw-semibold text-dark">{{ passwordEnmascarada() }}</span>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirModalPassword()">
-                            Cambiar
-                        </button>
-                    </div>
+                    <div class="fw-semibold text-dark">{{ passwordEnmascarada() }}</div>
                 </div>
+            </div>
 
-                @if (!esAdminProtegido()) {
-                <div class="col-12 pt-2 d-flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-3" (click)="abrirModalEditar()">
-                        Editar datos
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3"
-                        (click)="abrirModalEliminar()">
-                        Eliminar cuenta
-                    </button>
-                </div>
-                }
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="button" class="btn btn-primary btn-sm rounded-3 px-3" (click)="abrirModalEditar()">
+                    Editar datos
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3"
+                    (click)="abrirModalPassword()">
+                    Cambiar contraseña
+                </button>
             </div>
         </div>
     </div>
     }
 </div>
 
-<!-- Modal editar perfil -->
+<!-- Modal para editar perfil -->
 @if (mostrarModalEditar()) {
-<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Editar datos</h5>
-                <button type="button" class="btn-close" (click)="cerrarModalEditar()" [disabled]="guardandoPerfil()"
-                    aria-label="Cerrar"></button>
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h2 class="modal-title h5 fw-bold">Editar mis datos</h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalEditar()"></button>
             </div>
+
             <form [formGroup]="perfilForm" (ngSubmit)="guardarPerfil()">
                 <div class="modal-body">
                     @if (errorPerfil()) {
-                    <div class="alert alert-danger py-2 small">{{ errorPerfil() }}</div>
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        {{ errorPerfil() }}
+                    </div>
                     }
 
                     <div class="mb-3">
-                        <label for="perfil-nombre" class="form-label">Nombre</label>
-                        <input id="perfil-nombre" type="text" class="form-control" formControlName="nombre"
-                            [class.is-invalid]="
-                  perfilForm.controls.nombre.touched && perfilForm.controls.nombre.invalid
-                " />
-                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                        <label for="perfilNombre" class="form-label small fw-medium">Nombre</label>
+                        <input id="perfilNombre" type="text" class="form-control rounded-3" formControlName="nombre" />
                     </div>
 
-                    <div class="mb-0">
-                        <label for="perfil-email" class="form-label">Correo electrónico</label>
-                        <input id="perfil-email" type="email" class="form-control" formControlName="email"
-                            [class.is-invalid]="
-                  perfilForm.controls.email.touched && perfilForm.controls.email.invalid
-                " />
-                        <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                    <div class="mb-2">
+                        <label for="perfilEmail" class="form-label small fw-medium">Correo electrónico</label>
+                        <input id="perfilEmail" type="email" class="form-control rounded-3" formControlName="email" />
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEditar()"
-                        [disabled]="guardandoPerfil()">
+
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3" (click)="cerrarModalEditar()">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-primary" [disabled]="guardandoPerfil()">
+                    <button type="submit" class="btn btn-primary rounded-3" [disabled]="guardandoPerfil()">
                         @if (guardandoPerfil()) {
-                        Guardando...
-                        } @else {
-                        Guardar cambios
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                         }
+                        Guardar cambios
                     </button>
                 </div>
             </form>
@@ -129,55 +114,7 @@
 </div>
 }
 
-<!-- Modal cambiar contraseña -->
+<!-- Modal para cambiar contraseña -->
 @if (mostrarModalPassword()) {
-<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content position-relative">
-            <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3"
-                (click)="cerrarModalPassword()" aria-label="Cerrar"></button>
-            <app-cambiar-password (cerrar)="cerrarModalPassword()" />
-        </div>
-    </div>
-</div>
-}
-
-<!-- Modal eliminar cuenta -->
-@if (mostrarModalEliminar()) {
-<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title text-danger">Eliminar cuenta</h5>
-                <button type="button" class="btn-close" (click)="cerrarModalEliminar()" [disabled]="eliminando()"
-                    aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-2">
-                    ¿Estás seguro de que quieres eliminar tu cuenta? Esta acción es permanente y
-                    cerrará tu sesión inmediatamente.
-                </p>
-                @if (errorEliminar()) {
-                <div class="alert alert-danger py-2 mb-0 small">
-                    {{ errorEliminar() }}
-                </div>
-                }
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEliminar()"
-                    [disabled]="eliminando()">
-                    Cancelar
-                </button>
-                <button type="button" class="btn btn-danger" (click)="confirmarEliminarCuenta()"
-                    [disabled]="eliminando()">
-                    @if (eliminando()) {
-                    Eliminando...
-                    } @else {
-                    Sí, eliminar cuenta
-                    }
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<app-cambiar-password (cerrar)="cerrarModalPassword()" />
 }
