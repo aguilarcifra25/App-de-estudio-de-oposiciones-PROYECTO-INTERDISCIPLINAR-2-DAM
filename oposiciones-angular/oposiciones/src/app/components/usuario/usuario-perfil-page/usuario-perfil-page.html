@@ -51,6 +51,23 @@
                         Editar datos
                     </button>
                 </div>
+
+                <div class="col-12">
+                    <hr class="my-1 opacity-10" />
+                </div>
+
+                <div class="col-12">
+                    <label class="text-secondary small d-block mb-1">Contraseña</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="fw-semibold text-dark font-monospace">
+                            {{ passwordEnmascarada() }}
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-3"
+                            (click)="abrirModalPassword()">
+                            Cambiar
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -111,6 +128,23 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Modal para cambiar contraseña -->
+@if (mostrarModalPassword()) {
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h2 class="modal-title h5 fw-bold">Cambiar contraseña</h2>
+                <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalPassword()"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <app-cambiar-password />
+            </div>
         </div>
     </div>
 </div>

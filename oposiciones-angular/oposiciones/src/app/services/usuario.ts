@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import {
     PerfilUpdateRequest,
     PerfilUpdateResponse,
+    CambiarPasswordRequest,
     Usuario,
     UsuarioCreateRequest,
     UsuarioUpdateRequest,
@@ -53,4 +54,7 @@ export class UsuarioService {
         return this.http.put<PerfilUpdateResponse>(`${this.apiUrl}/me`, payload);
     }
 
+    cambiarPassword(payload: CambiarPasswordRequest): Observable<void> {
+        return this.http.patch<void>(`${this.apiUrl}/me/password`, payload);
+    }
 }

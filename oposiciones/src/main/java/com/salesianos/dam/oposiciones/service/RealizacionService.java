@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.EvolucionNotaDto;
 import com.salesianos.dam.oposiciones.dto.PageResponse;
 import com.salesianos.dam.oposiciones.dto.RealizacionDetalleDto;
 import com.salesianos.dam.oposiciones.dto.RealizacionDto;
@@ -184,4 +185,17 @@ public class RealizacionService {
 
         realizacionRepository.delete(realizacion);
     }
+
+    @Transactional(readOnly = true)
+    public List<EvolucionNotaDto> evolucion(Long usuarioId) {
+        return realizacionRepository
+                .findByUsuarioIdAndEstadoOrderByFechaEnvioAsc(
+                        usuarioId,
+                        Estado.ENVIADA
+                )
+                .stream()
+                .map(EvolucionNotaDto::from)
+                .toList();
+    }
+
 }

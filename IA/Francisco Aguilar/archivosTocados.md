@@ -18,6 +18,7 @@
 * **EtiquetaUpdateRequest:** Solo IA
 * **UsuarioResponse:** Solo IA
 * **RegisterRequest:** Solo IA
+* **CambiarPasswordRequest:** Solo IA
 
 ### Repository
 * **EtiquetaRepository:** Parcialmente alumno e IA
@@ -49,6 +50,7 @@
 * **Etiqueta:** Solo IA
 * **Navbar:** Parcialmente alumno e IA
 * **RegisterPage:** Solo IA
+* **CambiarPassword:** Solo IA
 
 ### Environments
 * **environment.ts y environment.development.ts:** Parcialmente alumno e IA

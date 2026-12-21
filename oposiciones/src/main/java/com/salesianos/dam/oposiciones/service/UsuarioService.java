@@ -1,5 +1,6 @@
 package com.salesianos.dam.oposiciones.service;
 
+import com.salesianos.dam.oposiciones.dto.usuario.CambiarPasswordRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.PerfilUpdateRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.RegisterRequest;
 import com.salesianos.dam.oposiciones.dto.usuario.UsuarioResponse;
@@ -69,7 +70,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPorEmail(String email) {
-        return usuarioRepository.findByEmail(email)
+        return usuarioRepository.findByEmailIgnoreCase(email)
                 .map(UsuarioResponse::fromEntity)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -91,6 +92,32 @@ public class UsuarioService {
         usuario.setEmail(emailNormalizado);
 
         return UsuarioResponse.fromEntity(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public void cambiarPassword(String emailUsuarioAutenticado, CambiarPasswordRequest request) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailUsuarioAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        if (!passwordEncoder.matches(request.passwordActual(), usuario.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La contraseña actual no es correcta"
+            );
+        }
+
+        if (passwordEncoder.matches(request.passwordNueva(), usuario.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La nueva contraseña debe ser diferente de la actual"
+            );
+        }
+
+        usuario.setPassword(passwordEncoder.encode(request.passwordNueva()));
+        usuarioRepository.save(usuario);
     }
 
     @Transactional

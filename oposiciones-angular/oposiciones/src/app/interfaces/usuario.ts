@@ -44,3 +44,8 @@ export interface PerfilUpdateResponse {
     usuario: Usuario;
     token: string;
 }
+
+export interface CambiarPasswordRequest {
+    passwordActual: string;
+    passwordNueva: string;
+}

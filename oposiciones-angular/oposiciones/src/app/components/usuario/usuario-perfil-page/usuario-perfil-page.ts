@@ -1,15 +1,16 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario';
 import { Usuario } from '../../../interfaces/usuario';
 import { PanelEstadisticasPage } from '../../realizaciones/panel-estadisticas-page/panel-estadisticas-page';
+import { CambiarPassword } from '../cambiar-password';
 
 @Component({
   selector: 'app-usuario-perfil-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PanelEstadisticasPage],
+  imports: [CommonModule, ReactiveFormsModule, PanelEstadisticasPage, CambiarPassword],
   templateUrl: './usuario-perfil-page.html',
 })
 export class UsuarioPerfilPage implements OnInit {
@@ -18,6 +19,14 @@ export class UsuarioPerfilPage implements OnInit {
 
   readonly usuario = signal<Usuario | null>(null);
   readonly pestanaActiva = signal<'ESTADISTICAS' | 'DATOS'>('ESTADISTICAS');
+  readonly mostrarModalPassword = signal(false);
+
+  // Como el backend no devuelve la contraseña por seguridad,
+  // mostramos el primer carácter si existe (o '*' por defecto) seguido de asteriscos.
+  readonly passwordEnmascarada = computed(() => {
+    const primeraLetra = this.usuario()?.nombre?.charAt(0) ?? '*';
+    return `${primeraLetra}**********`;
+  });
 
   // Estado del modal de edición de perfil
   readonly mostrarModalEditar = signal(false);
@@ -92,5 +101,13 @@ export class UsuarioPerfilPage implements OnInit {
         }
       },
     });
+  }
+
+  abrirModalPassword(): void {
+    this.mostrarModalPassword.set(true);
+  }
+
+  cerrarModalPassword(): void {
+    this.mostrarModalPassword.set(false);
   }
 }
