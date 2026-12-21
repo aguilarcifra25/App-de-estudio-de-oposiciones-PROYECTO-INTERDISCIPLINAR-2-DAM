@@ -39,6 +39,10 @@ export class UsuarioPerfilPage implements OnInit {
     email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
   });
 
+  readonly esAdminProtegido = computed(
+    () => this.usuario()?.email?.toLowerCase() === 'admin@admin.com'
+  );
+
   ngOnInit(): void {
     this.usuarioService.getMe().subscribe({
       next: (u) => this.usuario.set(u),

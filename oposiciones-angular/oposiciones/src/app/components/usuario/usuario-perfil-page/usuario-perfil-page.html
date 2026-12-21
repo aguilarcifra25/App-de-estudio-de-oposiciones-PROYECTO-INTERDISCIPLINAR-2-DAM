@@ -47,9 +47,14 @@
                     <div class="fw-semibold text-dark">{{ usuario()?.email }}</div>
                 </div>
                 <div class="col-12">
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-3" (click)="abrirModalEditar()">
-                        Editar datos
-                    </button>
+                    @if (!esAdminProtegido()) {
+                    <div class="col-12">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-3"
+                            (click)="abrirModalEditar()">
+                            Editar datos
+                        </button>
+                    </div>
+                    }
                 </div>
 
                 <div class="col-12">

@@ -24,6 +24,8 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
+    private static final String EMAIL_ADMIN_PROTEGIDO = "admin@admin.com";
+
     @Transactional
     public UsuarioResponse registrar(RegisterRequest request) {
         String emailNormalizado = request.email().trim().toLowerCase();
@@ -54,6 +56,7 @@ public class UsuarioService {
                 : usuarioRepository.findAllByOrderByNombreAsc();
 
         return usuarios.stream()
+                .filter(u -> !EMAIL_ADMIN_PROTEGIDO.equalsIgnoreCase(u.getEmail()))
                 .map(UsuarioResponse::fromEntity)
                 .toList();
     }
@@ -85,6 +88,8 @@ public class UsuarioService {
                         HttpStatus.NOT_FOUND,
                         "Usuario no encontrado"
                 ));
+
+        validarUsuarioNoProtegido(usuario);
 
         String emailNormalizado = validarYNormalizarEmail(request.email(), usuario.getId());
 
@@ -128,6 +133,8 @@ public class UsuarioService {
                         "No se ha encontrado ningún usuario con el id " + id
                 ));
 
+        validarUsuarioNoProtegido(usuario);
+
         String emailNormalizado = validarYNormalizarEmail(request.email(), id);
 
         usuario.setNombre(request.nombre().trim());
@@ -147,5 +154,14 @@ public class UsuarioService {
             );
         }
         return emailNormalizado;
+    }
+
+    private void validarUsuarioNoProtegido(Usuario usuario) {
+        if (EMAIL_ADMIN_PROTEGIDO.equalsIgnoreCase(usuario.getEmail())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "El usuario administrador principal no puede ser modificado."
+            );
+        }
     }
 }
