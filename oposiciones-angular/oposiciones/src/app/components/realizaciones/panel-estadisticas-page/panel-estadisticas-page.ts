@@ -1,14 +1,22 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { EstadisticasSemanal } from '../../../services/estadisticas-semanal';
 import { TestsPorSemana } from '../../../interfaces/estadistica';
 import { EvolucionNotas } from '../evolucion-notas/evolucion-notas';
 import { NotaMediaEtiquetasChart } from '../../test/nota-media-etiquetas-chart/nota-media-etiquetas-chart';
+import { PreguntasFalladasChart } from '../../pregunta/preguntas-falladas-chart/preguntas-falladas-chart';
 
 @Component({
   selector: 'app-panel-estadisticas-page',
   standalone: true,
-  imports: [CommonModule, EvolucionNotas, NotaMediaEtiquetasChart],
+  imports: [
+    CommonModule,
+    RouterLink,
+    EvolucionNotas,
+    NotaMediaEtiquetasChart,
+    PreguntasFalladasChart,
+  ],
   templateUrl: './panel-estadisticas-page.html',
   styleUrl: './panel-estadisticas-page.css',
 })

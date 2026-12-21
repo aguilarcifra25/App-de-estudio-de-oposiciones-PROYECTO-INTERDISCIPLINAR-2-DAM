@@ -64,3 +64,11 @@ export interface ResultadoImportacion {
   rechazadas: number;
   rechazos: RechazoImportacion[];
 }
+
+export interface PreguntaFallada {
+  preguntaId: number;
+  enunciado: string;
+  intentos: number;
+  fallos: number;
+  porcentajeFallo: number;
+}
