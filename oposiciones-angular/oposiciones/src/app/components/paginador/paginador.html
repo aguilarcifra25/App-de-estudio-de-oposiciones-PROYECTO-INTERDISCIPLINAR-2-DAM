@@ -3,7 +3,7 @@
     <li class="page-item" [class.disabled]="pagina() === 0">
       <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
         (click)="irA(pagina() - 1)">
-        Anterior
+        <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Anterior
       </button>
     </li>
 
@@ -18,7 +18,7 @@
     <li class="page-item" [class.disabled]="pagina() >= totalPaginas() - 1">
       <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
         (click)="irA(pagina() + 1)">
-        Siguiente
+        <i class="bi bi-chevron-right me-1" aria-hidden="true"></i>Siguiente
       </button>
     </li>
   </ul>

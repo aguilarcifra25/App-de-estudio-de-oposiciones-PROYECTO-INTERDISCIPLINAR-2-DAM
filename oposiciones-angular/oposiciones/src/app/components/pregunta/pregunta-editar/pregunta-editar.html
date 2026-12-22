@@ -31,7 +31,7 @@
                     </div>
                     <div class="fw-semibold text-dark mb-1">No se ha podido cargar la pregunta</div>
                     <div class="small text-secondary mb-4">{{ errorCarga() }}</div>
-                    <a routerLink="/preguntas" class="btn btn-primary rounded-3">Volver al listado</a>
+                    <a routerLink="/preguntas" class="btn btn-primary rounded-3"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al listado</a>
                 </div>
             </div>
             } @else if (pregunta(); as p) {
@@ -102,10 +102,10 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a [routerLink]="['/preguntas', id]" class="btn btn-light rounded-3">Cancelar</a>
+                    <a [routerLink]="['/preguntas', id]" class="btn btn-light rounded-3"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar</a>
                     <button type="submit" class="btn btn-primary rounded-3 px-4"
                         [disabled]="enviando() || form.pristine">
-                        {{ enviando() ? 'Guardando…' : 'Guardar cambios' }}
+                        <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ enviando() ? 'Guardando…' : 'Guardar cambios' }}
                     </button>
                 </div>
             </form>

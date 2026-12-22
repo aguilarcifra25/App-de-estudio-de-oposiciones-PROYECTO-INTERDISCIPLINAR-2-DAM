@@ -28,17 +28,17 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
       @if (testId()) {
         <a [routerLink]="['/test', testId()]" class="btn btn-outline-secondary btn-sm">
-          ← Volver al detalle del test
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al detalle del test
         </a>
         <a
           [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
           class="btn btn-primary btn-sm"
         >
-          Añadir preguntas
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir preguntas
         </a>
       } @else {
         <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
-          ← Volver al catálogo
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
         </a>
       }
     </div>
@@ -71,11 +71,11 @@
                 class="btn btn-primary btn-sm"
                 (click)="cargarPreguntas()"
               >
-                Reintentar
+                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar
               </button>
             }
             <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
-              Volver al catálogo de tests
+              <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests
             </a>
           </div>
         </div>
@@ -96,7 +96,7 @@
                 [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
                 class="btn btn-primary btn-sm"
               >
-                Añadir preguntas
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir preguntas
               </a>
             </div>
           } @else {
@@ -120,14 +120,14 @@
                           class="btn btn-outline-primary btn-sm"
                           (click)="abrirEdicion(pregunta)"
                         >
-                          Editar
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                         </button>
                         <button
                           type="button"
                           class="btn btn-outline-danger btn-sm"
                           (click)="abrirConfirmacionQuitar(pregunta)"
                         >
-                          Quitar
+                          <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar
                         </button>
                       }
                     </div>
@@ -211,7 +211,7 @@
                             @if (guardandoId() === pregunta.preguntaId) {
                               Guardando...
                             } @else {
-                              Guardar
+                              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar
                             }
                           </button>
                           <button
@@ -220,7 +220,7 @@
                             [disabled]="guardandoId() === pregunta.preguntaId"
                             (click)="cancelarEdicion()"
                           >
-                            Cancelar
+                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                           </button>
                         </div>
                       </div>
@@ -284,7 +284,7 @@
             [disabled]="quitandoId() !== null"
             (click)="cancelarQuitar()"
           >
-            Cancelar
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
           </button>
           <button
             type="button"
@@ -295,7 +295,7 @@
             @if (quitandoId() === pregunta.preguntaId) {
               Quitando...
             } @else {
-              Quitar del test
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar del test
             }
           </button>
         </div>

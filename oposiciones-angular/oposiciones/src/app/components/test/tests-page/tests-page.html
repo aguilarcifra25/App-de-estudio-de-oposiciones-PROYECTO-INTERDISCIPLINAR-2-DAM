@@ -45,12 +45,12 @@
 
             @if (esAdmin()) {
             <a routerLink="/test/nuevo" class="btn btn-primary btn-sm">
-                + Nuevo test
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo test
             </a>
             }
 
             <a routerLink="/test/simulacro" class="btn btn-outline-primary btn-sm">
-                Generar simulacro
+                <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Generar simulacro
             </a>
 
             
@@ -123,12 +123,12 @@
                             <div
                                 class="card-footer bg-transparent border-top d-flex justify-content-end gap-2 py-2 px-3">
                                 <a [routerLink]="['/test', test.id]" class="btn btn-outline-secondary btn-sm">
-                                    Ver detalle
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver detalle
                                 </a>
                                 @if (esAdmin() && !test.simulacro) {
                                 <button type="button" class="btn btn-outline-danger btn-sm"
                                     (click)="abrirConfirmacionBorrar(test)">
-                                    Borrar test
+                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar test
                                 </button>
                                 }
                             </div>
@@ -168,14 +168,14 @@
             <div class="modal-footer border-top">
                 <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="borrandoId() !== null"
                     (click)="cancelarBorrar()">
-                    Cancelar
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                 </button>
                 <button type="button" class="btn btn-danger btn-sm" [disabled]="borrandoId() !== null"
                     (click)="confirmarBorrar()">
                     @if (borrandoId() === test.id) {
                     Borrando...
                     } @else {
-                    Borrar test
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar test
                     }
                 </button>
             </div>

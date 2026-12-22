@@ -16,13 +16,13 @@
         <li class="nav-item">
             <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'ESTADISTICAS'"
                 (click)="pestanaActiva.set('ESTADISTICAS')">
-                Estadísticas
+                <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Estadísticas
             </button>
         </li>
         <li class="nav-item">
             <button type="button" class="nav-link" [class.active]="pestanaActiva() === 'DATOS'"
                 (click)="pestanaActiva.set('DATOS')">
-                Mis datos
+                <i class="bi bi-person me-1" aria-hidden="true"></i>Mis datos
             </button>
         </li>
     </ul>
@@ -56,11 +56,11 @@
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <button type="button" class="btn btn-primary btn-sm rounded-3 px-3" (click)="abrirModalEditar()">
-                    Editar datos
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar datos
                 </button>
                 <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3"
                     (click)="abrirModalPassword()">
-                    Cambiar contraseña
+                    <i class="bi bi-key me-1" aria-hidden="true"></i>Cambiar contraseña
                 </button>
             </div>
         </div>
@@ -99,13 +99,13 @@
 
                 <div class="modal-footer border-top-0 pt-0">
                     <button type="button" class="btn btn-light rounded-3" (click)="cerrarModalEditar()">
-                        Cancelar
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                     </button>
                     <button type="submit" class="btn btn-primary rounded-3" [disabled]="guardandoPerfil()">
                         @if (guardandoPerfil()) {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                         }
-                        Guardar cambios
+                        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar cambios
                     </button>
                 </div>
             </form>

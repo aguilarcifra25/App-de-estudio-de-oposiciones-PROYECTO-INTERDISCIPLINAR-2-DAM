@@ -15,6 +15,15 @@
                 @for (item of tuEspacioItems(); track item.route) {
                 <a [routerLink]="item.route" routerLinkActive="active-nav"
                     class="nav-link nav-item-link rounded-3 fw-medium py-2 px-4">
+                    @switch (item.route) {
+                    @case ('/test') { <i class="bi bi-clipboard-check me-2" aria-hidden="true"></i> }
+                    @case ('/realizaciones') { <i class="bi bi-bar-chart me-2" aria-hidden="true"></i> }
+                    @case ('/historial') { <i class="bi bi-clock-history me-2" aria-hidden="true"></i> }
+                    @case ('/perfil') { <i class="bi bi-person me-2" aria-hidden="true"></i> }
+                    @case ('/preguntas') { <i class="bi bi-question-circle me-2" aria-hidden="true"></i> }
+                    @case ('/etiquetas') { <i class="bi bi-tags me-2" aria-hidden="true"></i> }
+                    @case ('/usuarios') { <i class="bi bi-people me-2" aria-hidden="true"></i> }
+                    }
                     {{ item.label }}
                 </a>
                 }
@@ -31,6 +40,15 @@
                 @for (item of gestionItems(); track item.route) {
                 <a [routerLink]="item.route" routerLinkActive="active-nav"
                     class="nav-link nav-item-link rounded-3 fw-medium py-2 px-4">
+                    @switch (item.route) {
+                    @case ('/test') { <i class="bi bi-clipboard-check me-2" aria-hidden="true"></i> }
+                    @case ('/realizaciones') { <i class="bi bi-bar-chart me-2" aria-hidden="true"></i> }
+                    @case ('/historial') { <i class="bi bi-clock-history me-2" aria-hidden="true"></i> }
+                    @case ('/perfil') { <i class="bi bi-person me-2" aria-hidden="true"></i> }
+                    @case ('/preguntas') { <i class="bi bi-question-circle me-2" aria-hidden="true"></i> }
+                    @case ('/etiquetas') { <i class="bi bi-tags me-2" aria-hidden="true"></i> }
+                    @case ('/usuarios') { <i class="bi bi-people me-2" aria-hidden="true"></i> }
+                    }
                     {{ item.label }}
                 </a>
                 }

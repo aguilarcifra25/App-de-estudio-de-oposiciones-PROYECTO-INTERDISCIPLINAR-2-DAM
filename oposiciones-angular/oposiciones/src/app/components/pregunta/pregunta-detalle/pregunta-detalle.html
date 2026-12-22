@@ -26,7 +26,7 @@
                     </div>
                     <div class="fw-semibold text-dark mb-1">No se ha podido cargar la pregunta</div>
                     <div class="small text-secondary mb-4">{{ error() }}</div>
-                    <a routerLink="/preguntas" class="btn btn-primary rounded-3">Volver al listado</a>
+                    <a routerLink="/preguntas" class="btn btn-primary rounded-3"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al listado</a>
                 </div>
             </div>
             } @else if (pregunta(); as p) {
@@ -38,11 +38,11 @@
                     </span>
                 </div>
                 <div class="d-flex gap-2">
-                    <a routerLink="/preguntas" class="btn btn-light border rounded-3">Volver al listado</a>
-                    <a [routerLink]="['/preguntas', p.id, 'editar']" class="btn btn-primary rounded-3">Editar</a>
+                    <a routerLink="/preguntas" class="btn btn-light border rounded-3"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al listado</a>
+                    <a [routerLink]="['/preguntas', p.id, 'editar']" class="btn btn-primary rounded-3"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
                     @if (!confirmandoBorrado()) {
                     <button type="button" class="btn btn-outline-danger rounded-3" (click)="pedirBorrado()">
-                        Borrar
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar
                     </button>
                     }
                 </div>
@@ -57,7 +57,7 @@
                     <p class="small text-secondary mb-3">{{ errorBorrado() }}</p>
                     <div class="d-flex justify-content-end">
                         <button type="button" class="btn btn-light border rounded-3" (click)="cancelarBorrado()">
-                            Entendido
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Entendido
                         </button>
                     </div>
                     } @else {
@@ -68,7 +68,7 @@
                     <div class="d-flex justify-content-end gap-2">
                         <button type="button" class="btn btn-light border rounded-3" (click)="cancelarBorrado()"
                             [disabled]="borrando()">
-                            Cancelar
+                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                         </button>
                         <button type="button" class="btn btn-danger rounded-3" (click)="confirmarBorrado()"
                             [disabled]="borrando()">
@@ -76,7 +76,7 @@
                             <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                             Borrando…
                             } @else {
-                            Sí, borrar
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Sí, borrar
                             }
                         </button>
                     </div>

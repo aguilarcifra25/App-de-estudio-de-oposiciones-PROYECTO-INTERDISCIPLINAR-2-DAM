@@ -9,7 +9,7 @@
         </div>
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cargarUsuarios()"
             [disabled]="cargando()">
-            Actualizar
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Actualizar
         </button>
     </div>
 
@@ -137,12 +137,12 @@
                             <div class="d-inline-flex gap-2">
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                     (click)="abrirModalEditar(usuario)" [disabled]="esAdminProtegido(usuario)">
-                                    Cambiar datos
+                                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Cambiar datos
                                 </button>
                                 @if (!esAdminProtegido(usuario)) {
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                     (click)="abrirModalEliminar(usuario)">
-                                    Eliminar
+                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
                                 </button>
                                 }
                             </div>
@@ -163,11 +163,11 @@
             <div class="btn-group btn-group-sm">
                 <button type="button" class="btn btn-outline-secondary" [disabled]="paginaActual() === 1"
                     (click)="cambiarPagina(paginaActual() - 1)">
-                    Anterior
+                    <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Anterior
                 </button>
                 <button type="button" class="btn btn-outline-secondary" [disabled]="paginaActual() === totalPaginas()"
                     (click)="cambiarPagina(paginaActual() + 1)">
-                    Siguiente
+                    <i class="bi bi-chevron-right me-1" aria-hidden="true"></i>Siguiente
                 </button>
             </div>
         </div>
@@ -224,13 +224,13 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEditar()"
                         [disabled]="guardandoEdicion()">
-                        Cancelar
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                     </button>
                     <button type="submit" class="btn btn-primary" [disabled]="guardandoEdicion()">
                         @if (guardandoEdicion()) {
                         Guardando...
                         } @else {
-                        Guardar cambios
+                        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar cambios
                         }
                     </button>
                 </div>
@@ -264,14 +264,14 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEliminar()"
                     [disabled]="eliminando()">
-                    Cancelar
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                 </button>
                 <button type="button" class="btn btn-danger" (click)="confirmarEliminarUsuario()"
                     [disabled]="eliminando()">
                     @if (eliminando()) {
                     Eliminando...
                     } @else {
-                    Eliminar usuario
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar usuario
                     }
                 </button>
             </div>

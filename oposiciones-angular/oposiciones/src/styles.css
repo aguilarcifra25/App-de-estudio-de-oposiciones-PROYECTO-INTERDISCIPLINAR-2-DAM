@@ -1,1 +1,28 @@
-/* You can add global styles to this file, and also import other style files */
+/* Tema visual de OpoBase */
+:root{--azul:#2563eb;--noche:#14284b;--ambar:#f5b942;--bs-body-font-family:'Lexend',system-ui,sans-serif;--bs-body-line-height:1.65;--bs-body-color:#1e293b}
+body{background:#f3f6fc;letter-spacing:.01em;font-family:var(--bs-body-font-family)}
+
+/* Títulos con logo */
+h1.h3{display:flex;align-items:center;gap:.75rem}
+h1.h3::before{content:"";flex:none;width:48px;height:48px;border-radius:14px;background:#fff url('/logo-icono.png') center/38px no-repeat;box-shadow:0 2px 8px #14284b22}
+
+/* Tarjetas, botones y tablas */
+body .card{border-color:#dbe4f3;box-shadow:0 4px 16px #14284b0f!important}
+body .card.h-100{border-top:4px solid var(--azul)!important}
+body .btn{border-radius:.7rem;font-weight:500}
+body .btn-primary{--bs-btn-bg:var(--azul);--bs-btn-border-color:var(--azul);--bs-btn-hover-bg:#1d4ed8;--bs-btn-hover-border-color:#1d4ed8}
+body .form-control,body .form-select{border-radius:.7rem}
+body .table{--bs-table-hover-bg:#eef4ff}
+body .table-light{--bs-table-bg:#e6eefc;--bs-table-color:var(--noche)}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+
+/* Menú lateral (claro) */
+app-navbar .sidebar{background:#e6eefc!important;border-color:#cdddf7!important}
+app-navbar .brand-logo{background:#fff;border-radius:12px;padding:4px}
+app-navbar .nav-item-link{color:#14284b;padding-left:1rem!important}
+app-navbar .nav-item-link:hover{background:#d5e3fb;color:#14284b}
+app-navbar .nav-item-link.active-nav{background:var(--azul);color:#fff}
+
+/* Acceso y registro */
+body .login-wrapper,body .register-wrapper{background:radial-gradient(circle at 20% 20%,#2563eb,#14284b 70%)}
+body .login-card,body .register-card{border-top:6px solid var(--ambar)!important}

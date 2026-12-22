@@ -21,7 +21,7 @@
     @if (!modoEdicion()) {
     <div class="mb-4">
       <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
-        ← Volver al catálogo
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
       </a>
     </div>
     }
@@ -113,14 +113,14 @@
           <!-- Acciones -->
           <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-4">
             <a [routerLink]="enlaceCancelar()" class="btn btn-outline-secondary">
-              Cancelar
+              <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
             </a>
             <button type="submit" class="btn btn-primary" [disabled]="enviando">
               @if (enviando) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                 Guardando...
               } @else {
-                {{ modoEdicion() ? 'Guardar cambios' : 'Crear test' }}
+                <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ modoEdicion() ? 'Guardar cambios' : 'Crear test' }}
               }
             </button>
           </div>

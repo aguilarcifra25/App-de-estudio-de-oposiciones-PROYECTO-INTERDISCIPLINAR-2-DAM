@@ -35,7 +35,7 @@
             </div>
             <button type="button" class="btn btn-primary fw-medium px-4 py-2 rounded-3 shadow-sm"
                 routerLink="/etiquetas/nueva">
-                Nueva etiqueta
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva etiqueta
             </button>
         </div>
 
@@ -155,11 +155,11 @@
                                         <button type="button"
                                             class="btn btn-sm btn-light border rounded-3 px-2 py-1 text-dark"
                                             (click)="abrirModalEditar(etiqueta)">
-                                            Editar
+                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                                         </button>
                                         <button type="button" class="btn btn-sm btn-outline-danger rounded-3 px-2 py-1"
                                             (click)="abrirModalEliminar(etiqueta)">
-                                            Eliminar
+                                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
                                         </button>
                                     </div>
                                 </td>
@@ -186,7 +186,7 @@
                             <li class="page-item" [class.disabled]="paginaActual() === 1">
                                 <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
                                     (click)="irAPagina(paginaActual() - 1)">
-                                    Anterior
+                                    <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Anterior
                                 </button>
                             </li>
 
@@ -201,7 +201,7 @@
                             <li class="page-item" [class.disabled]="paginaActual() === totalPaginas()">
                                 <button type="button" class="page-link rounded-3 text-dark px-3 py-2"
                                     (click)="irAPagina(paginaActual() + 1)">
-                                    Siguiente
+                                    <i class="bi bi-chevron-right me-1" aria-hidden="true"></i>Siguiente
                                 </button>
                             </li>
                         </ul>
@@ -261,14 +261,14 @@
 
             <div class="modal-footer border-top-0 pt-0">
                 <button type="button" class="btn btn-light rounded-3" [disabled]="guardando()" (click)="cerrarModal()">
-                    Cancelar
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                 </button>
                 <button type="submit" class="btn btn-primary rounded-3" [disabled]="guardando() || !formNombre.trim()">
                     @if (guardando()) {
                     <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                     Guardando...
                     } @else {
-                    Guardar cambios
+                    <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar cambios
                     }
                 </button>
             </div>
@@ -338,7 +338,7 @@
             <div class="modal-footer border-top-0 pt-2 gap-2">
                 <button type="button" class="btn btn-light border rounded-3 px-3 py-2 fw-medium"
                     [disabled]="eliminando()" (click)="cerrarModalEliminar()">
-                    Cancelar
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                 </button>
                 <button type="submit" class="btn btn-danger rounded-3 px-4 py-2 fw-medium"
                     [disabled]="!puedeConfirmarEliminacion()">
@@ -346,7 +346,7 @@
                     <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                     Eliminando...
                     } @else {
-                    Eliminar etiqueta
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar etiqueta
                     }
                 </button>
             </div>
