@@ -28,7 +28,7 @@
         [routerLink]="test() ? ['/test', test()!.id] : ['/test']"
         class="btn btn-outline-secondary btn-sm"
       >
-        ← {{ test() ? 'Volver al detalle' : 'Volver al catálogo' }}
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ test() ? 'Volver al detalle' : 'Volver al catálogo' }}
       </a>
     </div>
 
@@ -48,7 +48,7 @@
           {{ errorCarga() }}
         </div>
         <a routerLink="/test" class="btn btn-primary btn-sm">
-          Volver al catálogo de tests
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests
         </a>
       </div>
     </div>

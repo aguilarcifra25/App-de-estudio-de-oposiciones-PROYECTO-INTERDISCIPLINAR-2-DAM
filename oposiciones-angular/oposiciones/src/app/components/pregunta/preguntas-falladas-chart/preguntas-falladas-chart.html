@@ -5,7 +5,7 @@
         @if (!cargando() && !error() && datos().length > 0) {
         <button type="button" class="btn btn-outline-secondary btn-sm" [attr.aria-pressed]="modoTabla()"
             (click)="alternarVista()">
-            {{ modoTabla() ? 'Ver como gráfico' : 'Ver como tabla' }}
+            <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ modoTabla() ? 'Ver como gráfico' : 'Ver como tabla' }}
         </button>
         }
     </div>
@@ -18,7 +18,7 @@
     } @else if (error()) {
     <div class="py-2">
         <div class="alert alert-danger small mb-3" role="alert">{{ error() }}</div>
-        <button type="button" class="btn btn-primary btn-sm" (click)="cargarDatos()">Reintentar</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="cargarDatos()"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar</button>
     </div>
     } @else if (datos().length === 0) {
     <div class="text-center py-4 my-auto">

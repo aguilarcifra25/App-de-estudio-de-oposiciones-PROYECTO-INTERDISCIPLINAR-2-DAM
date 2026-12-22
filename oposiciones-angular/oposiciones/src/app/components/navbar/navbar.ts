@@ -17,6 +17,10 @@ interface NavItem {
   styleUrl: './navbar.css',
 })
 export class Navbar implements OnInit {
+  readonly iconos: Record<string, string> = {
+    '/test': 'bi-clipboard-check', '/realizaciones': 'bi-bar-chart', '/historial': 'bi-clock-history',
+    '/perfil': 'bi-person', '/preguntas': 'bi-question-circle', '/etiquetas': 'bi-tags', '/usuarios': 'bi-people'
+  };
   private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);

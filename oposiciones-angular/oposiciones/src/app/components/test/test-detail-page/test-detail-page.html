@@ -20,7 +20,7 @@
     <main class="container-fluid py-4 px-4 px-lg-5">
         <div class="mb-4">
             <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
-                ← Volver al catálogo
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
             </a>
         </div>
 
@@ -46,7 +46,7 @@
                     {{ error() }}
                 </div>
                 <a routerLink="/test" class="btn btn-primary btn-sm">
-                    Volver al catálogo de tests
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests
                 </a>
             </div>
         </div>
@@ -59,15 +59,15 @@
                     <div class="d-flex flex-wrap gap-2">
                         @if (preguntasOrdenadas().length > 0) {
                         <a [routerLink]="['/examen', detalle.id]" class="btn btn-primary btn-sm">
-                            Realizar test
+                            <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Realizar test
                         </a>
                         }
                         @if (esAdmin() && !detalle.simulacro) {
                         <a [routerLink]="['/test', detalle.id, 'editar']" class="btn btn-outline-primary btn-sm">
-                            Editar
+                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                         </a>
                         <button type="button" class="btn btn-outline-danger btn-sm" (click)="abrirConfirmacionBorrar()">
-                            Borrar test
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar test
                         </button>
                         }
                     </div>
@@ -100,10 +100,10 @@
                     @if (esAdmin() && !detalle.simulacro) {
                     <div class="d-flex flex-wrap gap-2">
                         <a [routerLink]="['/test', detalle.id, 'preguntas']" class="btn btn-outline-secondary btn-sm">
-                            Ver lista de preguntas
+                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver lista de preguntas
                         </a>
                         <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']" class="btn btn-primary btn-sm">
-                            + Añadir pregunta
+                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir pregunta
                         </a>
                     </div>
                     }
@@ -115,7 +115,7 @@
                     @if (esAdmin() && !detalle.simulacro) {
                     <a [routerLink]="['/test', detalle.id, 'preguntas', 'anadir']"
                         class="btn btn-outline-primary btn-sm">
-                        + Añadir la primera pregunta
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir la primera pregunta
                     </a>
                     }
                 </div>
@@ -173,13 +173,13 @@
             <div class="modal-footer border-top">
                 <button #btnCancelarBorrar type="button" class="btn btn-outline-secondary btn-sm"
                     [disabled]="borrando()" (click)="cancelarBorrar()">
-                    Cancelar
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                 </button>
                 <button type="button" class="btn btn-danger btn-sm" [disabled]="borrando()" (click)="confirmarBorrar()">
                     @if (borrando()) {
                     Borrando...
                     } @else {
-                    Borrar test
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar test
                     }
                 </button>
             </div>

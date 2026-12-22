@@ -28,10 +28,10 @@
     <div class="mb-4">
       @if (testId()) {
         <a [routerLink]="['/tests', testId()]" class="btn btn-outline-secondary btn-sm">
-          ← Volver al detalle del test
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al detalle del test
         </a>
       } @else {
-        <a routerLink="/tests" class="btn btn-outline-secondary btn-sm"> ← Volver al catálogo </a>
+        <a routerLink="/tests" class="btn btn-outline-secondary btn-sm"> <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo </a>
       }
     </div>
 
@@ -50,7 +50,7 @@
           <div class="alert alert-danger mb-3" role="alert">
             {{ errorTest() }}
           </div>
-          <a routerLink="/tests" class="btn btn-primary btn-sm"> Volver al catálogo de tests </a>
+          <a routerLink="/tests" class="btn btn-primary btn-sm"> <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests </a>
         </div>
       </div>
     } @else if (test(); as detalle) {
@@ -103,7 +103,7 @@
                         class="btn btn-outline-success btn-sm text-nowrap"
                         disabled
                       >
-                        Añadida
+                        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Añadida
                       </button>
                     } @else if (preguntaActivaId() !== pregunta.id) {
                       <button
@@ -111,7 +111,7 @@
                         class="btn btn-outline-primary btn-sm text-nowrap"
                         (click)="abrirFormulario(pregunta.id)"
                       >
-                        Añadir
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir
                       </button>
                     }
                   </div>
@@ -178,7 +178,7 @@
                             @if (enviandoId() === pregunta.id) {
                               Guardando...
                             } @else {
-                              Guardar
+                              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar
                             }
                           </button>
                           <button
@@ -187,7 +187,7 @@
                             [disabled]="enviandoId() === pregunta.id"
                             (click)="cancelarFormulario()"
                           >
-                            Cancelar
+                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
                           </button>
                         </div>
                       </div>
