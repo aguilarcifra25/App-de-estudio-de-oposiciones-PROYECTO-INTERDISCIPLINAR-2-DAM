@@ -1,0 +1,66 @@
+.x-small {
+    font-size: 0.75rem;
+}
+
+.opcion {
+    background-color: #fff;
+}
+
+.opcion-correcta {
+    background-color: #f0fdf4;
+    border-color: #86efac !important;
+}
+
+.opcion-inactiva {
+    opacity: 0.55;
+}
+
+.opcion-inactiva .texto {
+    text-decoration: line-through;
+}
+
+.letra {
+    width: 28px;
+    height: 28px;
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 0.8rem;
+}
+
+.opcion-correcta .letra {
+    background-color: #bbf7d0;
+    color: #166534;
+}
+
+.opcion-placeholder {
+    height: 54px;
+}
+
+.nueva-opcion {
+    background-color: #f8fafc;
+    border-style: dashed !important;
+}
+
+.letra-nueva {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+
+.opcion-editando {
+    background-color: #f8fafc;
+    border-color: #c7d2fe !important;
+}
+
+.opcion-borrando {
+    background-color: #fef2f2;
+    border-color: #fca5a5 !important;
+}
+
+.letra-borrar {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.texto-borrar {
+    text-decoration: line-through;
+}

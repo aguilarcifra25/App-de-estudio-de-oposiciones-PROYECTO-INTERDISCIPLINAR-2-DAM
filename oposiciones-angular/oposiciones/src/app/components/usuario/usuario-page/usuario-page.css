@@ -1,0 +1,80 @@
+.bg-page-light {
+    background-color: #f8fafc;
+}
+
+.global-search {
+    width: 220px;
+}
+
+.search-filter-box {
+    max-width: 280px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+}
+
+.avatar-sm {
+    width: 34px;
+    height: 34px;
+    font-size: 0.75rem;
+}
+
+.avatar-md {
+    width: 38px;
+    height: 38px;
+    font-size: 0.8rem;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+/* Badges personalizados */
+.badge-tutor {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+}
+
+.text-purple {
+    color: #7e22ce;
+}
+
+/* Bloqueo de geometría de tabla para evitar desplazamientos al filtrar */
+.tabla-fija {
+    table-layout: fixed;
+    min-width: 780px;
+}
+
+.col-usuario {
+    width: 24%;
+}
+
+.col-correo {
+    width: 24%;
+}
+
+.col-convocatoria {
+    width: 13%;
+}
+
+.col-rol {
+    width: 12%;
+}
+
+.col-estado {
+    width: 12%;
+}
+
+.col-acciones {
+    width: 15%;
+    white-space: nowrap;
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+}

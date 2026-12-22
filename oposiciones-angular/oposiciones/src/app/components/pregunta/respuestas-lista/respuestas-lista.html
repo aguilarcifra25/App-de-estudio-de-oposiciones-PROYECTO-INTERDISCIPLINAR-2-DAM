@@ -1,0 +1,215 @@
+<section class="card border rounded-4 shadow-none" aria-labelledby="titulo-opciones">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+                <h2 id="titulo-opciones" class="h6 fw-bold text-dark mb-0">Opciones de respuesta</h2>
+                @if (estado() === 'listo' || estado() === 'sin-permiso') {
+                <div class="x-small text-secondary mt-1">
+                    {{ respuestas().length }} {{ respuestas().length === 1 ? 'opción' : 'opciones' }}
+                    · {{ numCorrectas() }} {{ numCorrectas() === 1 ? 'correcta' : 'correctas' }}
+                    @if (numInactivas() > 0) {
+                    · {{ numInactivas() }} {{ numInactivas() === 1 ? 'inactiva' : 'inactivas' }}
+                    }
+                </div>
+                }
+            </div>
+            @if (puedeGestionar() && !anadiendo() && editandoId() === null && confirmandoBorradoId() === null) {
+            <button type="button" class="btn btn-sm btn-primary rounded-3" (click)="abrirAnadir()">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir opción
+            </button>
+            }
+        </div>
+
+        @switch (estado()) {
+        @case ('cargando') {
+        <div class="d-flex flex-column gap-2" aria-busy="true">
+            @for (i of [1, 2, 3]; track i) {
+            <div class="placeholder-glow">
+                <span class="placeholder col-12 rounded-3 opcion-placeholder"></span>
+            </div>
+            }
+        </div>
+        }
+
+        @case ('error') {
+        <div class="alert alert-danger rounded-3 small d-flex align-items-center justify-content-between gap-3 mb-0" role="alert">
+            <span>{{ mensajeError() }}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="recargar()"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar</button>
+        </div>
+        }
+
+        @default {
+        @if (estado() === 'sin-permiso') {
+        <div class="alert alert-warning rounded-3 small py-2 mb-3" role="status">
+            La gestión de opciones es solo para administradores. Se muestran las opciones incluidas en la pregunta.
+        </div>
+        }
+
+        @if (respuestas().length === 0) {
+        <p class="small text-muted fst-italic mb-0">Esta pregunta no tiene opciones.</p>
+        } @else {
+        <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
+            @for (r of respuestas(); track r.id; let i = $index) {
+            @if (editandoId() === r.id) {
+            <li class="opcion opcion-editando border rounded-3 p-3">
+                <form [formGroup]="editForm" (ngSubmit)="guardarEdicion(r)" novalidate
+                    class="d-flex align-items-start gap-3" [attr.aria-label]="'Editar opción ' + letra(i)">
+                    <span class="letra letra-nueva rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                        aria-hidden="true">
+                        {{ letra(i) }}
+                    </span>
+                    <div class="flex-grow-1">
+                        <label [for]="'editar-texto-' + r.id" class="visually-hidden">Texto de la opción {{ letra(i) }}</label>
+                        <input [id]="'editar-texto-' + r.id" type="text" class="form-control rounded-3"
+                            formControlName="texto" autocomplete="off" [class.is-invalid]="textoEdicionInvalido()" />
+                        @if (textoEdicionInvalido()) {
+                        <div class="invalid-feedback">
+                            @if (editForm.controls.texto.hasError('required')) { El texto es obligatorio. }
+                            @if (editForm.controls.texto.hasError('maxlength')) { Máximo 500 caracteres. }
+                            @if (editForm.controls.texto.hasError('servidor')) { {{ editForm.controls.texto.getError('servidor') }} }
+                        </div>
+                        }
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                            <div class="form-check mb-0">
+                                <input [id]="'editar-correcta-' + r.id" class="form-check-input" type="checkbox"
+                                    formControlName="correcta" />
+                                <label class="form-check-label small" [for]="'editar-correcta-' + r.id">Es correcta</label>
+                                @if (esUnicaCorrecta(r)) {
+                                <div class="x-small text-secondary">Es la única correcta de la pregunta.</div>
+                                }
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                    (click)="cancelarEdicion()" [disabled]="guardandoEdicion()">
+                                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-sm btn-primary rounded-3" [disabled]="guardandoEdicion()">
+                                    <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ guardandoEdicion() ? 'Guardando…' : 'Guardar' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        @if (errorEdicion()) {
+                        <div class="text-danger small mt-2" role="alert">{{ errorEdicion() }}</div>
+                        }
+                    </div>
+                </form>
+            </li>
+            } @else if (confirmandoBorradoId() === r.id) {
+            <li class="opcion opcion-borrando border rounded-3 p-3" role="alertdialog"
+                [attr.aria-labelledby]="'borrar-titulo-' + r.id">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="letra letra-borrar rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                        aria-hidden="true">
+                        {{ letra(i) }}
+                    </span>
+                    <div class="flex-grow-1">
+                        <div [id]="'borrar-titulo-' + r.id" class="small fw-semibold text-dark">¿Quitar esta opción?</div>
+                        <div class="small text-secondary texto-borrar">{{ r.texto }}</div>
+
+                        @if (errorBorrado()) {
+                        <div class="text-danger small mt-2" role="alert">{{ errorBorrado() }}</div>
+                        }
+
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                (click)="cancelarBorrado()" [disabled]="borrando()">
+                                <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger rounded-3"
+                                (click)="confirmarBorrado(r)" [disabled]="borrando()">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ borrando() ? 'Quitando…' : 'Quitar' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            } @else {
+            <li class="opcion d-flex align-items-start gap-3 border rounded-3 p-3"
+                [class.opcion-correcta]="r.correcta" [class.opcion-inactiva]="!r.activa">
+                <span class="letra rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    aria-hidden="true">
+                    {{ letra(i) }}
+                </span>
+                <span class="flex-grow-1 small text-dark pt-1 texto">{{ r.texto }}</span>
+                <span class="d-flex align-items-center gap-1 flex-shrink-0">
+                    @if (r.correcta) {
+                    <span class="badge text-bg-success rounded-pill">Correcta</span>
+                    }
+                    @if (!r.activa) {
+                    <span class="badge text-bg-secondary rounded-pill">Inactiva</span>
+                    }
+                    @if (puedeGestionar() && editandoId() === null && confirmandoBorradoId() === null) {
+                    <button type="button" class="btn btn-sm btn-link text-secondary py-0 px-1 ms-1"
+                        (click)="abrirEdicion(r)" [attr.aria-label]="'Editar opción ' + letra(i)">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                    </button>
+                    <button type="button" class="btn btn-sm btn-link text-danger py-0 px-1"
+                        (click)="pedirConfirmacionBorrado(r)" [disabled]="motivoNoBorrable(r) !== null"
+                        [title]="motivoNoBorrable(r) ?? 'Quitar esta opción'"
+                        [attr.aria-label]="'Quitar opción ' + letra(i)">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar
+                    </button>
+                    }
+                </span>
+            </li>
+            }
+            }
+        </ol>
+        @if (puedeGestionar() && respuestas().length <= 2) {
+        <div class="x-small text-secondary mt-2">
+            Una pregunta necesita al menos 2 opciones: añade otra antes de quitar ninguna.
+        </div>
+        }
+        }
+
+        @if (anadiendo()) {
+        <form [formGroup]="nuevaForm" (ngSubmit)="anadir()" novalidate
+            class="nueva-opcion border rounded-3 p-3 mt-2" aria-label="Nueva opción">
+            <div class="d-flex align-items-start gap-3">
+                <span class="letra letra-nueva rounded-2 fw-semibold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    aria-hidden="true">
+                    {{ letra(respuestas().length) }}
+                </span>
+                <div class="flex-grow-1">
+                    <label for="nueva-opcion-texto" class="visually-hidden">Texto de la nueva opción</label>
+                    <input id="nueva-opcion-texto" type="text" class="form-control rounded-3" formControlName="texto"
+                        placeholder="Escribe el texto de la opción" autocomplete="off"
+                        [class.is-invalid]="textoInvalido()" />
+                    @if (textoInvalido()) {
+                    <div class="invalid-feedback">
+                        @if (nuevaForm.controls.texto.hasError('required')) { El texto es obligatorio. }
+                        @if (nuevaForm.controls.texto.hasError('maxlength')) { Máximo 500 caracteres. }
+                        @if (nuevaForm.controls.texto.hasError('servidor')) { {{ nuevaForm.controls.texto.getError('servidor') }} }
+                    </div>
+                    }
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                        <div class="form-check mb-0">
+                            <input id="nueva-opcion-correcta" class="form-check-input" type="checkbox"
+                                formControlName="correcta" />
+                            <label class="form-check-label small" for="nueva-opcion-correcta">Es correcta</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                (click)="cancelarAnadir()" [disabled]="guardando()">
+                                <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-sm btn-primary rounded-3" [disabled]="guardando()">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ guardando() ? 'Añadiendo…' : 'Añadir' }}
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (errorAnadir()) {
+                    <div class="text-danger small mt-2" role="alert">{{ errorAnadir() }}</div>
+                    }
+                </div>
+            </div>
+        </form>
+        }
+        }
+        }
+    </div>
+</section>

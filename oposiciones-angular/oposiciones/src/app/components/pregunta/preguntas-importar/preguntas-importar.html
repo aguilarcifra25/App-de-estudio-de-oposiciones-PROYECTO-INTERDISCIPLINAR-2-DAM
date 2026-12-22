@@ -1,0 +1,188 @@
+<div class="min-vh-100 bg-page-light">
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item"><a routerLink="/preguntas" class="text-secondary">Preguntas</a></li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">Importar</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <div class="importar-max">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold text-dark mb-1">Importar preguntas</h1>
+                <p class="text-secondary small mb-0">
+                    Sube un fichero CSV o JSON para crear varias preguntas a la vez. Las filas con errores no se
+                    importan y te diremos por qué.
+                </p>
+            </div>
+
+            @if (resultado(); as r) {
+            <div class="card border rounded-4 shadow-none mb-3">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold text-dark mb-3">Resultado de la importación</h2>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-4">
+                            <div class="resumen rounded-3 p-3 h-100">
+                                <div class="h4 fw-bold text-dark mb-0">{{ r.total }}</div>
+                                <div class="x-small text-secondary fw-medium">Leídas</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="resumen resumen-ok rounded-3 p-3 h-100">
+                                <div class="h4 fw-bold text-success mb-0">{{ r.importadas }}</div>
+                                <div class="x-small text-secondary fw-medium">Importadas</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="resumen rounded-3 p-3 h-100" [class.resumen-ko]="r.rechazadas > 0">
+                                <div class="h4 fw-bold mb-0" [class.text-danger]="r.rechazadas > 0"
+                                    [class.text-dark]="r.rechazadas === 0">{{ r.rechazadas }}</div>
+                                <div class="x-small text-secondary fw-medium">Rechazadas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (r.rechazos.length > 0) {
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr class="text-uppercase text-secondary x-small">
+                                    <th scope="col" class="border-0 py-2 ps-3 fw-semibold">Fila</th>
+                                    <th scope="col" class="border-0 py-2 fw-semibold">Enunciado</th>
+                                    <th scope="col" class="border-0 py-2 pe-3 fw-semibold">Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (rechazo of r.rechazos; track rechazo.fila) {
+                                <tr>
+                                    <td class="ps-3 small text-secondary">{{ rechazo.fila }}</td>
+                                    <td class="small text-dark enunciado-celda">{{ rechazo.enunciado || '—' }}</td>
+                                    <td class="pe-3 small text-danger">{{ rechazo.motivo }}</td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    } @else {
+                    <p class="small text-success mb-0">Todas las preguntas del fichero se han importado correctamente.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-light border rounded-3" (click)="nuevaImportacion()">
+                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Importar otro fichero
+                </button>
+                <a routerLink="/preguntas" class="btn btn-primary rounded-3"><i class="bi bi-eye me-1" aria-hidden="true"></i>Ver banco de preguntas</a>
+            </div>
+            } @else {
+            <div class="card border rounded-4 shadow-none mb-3">
+                <div class="card-body p-4">
+                    <input id="fichero" type="file" class="visually-hidden" accept=".csv,.json"
+                        (change)="alSeleccionar($event)" [disabled]="subiendo()" />
+
+                    @if (fichero(); as f) {
+                    <div class="fichero-elegido d-flex align-items-center gap-3 rounded-3 border p-3 mb-3">
+                        <span class="extension rounded-3 fw-bold text-uppercase d-flex align-items-center justify-content-center flex-shrink-0">
+                            {{ f.name.split('.').pop() }}
+                        </span>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-semibold text-dark small text-truncate">{{ f.name }}</div>
+                            <div class="x-small text-secondary">{{ tamanioFichero() }}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link text-secondary" (click)="quitarFichero()"
+                            [disabled]="subiendo()">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar
+                        </button>
+                    </div>
+                    } @else {
+                    <label for="fichero"
+                        class="zona-subida d-flex flex-column align-items-center justify-content-center text-center rounded-4 p-5 mb-3"
+                        [class.arrastrando]="arrastrando()" (dragover)="alArrastrarEncima($event)"
+                        (dragleave)="alSalir($event)" (drop)="alSoltar($event)">
+                        <svg class="mb-3 text-primary" width="36" height="36" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" x2="12" y1="3" y2="15" />
+                        </svg>
+                        <span class="fw-semibold text-dark">Arrastra aquí tu fichero o haz clic para elegirlo</span>
+                        <span class="small text-secondary mt-1">CSV o JSON · máximo 1 MB</span>
+                    </label>
+                    }
+
+                    @if (errorFichero()) {
+                    <div class="alert alert-warning small py-2 px-3 rounded-3 mb-3" role="alert">{{ errorFichero() }}</div>
+                    }
+
+                    @if (errorSubida()) {
+                    <div class="alert alert-danger small py-2 px-3 rounded-3 mb-3" role="alert">
+                        <div class="fw-semibold">No se ha podido importar el fichero</div>
+                        {{ errorSubida() }}
+                    </div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a routerLink="/preguntas" class="btn btn-light border rounded-3"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar</a>
+                        <button type="button" class="btn btn-primary rounded-3" (click)="importar()"
+                            [disabled]="!fichero() || subiendo()">
+                            @if (subiendo()) {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                            Importando…
+                            } @else {
+                            <i class="bi bi-upload me-1" aria-hidden="true"></i>Importar preguntas
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-none">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <h2 class="h6 fw-bold text-dark mb-0">Formato del fichero</h2>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Formato">
+                            <button type="button" class="btn" [class.btn-dark]="formato() === 'csv'"
+                                [class.btn-outline-secondary]="formato() !== 'csv'" (click)="formato.set('csv')">
+                                <i class="bi bi-filetype-txt me-1" aria-hidden="true"></i>CSV
+                            </button>
+                            <button type="button" class="btn" [class.btn-dark]="formato() === 'json'"
+                                [class.btn-outline-secondary]="formato() !== 'json'" (click)="formato.set('json')">
+                                <i class="bi bi-filetype-txt me-1" aria-hidden="true"></i>JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (formato() === 'csv') {
+                    <ul class="small text-secondary ps-3 mb-3">
+                        <li>Primera fila de cabecera: <code>enunciado;explicacion;opciones;correctas</code>.</li>
+                        <li>Columnas separadas por <code>;</code>. La explicación puede ir vacía.</li>
+                        <li>Opciones separadas por <code>|</code>; mínimo 2.</li>
+                        <li>En <code>correctas</code>, el número de la opción correcta (empezando en 1). Si hay varias: <code>1|3</code>.</li>
+                    </ul>
+                    <pre class="ejemplo rounded-3 p-3 mb-3"><code>{{ ejemploCsv }}</code></pre>
+                    } @else {
+                    <ul class="small text-secondary ps-3 mb-3">
+                        <li>Una lista de preguntas, con el mismo formato que al crearlas a mano.</li>
+                        <li>Cada pregunta necesita al menos 2 respuestas y 1 correcta.</li>
+                    </ul>
+                    <pre class="ejemplo rounded-3 p-3 mb-3"><code>{{ ejemploJson }}</code></pre>
+                    }
+
+                    <button type="button" class="btn btn-sm btn-light border rounded-3"
+                        (click)="descargarPlantilla(formato())">
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar plantilla {{ formato().toUpperCase() }}
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </main>
+</div>

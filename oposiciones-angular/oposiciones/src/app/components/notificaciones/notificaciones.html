@@ -1,0 +1,15 @@
+<div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+    @for (n of servicio.notificaciones(); track n.id) {
+    <ngb-toast class="border-0 shadow-sm rounded-3 bg-white aviso" [class]="'aviso-' + n.tipo" [autohide]="true"
+        [delay]="n.tipo === 'error' ? 6000 : 4000" (hidden)="servicio.cerrar(n.id)">
+        <div class="d-flex align-items-start gap-3">
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-dark small">{{ n.titulo }}</div>
+                <div class="text-secondary small">{{ n.mensaje }}</div>
+            </div>
+            <button type="button" class="btn-close btn-close-sm flex-shrink-0" aria-label="Cerrar"
+                (click)="servicio.cerrar(n.id)"></button>
+        </div>
+    </ngb-toast>
+    }
+</div>

@@ -1,0 +1,135 @@
+<div class="min-vh-100 bg-page-light">
+    <!-- Barra superior -->
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item">
+                        <a routerLink="/etiquetas" class="text-secondary text-decoration-none">Etiquetas</a>
+                    </li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+                        Nueva etiqueta
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="d-flex align-items-center gap-3">
+                <input type="search"
+                    class="form-control form-control-sm bg-body-tertiary border-0 rounded-3 px-3 py-2 global-search"
+                    placeholder="Buscar en OpoBase" aria-label="Buscar en OpoBase" />
+                <div class="rounded-circle bg-primary-subtle text-primary fw-semibold d-flex align-items-center justify-content-center avatar-sm"
+                    title="Laura Morales">
+                    LM
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <form (ngSubmit)="guardar()" novalidate>
+            <!-- Encabezado y acciones -->
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">Nueva etiqueta</h1>
+                    <p class="text-secondary small mb-0">
+                        Crea una etiqueta con un color identificador para clasificar las preguntas.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-light border fw-medium px-4 py-2 rounded-3"
+                        (click)="cancelar()">
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary fw-medium px-4 py-2 rounded-3 shadow-sm">
+                        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar etiqueta
+                    </button>
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-none">
+                <div class="card-body p-4">
+                    <!-- Nombre -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <label for="nombre" class="form-label small fw-semibold text-dark mb-0">
+                                Nombre de la etiqueta
+                            </label>
+                            <span class="badge bg-body-secondary text-secondary fw-medium x-small">
+                                Obligatorio · Máx. {{ maxNombre }} caracteres
+                            </span>
+                        </div>
+
+                        <input id="nombre" name="nombre" type="text" class="form-control rounded-3 py-2"
+                            [class.is-invalid]="mostrarErrorNombre()" [maxlength]="maxNombre"
+                            placeholder="Ej. Derecho Constitucional, Psicotécnicos…" autocomplete="off"
+                            [ngModel]="nombre()" (ngModelChange)="actualizarNombre($event)" />
+
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="x-small text-danger">
+                                @if (mostrarErrorNombre()) {
+                                Escribe un nombre para la etiqueta.
+                                }
+                            </span>
+                            <span class="x-small text-muted">{{ nombre().length }} / {{ maxNombre }} caracteres</span>
+                        </div>
+                    </div>
+
+                    <hr class="text-secondary-emphasis opacity-25 my-4" />
+
+                    <!-- Color -->
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <label for="color" class="form-label small fw-semibold text-dark mb-0">
+                                Color identificador
+                            </label>
+                            <span class="badge bg-body-secondary text-secondary fw-medium x-small">
+                                Formato RGB
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <label class="color-swatch-picker rounded-2 border mb-0" title="Elegir color"
+                                [style.background-color]="colorActual()">
+                                <input type="color" aria-label="Selector de color" [value]="colorHex()"
+                                    (input)="onColorPicker($event)" />
+                            </label>
+
+                            <input id="color" name="color" type="text"
+                                class="form-control form-control-sm rounded-3 font-monospace rgb-input"
+                                [class.is-invalid]="mostrarErrorColor()" placeholder="rgb(37, 99, 235)"
+                                spellcheck="false" autocomplete="off" [ngModel]="colorRgb()"
+                                (ngModelChange)="actualizarColor($event)" />
+
+                            <div class="d-flex align-items-center gap-2" role="radiogroup"
+                                aria-label="Colores sugeridos">
+                                @for (p of presets; track p.rgb) {
+                                <button type="button" class="preset-dot" role="radio"
+                                    [attr.aria-checked]="esPresetActivo(p.rgb)" [attr.aria-label]="p.nombre"
+                                    [class.active]="esPresetActivo(p.rgb)" [style.--c]="p.rgb"
+                                    (click)="seleccionarPreset(p.rgb)"></button>
+                                }
+                            </div>
+                        </div>
+
+                        @if (mostrarErrorColor()) {
+                        <div class="x-small text-danger mt-1">
+                            Usa el formato rgb(r, g, b) con valores de 0 a 255.
+                        </div>
+                        }
+
+                        <!-- Vista previa -->
+                        <div class="bg-body-tertiary border rounded-3 p-3 mt-3">
+                            <div class="x-small text-secondary mb-2">Vista previa en vivo</div>
+                            <span class="badge rounded-pill fw-medium px-3 py-2 text-white text-truncate mw-100"
+                                [style.background-color]="colorActual()">
+                                {{ textoPreview() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>

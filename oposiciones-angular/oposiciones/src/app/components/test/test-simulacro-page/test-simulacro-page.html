@@ -1,0 +1,131 @@
+<div class="min-vh-100 bg-page-light">
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Nuevo simulacro
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-fluid py-4 px-4 px-lg-5">
+    <div class="mb-4">
+      <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
+      </a>
+    </div>
+
+    <div class="card border rounded-4 shadow-none">
+      <div class="card-body p-4 p-lg-5">
+        <h1 class="h4 fw-bold text-dark mb-1">Generar simulacro</h1>
+        <p class="text-secondary small mb-4">
+          Crea un test aleatorio a partir de una etiqueta y el número de preguntas.
+          Es tuyo: solo tú podrás verlo y realizarlo.
+        </p>
+
+        @if (testCreado(); as creado) {
+          <div class="alert alert-success mb-4" role="status">
+            <div class="fw-semibold mb-1">Simulacro creado correctamente.</div>
+            <div class="small mb-3">{{ creado.nombre }}</div>
+            <div class="d-flex flex-wrap gap-2">
+              <a [routerLink]="['/test', creado.id]" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver test
+              </a>
+              <a [routerLink]="['/examen', creado.id]" class="btn btn-success btn-sm">
+                <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Empezar
+              </a>
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                (click)="nuevoSimulacro()"
+              >
+                <i class="bi bi-shuffle me-1" aria-hidden="true"></i>Generar otro
+              </button>
+            </div>
+          </div>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+            <!-- Etiqueta -->
+            <div class="mb-4">
+              <label for="simulacro-etiqueta" class="form-label fw-medium">
+                Etiqueta <span class="text-danger">*</span>
+              </label>
+              <select
+                id="simulacro-etiqueta"
+                class="form-select"
+                formControlName="etiquetaId"
+                [class.is-invalid]="mostrarError(form.controls.etiquetaId)"
+                [disabled]="cargandoEtiquetas()"
+              >
+                <option value="">
+                  {{ cargandoEtiquetas() ? 'Cargando etiquetas...' : 'Selecciona una etiqueta' }}
+                </option>
+                @for (etiqueta of etiquetas(); track etiqueta.id) {
+                  <option [value]="etiqueta.id">{{ etiqueta.nombre }}</option>
+                }
+              </select>
+              @if (mostrarError(form.controls.etiquetaId)) {
+                <div class="invalid-feedback">
+                  Debes seleccionar una etiqueta.
+                </div>
+              }
+            </div>
+
+            <!-- Número de preguntas -->
+            <div class="mb-4">
+              <label for="simulacro-numero" class="form-label fw-medium">
+                Número de preguntas <span class="text-danger">*</span>
+              </label>
+              <input
+                id="simulacro-numero"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                class="form-control"
+                formControlName="numeroPreguntas"
+                [class.is-invalid]="mostrarError(form.controls.numeroPreguntas)"
+                placeholder="Ej. 10"
+              />
+              @if (mostrarError(form.controls.numeroPreguntas)) {
+                <div class="invalid-feedback">
+                  Introduce un número entero entre 1 y 100.
+                </div>
+              }
+            </div>
+
+            <!-- Acciones -->
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-4">
+              <a routerLink="/test" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+              </a>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="form.invalid || enviando() || cargandoEtiquetas()"
+              >
+                @if (enviando()) {
+                  <span
+                    class="spinner-border spinner-border-sm me-1"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  Generando...
+                } @else {
+                  <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Crear simulacro
+                }
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </main>
+</div>

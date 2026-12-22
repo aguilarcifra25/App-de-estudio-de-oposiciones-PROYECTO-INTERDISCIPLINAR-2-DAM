@@ -1,0 +1,138 @@
+<div class="h-100 d-flex flex-column">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h6 fw-semibold text-dark mb-0">Mi nota media por etiqueta</h2>
+
+    @if (!cargando() && !error() && datosOrdenados().length > 0) {
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [attr.aria-pressed]="modoTabla()"
+        (click)="alternarVista()"
+      >
+        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ modoTabla() ? 'Ver como gráfico' : 'Ver como tabla' }}
+      </button>
+    }
+  </div>
+
+  @if (cargando()) {
+    <div class="text-center py-4 my-auto" role="status">
+      <div class="spinner-border spinner-border-sm text-primary mb-2" aria-hidden="true"></div>
+      <div class="text-secondary small">Cargando notas medias...</div>
+    </div>
+  } @else if (error()) {
+    <div class="py-2">
+      <div class="alert alert-danger small mb-3" role="alert">
+        {{ error() }}
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="cargarDatos()"
+      >
+        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar
+      </button>
+    </div>
+  } @else if (datosOrdenados().length === 0) {
+    <div class="text-center py-4 my-auto text-secondary small">
+      Aún no has realizado ningún test.
+    </div>
+  } @else if (modoTabla()) {
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <caption class="visually-hidden">
+          Nota media y número de realizaciones por etiqueta en escala de 0 a 10
+        </caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Etiqueta</th>
+            <th scope="col" class="text-end">Nota media (0–10)</th>
+            <th scope="col" class="text-center">Estado</th>
+            <th scope="col" class="text-end">Realizaciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of datosOrdenados(); track item.etiquetaId) {
+            <tr>
+              <td class="fw-medium text-dark">{{ item.etiqueta }}</td>
+              <td class="text-end fw-semibold">
+                {{ item.notaMedia | number: '1.1-2' }}
+              </td>
+              <td class="text-center">
+                @if (esAprobado(item.notaMedia)) {
+                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">
+                    <span aria-hidden="true">✓</span> Aprobado
+                  </span>
+                } @else {
+                  <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">
+                    <span aria-hidden="true">✗</span> Suspenso
+                  </span>
+                }
+              </td>
+              <td class="text-end text-secondary">
+                {{ item.numRealizaciones }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div
+      class="chart-container"
+      role="img"
+      aria-label="Gráfico de barras horizontales con tu nota media por etiqueta en escala de 0 a 10"
+    >
+      <!-- Eje superior 0, 5 (Aprobado), 10 -->
+      <div class="chart-scale d-flex justify-content-between small text-secondary mb-2">
+        <span>0</span>
+        <span class="fw-semibold text-dark">5 (Aprobado)</span>
+        <span>10</span>
+      </div>
+
+      <div class="chart-bars position-relative d-flex flex-column gap-3">
+        <!-- Línea vertical del aprobado (50%) -->
+        <div class="aprobado-line" aria-hidden="true"></div>
+
+        @for (item of datosOrdenados(); track item.etiquetaId) {
+          <div class="chart-row">
+            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
+              <span class="small fw-medium text-dark text-truncate" [title]="item.etiqueta">
+                {{ item.etiqueta }}
+              </span>
+              <span class="small fw-semibold text-nowrap">
+                {{ item.notaMedia | number: '1.1-2' }} / 10
+                <span class="text-secondary fw-normal">
+                  ({{ item.numRealizaciones }})
+                </span>
+              </span>
+            </div>
+
+            <div class="bar-track rounded-2 position-relative">
+              <div
+                class="bar-fill rounded-2 h-100 d-flex align-items-center justify-content-end px-2"
+                [class.bar-aprobado]="esAprobado(item.notaMedia)"
+                [class.bar-suspenso]="!esAprobado(item.notaMedia)"
+                [style.width.%]="porcentajeBarra(item.notaMedia)"
+              >
+                <span class="visually-hidden">
+                  {{ esAprobado(item.notaMedia) ? 'Aprobado' : 'Suspenso' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 mt-3 small text-secondary">
+        <span class="d-inline-flex align-items-center gap-1">
+          <span class="legend-dot bar-aprobado" aria-hidden="true"></span>
+          ✓ Aprobado (≥ 5)
+        </span>
+        <span class="d-inline-flex align-items-center gap-1">
+          <span class="legend-dot bar-suspenso" aria-hidden="true"></span>
+          ✗ Suspenso (&lt; 5)
+        </span>
+      </div>
+    </div>
+  }
+</div>

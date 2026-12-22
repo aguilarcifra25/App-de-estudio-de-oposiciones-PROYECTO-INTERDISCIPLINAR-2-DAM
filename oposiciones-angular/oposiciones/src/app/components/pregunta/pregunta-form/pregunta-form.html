@@ -1,0 +1,125 @@
+<div class="min-vh-100 bg-page-light">
+    <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+        <div class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item text-secondary">Mi espacio</li>
+                    <li class="breadcrumb-item"><a routerLink="/preguntas" class="text-secondary">Preguntas</a></li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">Nueva pregunta</li>
+                </ol>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container-fluid py-4 px-4 px-lg-5">
+        <div class="mb-4">
+            <h1 class="h3 fw-bold text-dark mb-1">Nueva pregunta</h1>
+            <p class="text-secondary small mb-0">
+                Escribe el enunciado y al menos dos opciones. Marca como correctas todas las que lo sean.
+            </p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="form-max">
+            @if (errorGeneral()) {
+            <div class="alert alert-danger rounded-3 small" role="alert">{{ errorGeneral() }}</div>
+            }
+
+            <div class="card border rounded-4 shadow-none mb-3">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label for="enunciado" class="form-label small fw-medium">Enunciado</label>
+                        <textarea id="enunciado" rows="3" class="form-control rounded-3" formControlName="enunciado"
+                            [class.is-invalid]="mostrarError(form.controls.enunciado)"
+                            placeholder="Ej. ¿Qué anotación de JPA marca la clave primaria?"></textarea>
+                        @if (mostrarError(form.controls.enunciado)) {
+                        <div class="invalid-feedback">
+                            @if (form.controls.enunciado.hasError('required')) { El enunciado es obligatorio. }
+                            @if (form.controls.enunciado.hasError('maxlength')) { Máximo 1000 caracteres. }
+                            @if (form.controls.enunciado.hasError('servidor')) { {{ form.controls.enunciado.getError('servidor') }} }
+                        </div>
+                        }
+                    </div>
+
+                    <div>
+                        <label for="explicacion" class="form-label small fw-medium">
+                            Explicación <span class="text-secondary fw-normal">(opcional)</span>
+                        </label>
+                        <textarea id="explicacion" rows="2" class="form-control rounded-3" formControlName="explicacion"
+                            [class.is-invalid]="mostrarError(form.controls.explicacion)"
+                            placeholder="Se mostrará al corregir el test."></textarea>
+                        @if (mostrarError(form.controls.explicacion)) {
+                        <div class="invalid-feedback">
+                            @if (form.controls.explicacion.hasError('maxlength')) { Máximo 2000 caracteres. }
+                            @if (form.controls.explicacion.hasError('servidor')) { {{ form.controls.explicacion.getError('servidor') }} }
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-none mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="h6 fw-bold text-dark mb-0">Respuestas</h2>
+                        <span class="small text-secondary">{{ respuestas.length }} opciones</span>
+                    </div>
+
+                    <div formArrayName="respuestas" class="d-flex flex-column gap-2">
+                        @for (respuesta of respuestas.controls; track respuesta; let i = $index) {
+                        <div [formGroupName]="i" class="opcion d-flex align-items-start gap-3 border rounded-3 p-2"
+                            [class.opcion-correcta]="respuesta.get('correcta')?.value">
+                            <div class="form-check mt-2 ms-1">
+                                <input class="form-check-input" type="checkbox" formControlName="correcta"
+                                    [id]="'correcta-' + i" />
+                                <label class="form-check-label small" [for]="'correcta-' + i">Correcta</label>
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <input type="text" class="form-control rounded-3" formControlName="texto"
+                                    [placeholder]="'Opción ' + (i + 1)" [attr.aria-label]="'Texto de la opción ' + (i + 1)"
+                                    [class.is-invalid]="mostrarError(respuesta.get('texto'))" />
+                                @if (mostrarError(respuesta.get('texto'))) {
+                                <div class="invalid-feedback">
+                                    @if (respuesta.get('texto')?.hasError('required')) { El texto es obligatorio. }
+                                    @if (respuesta.get('texto')?.hasError('maxlength')) { Máximo 500 caracteres. }
+                                    @if (respuesta.get('texto')?.hasError('servidor')) { {{ respuesta.get('texto')?.getError('servidor') }} }
+                                </div>
+                                }
+                            </div>
+
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-3 mt-1"
+                                (click)="quitarRespuesta(i)" [disabled]="respuestas.length <= 2"
+                                [attr.aria-label]="'Quitar opción ' + (i + 1)">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar
+                            </button>
+                        </div>
+                        }
+                    </div>
+
+                    @if (respuestas.touched || respuestas.dirty) {
+                    @if (respuestas.hasError('minimoRespuestas')) {
+                    <div class="text-danger small mt-2">Una pregunta debe tener al menos 2 respuestas.</div>
+                    }
+                    @if (respuestas.hasError('sinCorrecta')) {
+                    <div class="text-danger small mt-2">Marca al menos una respuesta como correcta.</div>
+                    }
+                    @if (respuestas.hasError('servidor')) {
+                    <div class="text-danger small mt-2">{{ respuestas.getError('servidor') }}</div>
+                    }
+                    }
+
+                    <button type="button" class="btn btn-light border rounded-3 mt-3" (click)="anadirRespuesta()">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir opción
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a routerLink="/preguntas" class="btn btn-light rounded-3"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar</a>
+                <button type="submit" class="btn btn-primary rounded-3 px-4" [disabled]="enviando()">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ enviando() ? 'Guardando…' : 'Crear pregunta' }}
+                </button>
+            </div>
+        </form>
+    </main>
+</div>

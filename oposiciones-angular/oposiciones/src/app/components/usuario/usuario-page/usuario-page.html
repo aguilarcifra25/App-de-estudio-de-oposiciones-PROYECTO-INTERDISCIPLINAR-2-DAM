@@ -1,0 +1,281 @@
+<div class="container py-4">
+    <!-- Cabecera -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Gestión de usuarios</h1>
+            <p class="text-secondary small mb-0">
+                Administra las cuentas, roles y estados de acceso de la plataforma.
+            </p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cargarUsuarios()"
+            [disabled]="cargando()">
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Actualizar
+        </button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-secondary small mb-1">Total usuarios</div>
+                    <div class="h3 fw-bold text-dark mb-0">{{ totalUsuarios() }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-secondary small mb-1">Administradores</div>
+                    <div class="h3 fw-bold text-primary mb-0">{{ totalAdmins() }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-secondary small mb-1">Usuarios activos</div>
+                    <div class="h3 fw-bold text-success mb-0">{{ totalActivos() }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre o correo..."
+                        [value]="busqueda()" (input)="onBusquedaChange($event)" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <select class="form-select" [value]="rolSeleccionado()" (change)="onRolChange($event)">
+                        <option value="TODOS">Todos los roles</option>
+                        <option value="ADMIN">Administradores</option>
+                        <option value="USER">Usuarios</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select class="form-select" [value]="estadoSeleccionado()" (change)="onEstadoChange($event)">
+                        <option value="TODOS">Todos los estados</option>
+                        <option value="ACTIVOS">Activos</option>
+                        <option value="INACTIVOS">Inactivos</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje de error global -->
+    @if (error()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+        <span>{{ error() }}</span>
+        <button type="button" class="btn-close" (click)="error.set(null)" aria-label="Cerrar"></button>
+    </div>
+    }
+
+    <!-- Tabla de usuarios -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Usuario</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (cargando()) {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-secondary">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Cargando usuarios...
+                        </td>
+                    </tr>
+                    } @else if (usuariosPaginados().length === 0) {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-secondary">
+                            No se encontraron usuarios con los filtros aplicados.
+                        </td>
+                    </tr>
+                    } @else {
+                    @for (usuario of usuariosPaginados(); track usuario.id) {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div
+                                    class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center avatar-circle">
+                                    {{ obtenerIniciales(usuario.nombre) }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-dark">
+                                        {{ usuario.nombre }}
+                                        @if (esAdminProtegido(usuario)) {
+                                        <span class="badge text-bg-dark ms-1">Principal</span>
+                                        }
+                                    </div>
+                                    <div class="text-secondary small">{{ usuario.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill" [class.text-bg-primary]="usuario.rol === 'ADMIN'"
+                                [class.text-bg-secondary]="usuario.rol !== 'ADMIN'">
+                                {{ usuario.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill" [class.text-bg-success]="usuario.activo"
+                                [class.text-bg-danger]="!usuario.activo">
+                                {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                    (click)="abrirModalEditar(usuario)" [disabled]="esAdminProtegido(usuario)">
+                                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Cambiar datos
+                                </button>
+                                @if (!esAdminProtegido(usuario)) {
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                    (click)="abrirModalEliminar(usuario)">
+                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        @if (!cargando() && totalPaginas() > 1) {
+        <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center py-3">
+            <span class="text-secondary small">
+                Página {{ paginaActual() }} de {{ totalPaginas() }}
+            </span>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" [disabled]="paginaActual() === 1"
+                    (click)="cambiarPagina(paginaActual() - 1)">
+                    <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Anterior
+                </button>
+                <button type="button" class="btn btn-outline-secondary" [disabled]="paginaActual() === totalPaginas()"
+                    (click)="cambiarPagina(paginaActual() + 1)">
+                    <i class="bi bi-chevron-right me-1" aria-hidden="true"></i>Siguiente
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Modal editar usuario -->
+@if (usuarioAEditar(); as usuario) {
+<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cambiar datos de usuario</h5>
+                <button type="button" class="btn-close" (click)="cerrarModalEditar()" [disabled]="guardandoEdicion()"
+                    aria-label="Cerrar"></button>
+            </div>
+            <form [formGroup]="editarForm" (ngSubmit)="guardarEdicion()">
+                <div class="modal-body">
+                    @if (errorEdicion()) {
+                    <div class="alert alert-danger py-2 small">{{ errorEdicion() }}</div>
+                    }
+
+                    <div class="mb-3">
+                        <label for="edit-nombre" class="form-label">Nombre</label>
+                        <input id="edit-nombre" type="text" class="form-control" formControlName="nombre"
+                            [class.is-invalid]="editarForm.controls.nombre.touched && editarForm.controls.nombre.invalid" />
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit-email" class="form-label">Correo electrónico</label>
+                        <input id="edit-email" type="email" class="form-control" formControlName="email"
+                            [class.is-invalid]="editarForm.controls.email.touched && editarForm.controls.email.invalid" />
+                        <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit-rol" class="form-label">Rol</label>
+                        <select id="edit-rol" class="form-select" formControlName="rol">
+                            <option value="USER">Usuario</option>
+                            <option value="ADMIN">Administrador</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check form-switch mb-0">
+                        <input id="edit-activo" type="checkbox" class="form-check-input" role="switch"
+                            formControlName="activo" />
+                        <label for="edit-activo" class="form-check-label">
+                            {{ editarForm.controls.activo.value ? 'Usuario activo' : 'Usuario inactivo' }}
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEditar()"
+                        [disabled]="guardandoEdicion()">
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="guardandoEdicion()">
+                        @if (guardandoEdicion()) {
+                        Guardando...
+                        } @else {
+                        <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar cambios
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Modal eliminar usuario -->
+@if (usuarioAEliminar(); as usuario) {
+<div class="modal d-block bg-dark bg-opacity-50" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">Eliminar usuario</h5>
+                <button type="button" class="btn-close" (click)="cerrarModalEliminar()" [disabled]="eliminando()"
+                    aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    ¿Estás seguro de que deseas eliminar al usuario
+                    <strong>{{ usuario.nombre }}</strong> ({{ usuario.email }})?
+                </p>
+                @if (errorEliminar()) {
+                <div class="alert alert-danger py-2 mb-0 small">
+                    {{ errorEliminar() }}
+                </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEliminar()"
+                    [disabled]="eliminando()">
+                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" (click)="confirmarEliminarUsuario()"
+                    [disabled]="eliminando()">
+                    @if (eliminando()) {
+                    Eliminando...
+                    } @else {
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar usuario
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

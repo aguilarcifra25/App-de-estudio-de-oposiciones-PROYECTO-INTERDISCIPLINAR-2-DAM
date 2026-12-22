@@ -1,0 +1,133 @@
+<div class="container-fluid py-4 px-4 px-lg-5">
+  <h1 class="h3 fw-bold text-dark mb-1">Mi historial</h1>
+
+  <p class="text-secondary small mb-4">
+    Consulta tus realizaciones y resultados.
+  </p>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="text-secondary">Cargando historial...</p>
+  } @else if (pagina(); as p) {
+    @if (p.content.length === 0) {
+      <p class="text-secondary">Todavía no tienes realizaciones.</p>
+    }
+
+    @for (realizacion of p.content; track realizacion.id) {
+      <div class="card border rounded-4 shadow-none mb-3">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-semibold text-dark mb-2">
+            {{ realizacion.test.nombre }}
+          </h2>
+
+          <p class="text-secondary small mb-2">
+            Fecha de inicio: {{ realizacion.fechaInicio | date:'short' }}
+          </p>
+
+          <p class="mb-3">
+            Estado: {{ realizacion.estado }}
+
+            @if (realizacion.estado === 'ENVIADA') {
+              · Nota: {{ realizacion.puntuacionObtenida }} /
+              {{ realizacion.puntuacionMaxima }}
+            }
+          </p>
+
+          <a
+            class="btn btn-outline-primary rounded-3"
+            [routerLink]="['/historial', realizacion.id]"
+          >
+            <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver detalle
+          </a>
+
+          <button
+            type="button"
+            class="btn btn-outline-danger rounded-3 ms-2"
+            (click)="abrirConfirmacion(realizacion.id)"
+          >
+            <i class="bi bi-trash me-1" aria-hidden="true"></i>Borrar
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (p.totalPages > 0) {
+      <div class="d-flex align-items-center gap-2 mt-3">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="paginaActual() === 0"
+          (click)="anterior()"
+        >
+          <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Anterior
+        </button>
+
+        <span class="text-secondary small">
+          Página {{ paginaActual() + 1 }} de {{ p.totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="paginaActual() + 1 >= p.totalPages"
+          (click)="siguiente()"
+        >
+          <i class="bi bi-chevron-right me-1" aria-hidden="true"></i>Siguiente
+        </button>
+      </div>
+    }
+  }
+</div>
+
+<dialog
+  #confirmacion
+  class="confirmacion"
+  aria-labelledby="titulo-confirmacion"
+  (close)="alCerrarConfirmacion()"
+  (cancel)="$event.preventDefault(); cerrarConfirmacion()"
+>
+  <div class="p-4">
+    <div class="icono-aviso mb-3">
+      !
+    </div>
+
+    <h2 id="titulo-confirmacion" class="h5 fw-bold text-dark mb-2">
+      Borrar realización
+    </h2>
+
+    <p class="text-secondary mb-4">
+      ¿Seguro que quieres borrar esta realización?
+      Esta acción no se puede deshacer.
+    </p>
+
+    @if (errorBorrado()) {
+      <div class="alert alert-danger">
+        {{ errorBorrado() }}
+      </div>
+    }
+
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-3"
+        [disabled]="borrando()"
+        (click)="cerrarConfirmacion()"
+        autofocus
+      >
+        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-danger rounded-3"
+        [disabled]="borrando()"
+        (click)="borrar()"
+      >
+        <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ borrando() ? 'Borrando...' : 'Borrar' }}
+      </button>
+    </div>
+  </div>
+</dialog>

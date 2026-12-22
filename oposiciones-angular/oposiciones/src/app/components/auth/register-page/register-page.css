@@ -1,0 +1,63 @@
+.register-wrapper {
+    background-color: #f8fafc;
+}
+
+.register-card {
+    max-width: 430px;
+    background-color: #ffffff;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    background-color: #2563eb;
+    font-size: 1.15rem;
+}
+
+.register-title {
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+
+.custom-input-group {
+    border-color: #e2e8f0 !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.custom-input-group:focus-within {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.custom-input-group .form-control {
+    font-size: 0.92rem;
+}
+
+.custom-input-group .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.btn-register {
+    background-color: #2563eb;
+    border: none;
+    font-size: 0.95rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    transition: background-color 0.15s ease;
+}
+
+.btn-register:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.login-link {
+    color: #2563eb;
+}
+
+.login-link:hover {
+    color: #1d4ed8;
+}
+
+.x-small {
+    font-size: 0.78rem;
+}

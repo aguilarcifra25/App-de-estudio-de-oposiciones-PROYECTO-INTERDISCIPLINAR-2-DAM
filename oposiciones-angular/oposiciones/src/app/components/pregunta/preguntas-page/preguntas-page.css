@@ -1,0 +1,34 @@
+.bg-page-light {
+    background-color: #f8fafc;
+}
+
+.search-filter-box {
+    max-width: 320px;
+}
+
+.estado-filter {
+    max-width: 160px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+.empty-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 1.25rem;
+}
+
+.fila-pregunta {
+    cursor: pointer;
+}
+
+.enunciado-celda {
+    max-width: 480px;
+}

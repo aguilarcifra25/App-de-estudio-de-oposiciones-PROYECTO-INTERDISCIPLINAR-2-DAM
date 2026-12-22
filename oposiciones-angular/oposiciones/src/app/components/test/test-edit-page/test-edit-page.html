@@ -1,0 +1,72 @@
+<div class="min-vh-100 bg-page-light">
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          @if (test(); as detalle) {
+          <li class="breadcrumb-item">
+            <a [routerLink]="['/test', detalle.id]" class="text-decoration-none text-secondary">
+              {{ detalle.nombre }}
+            </a>
+          </li>
+          }
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Editar
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-fluid py-4 px-4 px-lg-5">
+    <div class="mb-4">
+      <a
+        [routerLink]="test() ? ['/test', test()!.id] : ['/test']"
+        class="btn btn-outline-secondary btn-sm"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ test() ? 'Volver al detalle' : 'Volver al catálogo' }}
+      </a>
+    </div>
+
+    @if (cargando()) {
+    <div class="card border rounded-4 shadow-none">
+      <div class="card-body text-center py-5">
+        <div class="spinner-border text-primary mb-2" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <div class="text-secondary small">Cargando datos del test...</div>
+      </div>
+    </div>
+    } @else if (errorCarga()) {
+    <div class="card border rounded-4 shadow-none">
+      <div class="card-body p-4">
+        <div class="alert alert-danger mb-3" role="alert">
+          {{ errorCarga() }}
+        </div>
+        <a routerLink="/test" class="btn btn-primary btn-sm">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests
+        </a>
+      </div>
+    </div>
+    } @else {
+    <div class="card border rounded-4 shadow-none">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold text-dark mb-4">Editar test</h1>
+
+        <app-test-form
+          [modoEdicion]="true"
+          [valorInicial]="valorInicial()"
+          [enviandoExterno]="enviando()"
+          [errorExterno]="errorGeneral()"
+          [enlaceCancelar]="['/test', id]"
+          (guardar)="guardarCambios($event)"
+        />
+      </div>
+    </div>
+    }
+  </main>
+</div>

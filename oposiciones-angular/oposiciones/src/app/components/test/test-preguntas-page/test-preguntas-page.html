@@ -1,0 +1,305 @@
+<div class="min-vh-100 bg-page-light">
+  <!-- Barra superior -->
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          @if (testId()) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/test', testId()]" class="text-decoration-none text-secondary">
+                Detalle del test
+              </a>
+            </li>
+          }
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Preguntas del test
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="container-fluid py-4 px-4 px-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      @if (testId()) {
+        <a [routerLink]="['/test', testId()]" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al detalle del test
+        </a>
+        <a
+          [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
+          class="btn btn-primary btn-sm"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir preguntas
+        </a>
+      } @else {
+        <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
+        </a>
+      }
+    </div>
+
+    @if (mensajeExito()) {
+      <div class="alert alert-success" role="status">
+        {{ mensajeExito() }}
+      </div>
+    }
+
+    @if (cargando()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <div class="text-secondary small">Cargando preguntas del test...</div>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <div class="alert alert-danger mb-3" role="alert">
+            {{ error() }}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            @if (testId()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="cargarPreguntas()"
+              >
+                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar
+              </button>
+            }
+            <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests
+            </a>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h1 class="h5 fw-semibold text-dark mb-0">
+              Preguntas del test ({{ preguntasOrdenadas().length }})
+            </h1>
+          </div>
+
+          @if (preguntasOrdenadas().length === 0) {
+            <div class="text-center py-5">
+              <p class="text-secondary mb-3">Este test no tiene preguntas</p>
+              <a
+                [routerLink]="['/test', testId(), 'preguntas', 'anadir']"
+                class="btn btn-primary btn-sm"
+              >
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir preguntas
+              </a>
+            </div>
+          } @else {
+            <ol class="list-group list-group-flush">
+              @for (pregunta of preguntasOrdenadas(); track pregunta.id ?? pregunta.preguntaId) {
+                <li class="list-group-item px-0 py-3">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="d-flex gap-2">
+                      <span class="fw-semibold text-primary">{{ pregunta.orden }}.</span>
+                      <span class="text-dark">{{ pregunta.enunciado }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 text-nowrap">
+                      <span class="badge bg-light text-dark border">
+                        {{ pregunta.puntuacion | number: '1.0-2' }} pts
+                      </span>
+
+                      @if (editandoPreguntaId() !== pregunta.preguntaId) {
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="abrirEdicion(pregunta)"
+                        >
+                          <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="abrirConfirmacionQuitar(pregunta)"
+                        >
+                          <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar
+                        </button>
+                      }
+                    </div>
+                  </div>
+
+                  @if (editandoPreguntaId() === pregunta.preguntaId) {
+                    <form
+                      [formGroup]="form"
+                      (ngSubmit)="guardarEdicion(pregunta.preguntaId)"
+                      class="mt-3 p-3 bg-light rounded-3 border"
+                    >
+                      <div class="mb-3">
+                        <label
+                          [for]="'enunciado-readonly-' + pregunta.preguntaId"
+                          class="form-label small fw-medium mb-1"
+                        >
+                          Enunciado
+                        </label>
+                        <textarea
+                          [id]="'enunciado-readonly-' + pregunta.preguntaId"
+                          class="form-control form-control-sm bg-white"
+                          rows="2"
+                          readonly
+                          [value]="pregunta.enunciado"
+                        ></textarea>
+                      </div>
+
+                      <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'edit-puntuacion-' + pregunta.preguntaId"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Puntuación *
+                          </label>
+                          <input
+                            [id]="'edit-puntuacion-' + pregunta.preguntaId"
+                            type="text"
+                            formControlName="puntuacion"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.puntuacion)"
+                            placeholder="Ej. 1.50"
+                          />
+                          @if (mostrarError(form.controls.puntuacion)) {
+                            <div class="invalid-feedback">
+                              Introduce una puntuación válida mayor que 0 (máximo 2 decimales).
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'edit-orden-' + pregunta.preguntaId"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Orden *
+                          </label>
+                          <input
+                            [id]="'edit-orden-' + pregunta.preguntaId"
+                            type="number"
+                            min="1"
+                            step="1"
+                            formControlName="orden"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.orden)"
+                            placeholder="Ej. 1"
+                          />
+                          @if (mostrarError(form.controls.orden)) {
+                            <div class="invalid-feedback">
+                              Introduce un número entero igual o mayor que 1.
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4 d-flex gap-2">
+                          <button
+                            type="submit"
+                            class="btn btn-primary btn-sm"
+                            [disabled]="form.invalid || guardandoId() === pregunta.preguntaId"
+                          >
+                            @if (guardandoId() === pregunta.preguntaId) {
+                              Guardando...
+                            } @else {
+                              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar
+                            }
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            [disabled]="guardandoId() === pregunta.preguntaId"
+                            (click)="cancelarEdicion()"
+                          >
+                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  }
+                </li>
+              }
+            </ol>
+
+            <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-2">
+              <span class="text-secondary small me-2">Total de puntos:</span>
+              <span class="fw-bold text-dark fs-6">
+                {{ totalPuntos() | number: '1.0-2' }} pts
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>
+
+<!-- Diálogo de confirmación para quitar pregunta (HU-30) -->
+@if (preguntaAQuitar(); as pregunta) {
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-quitar-pregunta"
+    style="background-color: rgba(0, 0, 0, 0.5);"
+    (keydown.escape)="cancelarQuitar()"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h2 id="titulo-quitar-pregunta" class="modal-title h5 fw-semibold text-dark mb-0">
+            ¿Quitar esta pregunta del test?
+          </h2>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar"
+            [disabled]="quitandoId() !== null"
+            (click)="cancelarQuitar()"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="text-dark mb-3">{{ pregunta.enunciado }}</p>
+          <div class="alert alert-info mb-0 small" role="note">
+            La pregunta seguirá en el banco de preguntas.
+          </div>
+        </div>
+
+        <div class="modal-footer border-top">
+          <button
+            #btnCancelarQuitar
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="quitandoId() !== null"
+            (click)="cancelarQuitar()"
+          >
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="quitandoId() !== null"
+            (click)="confirmarQuitar()"
+          >
+            @if (quitandoId() === pregunta.preguntaId) {
+              Quitando...
+            } @else {
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar del test
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

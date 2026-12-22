@@ -1,0 +1,91 @@
+<div class="h-100 d-flex flex-column">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h6 fw-semibold text-dark mb-0">Preguntas más falladas</h2>
+
+        @if (!cargando() && !error() && datos().length > 0) {
+        <button type="button" class="btn btn-outline-secondary btn-sm" [attr.aria-pressed]="modoTabla()"
+            (click)="alternarVista()">
+            <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ modoTabla() ? 'Ver como gráfico' : 'Ver como tabla' }}
+        </button>
+        }
+    </div>
+
+    @if (cargando()) {
+    <div class="text-center py-4 my-auto" role="status">
+        <div class="spinner-border spinner-border-sm text-primary mb-2" aria-hidden="true"></div>
+        <div class="text-secondary small">Cargando tus fallos…</div>
+    </div>
+    } @else if (error()) {
+    <div class="py-2">
+        <div class="alert alert-danger small mb-3" role="alert">{{ error() }}</div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="cargarDatos()"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reintentar</button>
+    </div>
+    } @else if (datos().length === 0) {
+    <div class="text-center py-4 my-auto">
+        <div class="sin-fallos rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
+            aria-hidden="true">✓</div>
+        <div class="small fw-semibold text-dark">No tienes preguntas falladas</div>
+        <div class="small text-secondary">Cuando falles alguna en un test enviado, aparecerá aquí.</div>
+    </div>
+    } @else if (modoTabla()) {
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <caption class="visually-hidden">
+                Tus preguntas más falladas con el número de fallos, intentos y porcentaje de fallo
+            </caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Pregunta</th>
+                    <th scope="col" class="text-end">Fallos</th>
+                    <th scope="col" class="text-end">Intentos</th>
+                    <th scope="col" class="text-end">% fallo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (item of datos(); track item.preguntaId) {
+                <tr>
+                    <td class="small text-dark enunciado-tabla">{{ item.enunciado }}</td>
+                    <td class="text-end fw-semibold">{{ item.fallos }}</td>
+                    <td class="text-end text-secondary">{{ item.intentos }}</td>
+                    <td class="text-end">{{ item.porcentajeFallo | number: '1.0-1' }} %</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    } @else {
+    <div role="img" aria-label="Gráfico de barras con el porcentaje de fallo de tus preguntas más falladas">
+        <div class="d-flex flex-column gap-3">
+            @for (item of datos(); track item.preguntaId; let i = $index) {
+            <div>
+                <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
+                    <span class="small fw-medium text-dark text-truncate" [title]="item.enunciado">
+                        <span class="text-secondary me-1">{{ i + 1 }}.</span>{{ item.enunciado }}
+                    </span>
+                    <span class="small fw-semibold text-nowrap">
+                        {{ item.fallos }}/{{ item.intentos }}
+                        <span class="text-secondary fw-normal">({{ item.porcentajeFallo | number: '1.0-1' }} %)</span>
+                    </span>
+                </div>
+                <div class="bar-track rounded-2">
+                    <div class="bar-fill rounded-2 h-100" [class]="'nivel-' + nivel(item.porcentajeFallo)"
+                        [style.width.%]="anchoBarra(item.porcentajeFallo)"></div>
+                </div>
+            </div>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 mt-3 small text-secondary">
+            <span class="d-inline-flex align-items-center gap-1">
+                <span class="legend-dot nivel-alto" aria-hidden="true"></span> 70 % o más
+            </span>
+            <span class="d-inline-flex align-items-center gap-1">
+                <span class="legend-dot nivel-medio" aria-hidden="true"></span> 40–69 %
+            </span>
+            <span class="d-inline-flex align-items-center gap-1">
+                <span class="legend-dot nivel-bajo" aria-hidden="true"></span> Menos del 40 %
+            </span>
+        </div>
+    </div>
+    }
+</div>

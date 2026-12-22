@@ -1,0 +1,71 @@
+<div class="container-fluid py-4 px-4 px-lg-5">
+  <a
+    routerLink="/historial"
+    class="btn btn-outline-primary rounded-3 px-4 mb-4"
+  >
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al historial
+  </a>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (realizacion(); as r) {
+    <h1 class="h3 fw-bold text-dark mb-1">
+      {{ r.test.nombre }}
+    </h1>
+
+    <p class="text-secondary small mb-4">
+      Estado: {{ r.estado }}
+
+      @if (r.estado === 'ENVIADA') {
+        · Nota: {{ r.puntuacionObtenida }} / {{ r.puntuacionMaxima }}
+      }
+    </p>
+
+    @if (r.estado !== 'ENVIADA') {
+      <div class="alert alert-info">
+        Este examen todavía no se ha enviado.
+      </div>
+    } @else if (cargandoRespuestas()) {
+      <p class="text-secondary">Cargando respuestas...</p>
+    } @else if (!error()) {
+      @for (pregunta of r.preguntas; track pregunta.id) {
+        <div class="card border rounded-4 shadow-none mb-3">
+          <div class="card-body p-4">
+            <h2 class="h6 fw-semibold text-dark mb-3">
+              {{ pregunta.orden }}. {{ pregunta.enunciado }}
+            </h2>
+
+            @for (opcion of pregunta.opciones; track opcion.id) {
+              <p class="mb-2">
+                @if (opcionMarcada(pregunta.id, opcion.id)) {
+                  <strong class="text-primary">Tu opción:</strong>
+                }
+
+                {{ opcion.texto }}
+              </p>
+            }
+
+            @if (respuestaDe(pregunta.id); as respuesta) {
+              <p
+                class="fw-semibold mt-3 mb-0"
+                [class.text-success]="respuesta.acertada"
+                [class.text-danger]="!respuesta.acertada"
+              >
+                {{ respuesta.acertada ? 'Correcta' : 'Incorrecta' }}
+                · Puntos: {{ respuesta.puntos }}
+              </p>
+            } @else {
+              <p class="text-secondary mt-3 mb-0">
+                Sin responder · 0 puntos
+              </p>
+            }
+          </div>
+        </div>
+      }
+    }
+  } @else if (!error()) {
+    <p class="text-secondary">Cargando realización...</p>
+  }
+</div>

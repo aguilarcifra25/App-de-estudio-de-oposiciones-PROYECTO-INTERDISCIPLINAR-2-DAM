@@ -1,0 +1,10 @@
+<div class="d-flex min-vh-100">
+    @if (mostrarNavbar()) {
+    <app-navbar></app-navbar>
+    }
+    <div class="flex-grow-1 min-w-0">
+        <router-outlet></router-outlet>
+    </div>
+</div>
+
+<app-notificaciones></app-notificaciones>

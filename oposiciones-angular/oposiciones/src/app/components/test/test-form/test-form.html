@@ -1,0 +1,131 @@
+<div [class]="!modoEdicion() ? 'min-vh-100 bg-page-light' : ''">
+  @if (!modoEdicion()) {
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Nuevo test
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  }
+
+  <div [class]="!modoEdicion() ? 'container-fluid py-4 px-4 px-lg-5' : ''">
+    @if (!modoEdicion()) {
+    <div class="mb-4">
+      <a routerLink="/test" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
+      </a>
+    </div>
+    }
+
+    <div [class]="!modoEdicion() ? 'card border rounded-4 shadow-none' : ''">
+      <div [class]="!modoEdicion() ? 'card-body p-4 p-lg-5' : ''">
+        @if (!modoEdicion()) {
+        <h1 class="h4 fw-bold text-dark mb-4">Crear nuevo test</h1>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          @if (errorExterno()) {
+          <div class="alert alert-danger mb-3" role="alert">
+            {{ errorExterno() }}
+          </div>
+          }
+
+          <!-- Nombre -->
+          <div class="mb-4">
+            <label for="test-nombre" class="form-label fw-medium">
+              Nombre <span class="text-danger">*</span>
+            </label>
+            <input
+              id="test-nombre"
+              type="text"
+              class="form-control"
+              formControlName="nombre"
+              [class.is-invalid]="mostrarError(form.controls.nombre)"
+              placeholder="Ej. Test Constitución Española"
+            />
+            @if (mostrarError(form.controls.nombre)) {
+            <div class="invalid-feedback">
+              @if (form.controls.nombre.hasError('required')) {
+                El nombre del test es obligatorio.
+              } @else if (form.controls.nombre.hasError('maxlength')) {
+                El nombre no puede superar los 150 caracteres.
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Descripción -->
+          <div class="mb-4">
+            <label for="test-descripcion" class="form-label fw-medium">
+              Descripción <span class="text-secondary fw-normal">(opcional)</span>
+            </label>
+            <textarea
+              id="test-descripcion"
+              rows="3"
+              class="form-control"
+              formControlName="descripcion"
+              [class.is-invalid]="mostrarError(form.controls.descripcion)"
+              placeholder="Describe brevemente el contenido del test..."
+            ></textarea>
+            @if (mostrarError(form.controls.descripcion)) {
+            <div class="invalid-feedback">
+              @if (form.controls.descripcion.hasError('maxlength')) {
+                La descripción no puede superar los 1000 caracteres.
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Etiquetas (selección múltiple) -->
+          <div class="mb-4">
+            <span class="form-label fw-medium d-block mb-2">Etiquetas</span>
+            @if (etiquetas().length === 0) {
+            <div class="text-secondary small">No hay etiquetas disponibles.</div>
+            } @else {
+            <div class="d-flex flex-wrap gap-2">
+              @for (etiqueta of etiquetas(); track etiqueta.id) {
+              <div class="form-check form-check-inline border rounded-pill px-3 py-2 m-0 bg-light">
+                <input
+                  class="form-check-input me-2"
+                  type="checkbox"
+                  [id]="'etiqueta-' + etiqueta.id"
+                  [checked]="estaSeleccionada(etiqueta.id)"
+                  (change)="toggleEtiqueta(etiqueta.id, $event)"
+                />
+                <label class="form-check-label small" [for]="'etiqueta-' + etiqueta.id">
+                  {{ etiqueta.nombre }}
+                </label>
+              </div>
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Acciones -->
+          <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-4">
+            <a [routerLink]="enlaceCancelar()" class="btn btn-outline-secondary">
+              <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary" [disabled]="enviando">
+              @if (enviando) {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                Guardando...
+              } @else {
+                <i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ modoEdicion() ? 'Guardar cambios' : 'Crear test' }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

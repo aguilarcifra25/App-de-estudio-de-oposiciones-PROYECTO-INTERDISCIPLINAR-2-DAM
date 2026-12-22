@@ -1,0 +1,214 @@
+<div class="min-vh-100 bg-page-light">
+  <!-- Barra superior -->
+  <header class="bg-white border-bottom py-3 px-4 px-lg-5">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-secondary">Mi espacio</li>
+          <li class="breadcrumb-item">
+            <a routerLink="/test" class="text-decoration-none text-secondary">Tests</a>
+          </li>
+          @if (testId()) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/test', testId()]" class="text-decoration-none text-secondary">
+                {{ test()?.nombre || 'Detalle del test' }}
+              </a>
+            </li>
+          }
+          <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">
+            Añadir preguntas
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="container-fluid py-4 px-4 px-lg-5">
+    <div class="mb-4">
+      @if (testId()) {
+        <a [routerLink]="['/tests', testId()]" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al detalle del test
+        </a>
+      } @else {
+        <a routerLink="/tests" class="btn btn-outline-secondary btn-sm"> <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo </a>
+      }
+    </div>
+
+    @if (cargandoTest()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <div class="text-secondary small">Cargando información del test...</div>
+        </div>
+      </div>
+    } @else if (errorTest()) {
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <div class="alert alert-danger mb-3" role="alert">
+            {{ errorTest() }}
+          </div>
+          <a routerLink="/tests" class="btn btn-primary btn-sm"> <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo de tests </a>
+        </div>
+      </div>
+    } @else if (test(); as detalle) {
+      <div class="card border rounded-4 shadow-none mb-4">
+        <div class="card-body p-4">
+          <h1 class="h4 fw-bold text-dark mb-1">Añadir preguntas a "{{ detalle.nombre }}"</h1>
+          <p class="text-secondary small mb-0">
+            Selecciona una pregunta del banco e indica su puntuación y orden en el test.
+          </p>
+        </div>
+      </div>
+
+      @if (mensajeExito()) {
+        <div class="alert alert-success" role="alert">
+          {{ mensajeExito() }}
+        </div>
+      }
+
+      @if (errorGuardar()) {
+        <div class="alert alert-danger" role="alert">
+          {{ errorGuardar() }}
+        </div>
+      }
+
+      <div class="card border rounded-4 shadow-none">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-semibold text-dark mb-3">Banco de preguntas</h2>
+
+          @if (cargandoBanco()) {
+            <div class="text-center py-4">
+              <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+              <span class="text-secondary small">Cargando preguntas...</span>
+            </div>
+          } @else if (errorBanco()) {
+            <div class="alert alert-danger mb-0" role="alert">
+              {{ errorBanco() }}
+            </div>
+          } @else if (preguntas().length === 0) {
+            <div class="text-center py-4 text-secondary small">No hay preguntas todavía.</div>
+          } @else {
+            <div class="list-group list-group-flush">
+              @for (pregunta of preguntas(); track pregunta.id) {
+                <div class="list-group-item px-0 py-3">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="text-dark">{{ pregunta.enunciado }}</div>
+
+                    @if (estaAnadida(pregunta.id)) {
+                      <button
+                        type="button"
+                        class="btn btn-outline-success btn-sm text-nowrap"
+                        disabled
+                      >
+                        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Añadida
+                      </button>
+                    } @else if (preguntaActivaId() !== pregunta.id) {
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm text-nowrap"
+                        (click)="abrirFormulario(pregunta.id)"
+                      >
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Añadir
+                      </button>
+                    }
+                  </div>
+
+                  @if (preguntaActivaId() === pregunta.id && !estaAnadida(pregunta.id)) {
+                    <form
+                      [formGroup]="form"
+                      (ngSubmit)="guardarPregunta(pregunta.id)"
+                      class="mt-3 p-3 bg-light rounded-3 border"
+                    >
+                      <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'puntuacion-' + pregunta.id"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Puntuación *
+                          </label>
+                          <input
+                            [id]="'puntuacion-' + pregunta.id"
+                            type="text"
+                            formControlName="puntuacion"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.puntuacion)"
+                            placeholder="Ej. 1.50"
+                          />
+                          @if (mostrarError(form.controls.puntuacion)) {
+                            <div class="invalid-feedback">
+                              Introduce una puntuación válida mayor que 0 (máximo 2 decimales).
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4">
+                          <label
+                            [for]="'orden-' + pregunta.id"
+                            class="form-label small fw-medium mb-1"
+                          >
+                            Orden *
+                          </label>
+                          <input
+                            [id]="'orden-' + pregunta.id"
+                            type="number"
+                            min="1"
+                            step="1"
+                            formControlName="orden"
+                            class="form-control form-control-sm"
+                            [class.is-invalid]="mostrarError(form.controls.orden)"
+                            placeholder="Ej. 1"
+                          />
+                          @if (mostrarError(form.controls.orden)) {
+                            <div class="invalid-feedback">
+                              Introduce un número entero igual o mayor que 1.
+                            </div>
+                          }
+                        </div>
+
+                        <div class="col-12 col-sm-4 d-flex gap-2">
+                          <button
+                            type="submit"
+                            class="btn btn-primary btn-sm"
+                            [disabled]="enviandoId() === pregunta.id"
+                          >
+                            @if (enviandoId() === pregunta.id) {
+                              Guardando...
+                            } @else {
+                              <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar
+                            }
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            [disabled]="enviandoId() === pregunta.id"
+                            (click)="cancelarFormulario()"
+                          >
+                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (totalPaginas() > 1) {
+              <div class="mt-4">
+                <app-paginador
+                  [pagina]="pagina()"
+                  [totalPaginas]="totalPaginas()"
+                  (paginaCambiada)="cargarBanco($event)"
+                />
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>

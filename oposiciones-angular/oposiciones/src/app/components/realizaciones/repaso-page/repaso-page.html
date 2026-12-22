@@ -1,0 +1,69 @@
+<div class="container-fluid py-4 px-4 px-lg-5">
+  <a
+    routerLink="/test"
+    class="btn btn-outline-primary rounded-3 mb-4"
+  >
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a los tests
+  </a>
+
+  <h1 class="h3 fw-bold text-dark mb-1">
+    Repasar preguntas falladas
+  </h1>
+
+  <p class="text-secondary small mb-4">
+    Revisa las preguntas que has fallado o dejado en blanco en este examen.
+  </p>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (cargando()) {
+    <p class="text-secondary">Cargando preguntas...</p>
+  } @else if (preguntas().length === 0) {
+    <p class="text-secondary">
+      No has fallado ninguna pregunta en este examen.
+    </p>
+  } @else {
+    @for (pregunta of preguntas(); track pregunta.id) {
+      <div class="card border rounded-4 shadow-none mb-3">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-semibold text-dark mb-3">
+            {{ pregunta.enunciado }}
+          </h2>
+
+          @for (opcion of pregunta.opciones; track opcion.id) {
+            <p
+              class="mb-2"
+              [class.text-success]="
+                solucionesVisibles().includes(pregunta.id) &&
+                opcion.correcta
+              "
+            >
+              {{ opcion.texto }}
+            </p>
+          }
+
+          <button
+            type="button"
+            class="btn btn-outline-primary rounded-3 mt-3"
+            (click)="mostrarSolucion(pregunta.id)"
+          >
+            {{
+              solucionesVisibles().includes(pregunta.id)
+                ? 'Ocultar solución'
+                : 'Mostrar solución'
+            }}
+          </button>
+
+          @if (
+            solucionesVisibles().includes(pregunta.id) &&
+            pregunta.explicacion
+          ) {
+            <p class="text-secondary mt-3 mb-0">
+              {{ pregunta.explicacion }}
+            </p>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
