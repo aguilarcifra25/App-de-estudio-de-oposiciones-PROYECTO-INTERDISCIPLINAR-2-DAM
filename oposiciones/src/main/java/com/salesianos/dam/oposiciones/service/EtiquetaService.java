@@ -4,17 +4,18 @@ import com.salesianos.dam.oposiciones.controller.etiqueta.EtiquetaMapper;
 import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaCreateRequest;
 import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaResponse;
 import com.salesianos.dam.oposiciones.dto.etiqueta.EtiquetaUpdateRequest;
+import com.salesianos.dam.oposiciones.error.etiquetas.*;
 import com.salesianos.dam.oposiciones.model.Etiqueta;
 import com.salesianos.dam.oposiciones.model.Test;
-import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
 import com.salesianos.dam.oposiciones.repo.Test.TestRepository;
+import com.salesianos.dam.oposiciones.repo.etiqueta.EtiquetaRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +23,12 @@ public class EtiquetaService {
 
     private final EtiquetaRepository etiquetaRepository;
     private final EtiquetaMapper mapper;
-    private  final TestRepository testRepository;
+    private final TestRepository testRepository;
+    private final MessageSource messageSource;
+
+    private String mensaje(String codigo, Object... args) {
+        return messageSource.getMessage(codigo, args, Locale.getDefault());
+    }
 
     @Transactional(readOnly = true)
     public List<EtiquetaResponse> listar(String nombre) {
@@ -39,8 +45,9 @@ public class EtiquetaService {
     public EtiquetaResponse buscarPorId(Long id) {
         return etiquetaRepository.findById(id)
                 .map(mapper::toResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "No se ha encontrado ninguna etiqueta con el id " + id));
+                .orElseThrow(() -> new EtiquetaNoEncontradaException(
+                        mensaje("etiqueta.no-encontrada.id", id)
+                ));
     }
 
     @Transactional
@@ -48,8 +55,9 @@ public class EtiquetaService {
         String nombre = request.nombre().trim();
 
         if (etiquetaRepository.existsByNombreIgnoreCase(nombre)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Ya existe una etiqueta con el nombre '" + nombre + "'");
+            throw new EtiquetaDuplicadaException(
+                    mensaje("etiqueta.duplicada", nombre)
+            );
         }
 
         Etiqueta guardada = etiquetaRepository.save(mapper.toEntity(request));
@@ -59,14 +67,16 @@ public class EtiquetaService {
     @Transactional
     public EtiquetaResponse editar(Long id, EtiquetaUpdateRequest request) {
         Etiqueta etiqueta = etiquetaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "No se ha encontrado ninguna etiqueta con el id " + id));
+                .orElseThrow(() -> new EtiquetaNoEncontradaException(
+                        mensaje("etiqueta.no-encontrada.id", id)
+                ));
 
         String nombre = request.nombre().trim();
 
         if (etiquetaRepository.existsByNombreIgnoreCaseAndIdNot(nombre, id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Ya existe otra etiqueta con el nombre '" + nombre + "'");
+            throw new EtiquetaDuplicadaException(
+                    mensaje("etiqueta.duplicada.otra", nombre)
+            );
         }
 
         etiqueta.setNombre(nombre);
@@ -78,8 +88,9 @@ public class EtiquetaService {
     @Transactional
     public void eliminar(Long id) {
         Etiqueta etiqueta = etiquetaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "No se ha encontrado ninguna etiqueta con el id " + id));
+                .orElseThrow(() -> new EtiquetaNoEncontradaException(
+                        mensaje("etiqueta.no-encontrada.id", id)
+                ));
 
         // Desvincula la etiqueta de todos los tests asociados
         List<Test> testsAsociados = testRepository.findByEtiquetasId(id);
